@@ -57,6 +57,9 @@ test("preauth stores only the token hash and consumes a state exactly once", asy
   assert.deepEqual(await consumeKeycloakPreauth(pool, token, attempt.state),
     { purpose: "login", attempt, returnPath: "/cli/authorize" });
   assert.equal(await consumeKeycloakPreauth(pool, token, attempt.state), null);
+  const signupToken = await createKeycloakPreauth(pool, { purpose: "signup", attempt, returnPath: "/" });
+  assert.deepEqual(await consumeKeycloakPreauth(pool, signupToken, attempt.state),
+    { purpose: "signup", attempt, returnPath: "/" });
   assert.ok(statements.indexOf("SELECT count(*) AS count FROM keycloak_auth_attempts") < statements.findIndex(sql => sql.includes("INSERT INTO keycloak_auth_attempts")));
   assert.match(statements.find(sql => sql.includes("RETURNING purpose,state"))!, /DELETE FROM keycloak_auth_attempts[\s\S]+expires_at > now\(\)[\s\S]+RETURNING/);
 });
@@ -66,6 +69,8 @@ test("link preauth requires a bounded internal user and session; redirect target
   const query = async (sql: string) => { calls += 1; return { rows: sql.includes("SELECT count(*)") ? [{ count: "0" }] : [] }; };
   const pool = { query, connect: async () => ({ query, release() {} }) } as unknown as Pool;
   await assert.rejects(createKeycloakPreauth(pool, { purpose: "link", attempt, returnPath: "/" }), /Invalid Keycloak preauth/);
+  await assert.rejects(createKeycloakPreauth(pool, { purpose: "signup", attempt, returnPath: "/",
+    binding: { userId, sessionHash: "a".repeat(64) } }), /Invalid Keycloak preauth/);
   await assert.rejects(createKeycloakPreauth(pool, { purpose: "link", attempt, returnPath: "/",
     binding: { userId, sessionHash: "short" } }), /Invalid Keycloak preauth/);
   await assert.rejects(createKeycloakPreauth(pool, { purpose: "login", attempt, returnPath: "https://attacker.test" }), /Invalid Keycloak preauth/);

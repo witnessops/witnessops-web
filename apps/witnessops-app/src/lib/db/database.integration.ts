@@ -9,7 +9,7 @@ import { Pool } from "pg";
 import { migrate } from "../../../scripts/migrate.mjs";
 import { ensureRuntimeRole } from "./runtime-role";
 import { removeWorkspaceContent } from "../../../scripts/workspace-content-removal.mjs";
-import { linkKeycloakIdentity, linkKeycloakIdentityFromWorkosSession, resolveIdentity as resolveUnenrolledIdentity, type Identity, type KeycloakIdentity, type AppUser } from "./identity";
+import { linkKeycloakIdentity, linkKeycloakIdentityFromWorkosSession, registerKeycloakIdentity, resolveIdentity as resolveUnenrolledIdentity, type Identity, type KeycloakIdentity, type AppUser } from "./identity";
 import { WorkspaceStore } from "./workspaces";
 import { createFoundationService } from "../server";
 import { canonicalSource } from "../source-digest";
@@ -810,6 +810,25 @@ test("identity: Keycloak needs an explicit active-user link and never matches by
   await assert.rejects(linkKeycloakIdentity(pool, disabled.id, { ...keycloak, subject: "disabled_academy_user" }), (error: unknown) => error instanceof ApiError && error.status === 403);
   assert.equal((await pool.query("SELECT count(*) FROM identity_mappings WHERE provider='keycloak' AND issuer=$1 AND subject=$2", [keycloak.issuer, "disabled_academy_user"])).rows[0].count, "0");
 });
+test("identity: explicit Keycloak signup creates no admission or workspace authority", async () => {
+  const keycloak: KeycloakIdentity = {
+    provider: "keycloak", issuer: "https://auth.example.test/realms/academy", subject: "academy_signup",
+    email: "academy-signup@example.test", displayName: "Academy Signup",
+  };
+  const registered = await Promise.all(Array.from({ length: 4 }, () => registerKeycloakIdentity(pool, keycloak)));
+  assert.equal(new Set(registered.map(user => user.id)).size, 1);
+  const userId = registered[0]!.id;
+  assert.equal((await resolveUnenrolledIdentity(pool, keycloak)).id, userId);
+  const state = (await pool.query<{ status: string; early_access_state: string | null; free_workspace_access: boolean }>(
+    "SELECT status,early_access_state,free_workspace_access FROM users WHERE id=$1", [userId],
+  )).rows[0];
+  assert.deepEqual(state, { status: "active", early_access_state: null, free_workspace_access: false });
+  assert.equal((await pool.query("SELECT count(*) FROM memberships WHERE user_id=$1", [userId])).rows[0].count, "0");
+  assert.equal((await pool.query("SELECT count(*) FROM workspaces WHERE created_by=$1", [userId])).rows[0].count, "0");
+  assert.equal((await pool.query("SELECT count(*) FROM identity_mappings WHERE user_id=$1 AND provider='workos'", [userId])).rows[0].count, "0");
+  await assert.rejects(registerKeycloakIdentity(pool, { ...keycloak, subject: "academy_unverified", email: null }),
+    (error: unknown) => error instanceof ApiError && error.status === 403);
+});
 test("identity: concurrent Keycloak claims cannot bind one subject to two accounts", async () => {
   const first = await resolveUnenrolledIdentity(pool, identity("keycloak_race_first"));
   const second = await resolveUnenrolledIdentity(pool, identity("keycloak_race_second"));
@@ -826,16 +845,32 @@ test("identity: concurrent Keycloak claims cannot bind one subject to two accoun
   const resolved = await resolveUnenrolledIdentity(pool, keycloak);
   assert.ok([first.id, second.id].includes(resolved.id));
 });
-test("identity: WorkOS-bound Keycloak linking rejects another user and a revoked session", async () => {
+test("identity: WorkOS-bound Keycloak linking preserves the owner UUID and memberships", async () => {
   const source = identity("user_keycloaksessionlink");
-  const owner = await resolveUnenrolledIdentity(pool, source);
+  const owner = await resolveIdentity(pool, source);
+  const workspace = await store.create(owner, "Owner migration acceptance", randomUUID());
+  const membershipsBefore = (await pool.query(
+    "SELECT workspace_id,role,status,generation FROM memberships WHERE user_id=$1 ORDER BY workspace_id", [owner.id],
+  )).rows;
   const session = sessionKey(source.issuer, "session_keycloaklink", source.subject);
   const keycloak: KeycloakIdentity = { provider: "keycloak", issuer: "https://auth.example.test/realms/academy",
     subject: "keycloak_session_link", email: source.email, displayName: "Linked member" };
   await assert.rejects(linkKeycloakIdentityFromWorkosSession(pool, session, b.id, keycloak),
     (error: unknown) => error instanceof ApiError && error.status === 403);
   assert.equal((await pool.query("SELECT count(*) FROM identity_mappings WHERE provider='keycloak' AND subject=$1", [keycloak.subject])).rows[0].count, "0");
-  assert.equal((await linkKeycloakIdentityFromWorkosSession(pool, session, owner.id, keycloak)).id, owner.id);
+  const linked = await linkKeycloakIdentityFromWorkosSession(pool, session, owner.id, keycloak);
+  assert.equal(linked.id, owner.id);
+  assert.deepEqual((await pool.query(
+    "SELECT workspace_id,role,status,generation FROM memberships WHERE user_id=$1 ORDER BY workspace_id", [owner.id],
+  )).rows, membershipsBefore);
+  assert.equal((await store.read(linked, workspace)).role, "owner");
+  assert.equal((await pool.query(
+    "SELECT count(*) FROM identity_mappings WHERE user_id=$1 AND provider='workos'", [owner.id],
+  )).rows[0].count, "1");
+  assert.equal((await pool.query(
+    "SELECT count(*) FROM identity_mappings WHERE user_id=$1 AND provider='keycloak' AND issuer=$2 AND subject=$3",
+    [owner.id, keycloak.issuer, keycloak.subject],
+  )).rows[0].count, "1");
   const revokedSource = identity("user_keycloaksessionrevoked");
   const revokedOwner = await resolveUnenrolledIdentity(pool, revokedSource);
   const revoked = sessionKey(revokedSource.issuer, "session_keycloakrevoked", revokedSource.subject);

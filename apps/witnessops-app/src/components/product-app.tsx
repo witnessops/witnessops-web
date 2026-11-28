@@ -262,11 +262,11 @@ function ReportPage({ workspace, run }: { workspace: Workspace; run: Run }) {
   return <>{printRoot}<ReportOverview key={model.identity.reportId + model.identity.sourceDigest} model={model} evidenceHref={context.evidenceHref} /><div className="report-actions actions"><Link className="button secondary" href={`/runs/${run.id}`}>← Open observation</Link><button className="button" onClick={() => { print(); event("pdf_export_requested", run); }}>Save report as PDF</button><button className="button secondary" onClick={() => { downloadSource(run); event("source_json_downloaded", run); }}>Download source JSON</button></div><p className="quiet report-context">Saved workspace run · {date(run.snapshot.finished_at)}. This report uses the preserved source. Exporting does not run another observation.</p><ReportShare key={`${workspace.id}:${run.id}`} workspaceId={workspace.id} runId={run.id} role={workspace.role}/><BuyerReportDocument model={model} followThrough={reportFollowThrough(model, context)} /><Link className="text-action" href={`/assets/${run.assetId}`}>Back to asset and run history →</Link></>;
 }
 
-function SignInLinks({ authProvider }: { authProvider: "workos" | "keycloak" }) {
+function SignInLinks() {
   // Hosted identity login starts a full document navigation.
   return <div className="actions">
     {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-    {authProvider === "workos" ? <a className="button" href="/signup">Create account</a> : null}
+    <a className="button" href="/signup">Create account</a>
     {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
     <a className="button secondary" href="/login">Sign in</a>
   </div>;
@@ -386,7 +386,7 @@ export function ProductApp({ authProvider = "workos", keycloakLinkAvailable = fa
   if (access !== undefined) {
     content = <AccessGate state={access} busy={busy} activate={() => void perform(async () => { await request("/api/early-access", "POST", { action: "activate" }); setState(await request<WorkspaceState>("/api/workspace")); setAccess(undefined); router.push("/"); })} />;
   } else if (!state) {
-    content = <div className="welcome"><p className="eyebrow">WitnessOps · Checks</p><h1>{loading ? "Opening your workspace" : "Open WitnessOps"}</h1>{loading ? <p role="status">Loading workspace…</p> : <><p>{authProvider === "workos" ? "Create an account or sign in to open your workspaces." : "Sign in with your linked Academy account to open your workspaces."} No check starts until you authorize it.</p><SignInLinks authProvider={authProvider} /><p className="quiet">Account authentication is handled on the secure sign-in screen.</p><div className="actions"><a className="text-action" href="https://witnessops.com/check">Run a free check without an account →</a></div></>}</div>;
+    content = <div className="welcome"><p className="eyebrow">WitnessOps · Checks</p><h1>{loading ? "Opening your workspace" : "Open WitnessOps"}</h1>{loading ? <p role="status">Loading workspace…</p> : <><p>Create an account or sign in to open your workspaces. Account creation alone does not grant access to a workspace. No check starts until you authorize it.</p><SignInLinks /><p className="quiet">Account authentication is handled on the secure sign-in screen.</p><div className="actions"><a className="text-action" href="https://witnessops.com/check">Run a free check without an account →</a></div></>}</div>;
   } else if (creatingWorkspace || state.workspaces.length === 0) {
     content = <div className="welcome"><h1>Create workspace</h1>
       <p>Create a separate space for your assets and saved evidence. No card or subscription is required.</p>

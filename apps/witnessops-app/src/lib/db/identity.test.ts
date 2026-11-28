@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { Pool } from "pg";
 import { ApiError } from "../errors";
-import { linkKeycloakIdentity, linkKeycloakIdentityFromWorkosSession, resolveIdentity, type Identity, type KeycloakIdentity } from "./identity";
+import { linkKeycloakIdentity, linkKeycloakIdentityFromWorkosSession, registerKeycloakIdentity, resolveIdentity, type Identity, type KeycloakIdentity } from "./identity";
 import { sessionKey } from "./sessions";
 
 const identity: Identity = {
@@ -43,7 +43,7 @@ function linkPool(options: { status?: string; subject?: string; conflictUserId?:
     async query(text: string) {
       sql.push(text.replace(/\s+/g, " ").trim());
       if (["BEGIN", "COMMIT", "ROLLBACK"].includes(text)) return { rows: [], rowCount: 0 };
-      if (text.includes("pg_advisory_xact_lock_shared")) return { rows: [], rowCount: 1 };
+      if (text.includes("pg_advisory_xact_lock")) return { rows: [], rowCount: 1 };
       if (text.startsWith("SELECT 1 FROM revoked_sessions")) return { rows: options.revoked ? [{ "?column?": 1 }] : [], rowCount: options.revoked ? 1 : 0 };
       if (text.startsWith("SELECT id, status, display_name FROM users")) return { rows: options.user === false ? [] : [{ id: row.id, status: options.status ?? "active", display_name: row.display_name }], rowCount: options.user === false ? 0 : 1 };
       if (text.startsWith("SELECT 1 FROM identity_mappings")) return { rows: options.workosMapped === false ? [] : [{ "?column?": 1 }], rowCount: options.workosMapped === false ? 0 : 1 };
@@ -105,6 +105,26 @@ test("Keycloak sign-in requires an explicit mapping, even with the same email", 
   const pool = { query: async (_sql: string, values: unknown[]) => { queried.push(values); return { rows: [] }; } } as unknown as Pool;
   await assert.rejects(resolveIdentity(pool, keycloak), (error: unknown) => error instanceof ApiError && error.status === 401);
   assert.deepEqual(queried, [["keycloak", keycloak.issuer, keycloak.subject]]);
+});
+
+test("explicit Keycloak registration creates only an account and identity mapping", async () => {
+  const created = scriptedPool(null);
+  const user = await registerKeycloakIdentity(created.pool, keycloak);
+  assert.match(user.id, /^[0-9a-f-]{36}$/);
+  assert.equal(user.verifiedEmail, true);
+  assert.equal(created.sql.some(query => query.includes("pg_advisory_xact_lock")), true);
+  assert.equal(created.sql.filter(query => query.startsWith("INSERT INTO users")).length, 1);
+  assert.equal(created.sql.filter(query => query.startsWith("INSERT INTO identity_mappings")).length, 1);
+  assert.equal(created.sql.some(query => /membership|workspace|early_access|free_workspace/.test(query)), false);
+
+  const existing = scriptedPool(row);
+  assert.equal((await registerKeycloakIdentity(existing.pool, keycloak)).id, row.id);
+  assert.equal(existing.sql.some(query => query.startsWith("INSERT")), false);
+
+  const unverified = scriptedPool(null);
+  await assert.rejects(registerKeycloakIdentity(unverified.pool, { ...keycloak, email: null }),
+    (error: unknown) => error instanceof ApiError && error.status === 403);
+  assert.deepEqual(unverified.sql, []);
 });
 
 test("Keycloak resolution uses only a linked active internal account", async () => {

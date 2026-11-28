@@ -88,7 +88,8 @@ export async function discoverKeycloakOidc(settings: KeycloakOidcSettings): Prom
 }
 
 /** The caller must keep this attempt in a short-lived, sealed, one-use preauth context. */
-export async function beginKeycloakOidcLogin(configuration: oidc.Configuration, settings: KeycloakOidcSettings): Promise<{
+export async function beginKeycloakOidcLogin(configuration: oidc.Configuration, settings: KeycloakOidcSettings,
+  intent: "login" | "signup" = "login"): Promise<{
   authorizationUrl: string;
   attempt: KeycloakOidcAttempt;
 }> {
@@ -96,6 +97,7 @@ export async function beginKeycloakOidcLogin(configuration: oidc.Configuration, 
   catch { throw new Error("Keycloak OIDC configuration is unavailable."); }
   const attempt = { state: oidc.randomState(), nonce: oidc.randomNonce(), codeVerifier: oidc.randomPKCECodeVerifier() };
   const codeChallenge = await oidc.calculatePKCECodeChallenge(attempt.codeVerifier);
+  if (intent !== "login" && intent !== "signup") throw new Error("Keycloak OIDC intent is unavailable.");
   const authorizationUrl = oidc.buildAuthorizationUrl(configuration, {
     response_type: "code",
     scope: "openid email profile",
@@ -104,6 +106,7 @@ export async function beginKeycloakOidcLogin(configuration: oidc.Configuration, 
     nonce: attempt.nonce,
     code_challenge: codeChallenge,
     code_challenge_method: "S256",
+    ...(intent === "signup" ? { prompt: "create" } : {}),
   });
   return { authorizationUrl: authorizationUrl.href, attempt };
 }

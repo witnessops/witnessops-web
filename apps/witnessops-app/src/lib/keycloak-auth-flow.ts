@@ -5,7 +5,7 @@ import { appAuthMode } from "./auth-mode";
 import { authConfiguration } from "./auth-config";
 import { authenticatedWebSession } from "./auth";
 import { database } from "./db/pool";
-import { linkKeycloakIdentityFromWorkosSession, resolveIdentity } from "./db/identity";
+import { linkKeycloakIdentityFromWorkosSession, registerKeycloakIdentity, resolveIdentity } from "./db/identity";
 import type { SessionKey } from "./db/sessions";
 import {
   beginKeycloakOidcLogin, completeKeycloakOidcLogin,
@@ -47,12 +47,12 @@ async function existingWorkosUser(pool: Pool, session: SessionKey): Promise<stri
   return row?.id ?? null;
 }
 
-export async function startKeycloakLogin(returnPath: string): Promise<NextResponse> {
+async function startKeycloakAuthentication(purpose: "login" | "signup", returnPath: string): Promise<NextResponse> {
   if (appAuthMode() !== "keycloak") return noStore(NextResponse.json({ error: "Keycloak sign-in is unavailable." }, { status: 404 }));
   try {
     const { settings, configuration } = await keycloakRuntime();
-    const { authorizationUrl, attempt } = await beginKeycloakOidcLogin(configuration, settings);
-    const token = await createKeycloakPreauth(database(), { purpose: "login", attempt, returnPath });
+    const { authorizationUrl, attempt } = await beginKeycloakOidcLogin(configuration, settings, purpose);
+    const token = await createKeycloakPreauth(database(), { purpose, attempt, returnPath });
     const response = NextResponse.redirect(authorizationUrl, { status: 303 });
     response.cookies.set(keycloakPreauthCookieName(settings.callback.origin), token,
       cookieOptions(settings.callback.origin, KEYCLOAK_PREAUTH_MAX_AGE_SECONDS));
@@ -60,6 +60,14 @@ export async function startKeycloakLogin(returnPath: string): Promise<NextRespon
   } catch {
     return noStore(NextResponse.json({ error: "Keycloak sign-in is temporarily unavailable." }, { status: 503 }));
   }
+}
+
+export async function startKeycloakLogin(returnPath: string): Promise<NextResponse> {
+  return startKeycloakAuthentication("login", returnPath);
+}
+
+export async function startKeycloakSignup(returnPath: string): Promise<NextResponse> {
+  return startKeycloakAuthentication("signup", returnPath);
 }
 
 export async function startKeycloakLink(request: Request): Promise<NextResponse> {
@@ -106,7 +114,8 @@ export async function finishKeycloakCallback(request: NextRequest): Promise<Next
     const cookieToken = request.cookies.get(keycloakPreauthCookieName(origin))?.value;
     const state = incoming.searchParams.get("state");
     const preauth = await consumeKeycloakPreauth(pool, cookieToken, state);
-    if (!preauth || (preauth.purpose === "login" && appAuthMode() !== "keycloak")
+    if (!preauth || ((preauth.purpose === "login" || preauth.purpose === "signup")
+      && appAuthMode() !== "keycloak")
       || (preauth.purpose === "link" && (appAuthMode() !== "workos"
         || process.env.WITNESSOPS_KEYCLOAK_LINK_ENABLED !== "1"))) return failure(400, origin);
 
@@ -135,8 +144,10 @@ export async function finishKeycloakCallback(request: NextRequest): Promise<Next
       return noStore(response);
     }
 
-    const user = await resolveIdentity(pool, completed.identity); // Explicit mapping only.
     if (!completed.tokens.refreshToken) return failure(400, origin);
+    const user = preauth.purpose === "signup"
+      ? await registerKeycloakIdentity(pool, completed.identity)
+      : await resolveIdentity(pool, completed.identity);
     const created = await store.create({ issuer: completed.identity.issuer, subject: completed.identity.subject,
       userId: user.id,
       tokens: { id_token: completed.tokens.idToken, access_token: completed.tokens.accessToken,

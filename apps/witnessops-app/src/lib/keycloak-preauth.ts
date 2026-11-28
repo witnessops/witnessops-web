@@ -15,7 +15,7 @@ export const KEYCLOAK_PREAUTH_MAX_PENDING = 5000;
 
 export type KeycloakPreauthBinding = { userId: string; sessionHash: string };
 export type KeycloakPreauthInput = {
-  purpose: "login" | "link";
+  purpose: "login" | "signup" | "link";
   attempt: KeycloakOidcAttempt;
   returnPath: string;
   binding?: KeycloakPreauthBinding;
@@ -54,9 +54,9 @@ export function matchesKeycloakLinkBinding(binding: KeycloakPreauthBinding,
 /** The database supplies the replay boundary; no process-local state is trusted. */
 export async function createKeycloakPreauth(pool: Pool, input: KeycloakPreauthInput): Promise<string> {
   const { purpose, attempt, returnPath, binding } = input;
-  if ((purpose !== "login" && purpose !== "link") || !attempt || !OIDC_VALUE.test(attempt.state)
+  if (!["login", "signup", "link"].includes(purpose) || !attempt || !OIDC_VALUE.test(attempt.state)
     || !OIDC_VALUE.test(attempt.nonce) || !OIDC_VALUE.test(attempt.codeVerifier) || !validReturnPath(returnPath)
-    || (purpose === "login" && binding !== undefined)
+    || ((purpose === "login" || purpose === "signup") && binding !== undefined)
     || (purpose === "link" && (!binding || !UUID.test(binding.userId) || !HASH.test(binding.sessionHash)))) {
     throw new Error("Invalid Keycloak preauth attempt.");
   }
@@ -85,7 +85,7 @@ export async function consumeKeycloakPreauth(pool: Pool, cookieToken: unknown, s
   if (typeof cookieToken !== "string" || !TOKEN.test(cookieToken) || typeof state !== "string" || !OIDC_VALUE.test(state)) return null;
   const tokenHash = createHash("sha256").update(cookieToken).digest("hex");
   const result = await pool.query<{
-    purpose: "login" | "link"; state: string; nonce: string; code_verifier: string;
+    purpose: "login" | "signup" | "link"; state: string; nonce: string; code_verifier: string;
     return_path: string; bound_user_id: string | null; bound_session_hash: string | null;
   }>(`DELETE FROM keycloak_auth_attempts
       WHERE token_hash=$1 AND state=$2 AND expires_at > now()
@@ -94,8 +94,9 @@ export async function consumeKeycloakPreauth(pool: Pool, cookieToken: unknown, s
   const row = result.rows[0];
   if (!row || !OIDC_VALUE.test(row.state) || !OIDC_VALUE.test(row.nonce) || !OIDC_VALUE.test(row.code_verifier)
     || !validReturnPath(row.return_path)) return null;
-  if (row.purpose === "login" && row.bound_user_id === null && row.bound_session_hash === null) {
-    return { purpose: "login", attempt: { state: row.state, nonce: row.nonce, codeVerifier: row.code_verifier }, returnPath: row.return_path };
+  if ((row.purpose === "login" || row.purpose === "signup")
+    && row.bound_user_id === null && row.bound_session_hash === null) {
+    return { purpose: row.purpose, attempt: { state: row.state, nonce: row.nonce, codeVerifier: row.code_verifier }, returnPath: row.return_path };
   }
   if (row.purpose === "link" && row.bound_user_id && UUID.test(row.bound_user_id)
     && row.bound_session_hash && HASH.test(row.bound_session_hash)) {

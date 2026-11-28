@@ -27,10 +27,10 @@ export const DECLARED_APP_ENDPOINTS: ReadonlyArray<{ path: string; methods: read
 ];
 export const DECLARED_APP_AUTH_ROUTES = [
   { path: "/account/link-keycloak", methods: ["POST"], summary: "Explicitly link a Keycloak identity to the active WorkOS account through a one-use OIDC ceremony" },
-  { path: "/auth/keycloak/callback", methods: ["GET"], summary: "One-use state and PKCE validated Keycloak callback for login or account linking" },
+  { path: "/auth/keycloak/callback", methods: ["GET"], summary: "One-use state and PKCE validated Keycloak callback for login, explicit signup or account linking" },
   { path: "/cli/login", methods: ["GET"], summary: "Configured identity-provider login with fixed CLI confirmation return path" },
   { path: "/login", methods: ["GET"], summary: "Begin configured identity-provider sign-in with a fixed or validated invitation return target" },
-  { path: "/signup", methods: ["GET"], summary: "Begin hosted signup only when WorkOS mode permits it" },
+  { path: "/signup", methods: ["GET"], summary: "Begin configured-provider signup with a fixed or validated invitation return target; account creation grants no workspace access" },
   { path: "/callback", methods: ["GET"], summary: "WorkOS PKCE/state-validated authorization callback" },
 ] as const;
 

@@ -1,4 +1,4 @@
-/** Select the app identity provider explicitly; existing deployments stay on WorkOS. */
+/** Select the provider explicitly; Keycloak-primary releases pin keycloak and the bridge pins workos. */
 export function appAuthMode(env: Record<string, string | undefined> = process.env): "workos" | "keycloak" {
   const mode = env.WITNESSOPS_APP_AUTH_PROVIDER ?? "workos";
   if (mode !== "workos" && mode !== "keycloak") {

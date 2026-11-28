@@ -42,6 +42,8 @@ async function resolveLinkedKeycloakIdentity(pool: Pool, identity: KeycloakIdent
 
 async function linkKeycloakIdentityLocked(client: PoolClient, userId: string, identity: KeycloakIdentity,
   workosSession?: SessionKey): Promise<AppUser> {
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+      [JSON.stringify([identity.provider, identity.issuer, identity.subject])]);
     // Locking the target user serializes two different Keycloak subjects trying
     // to bind to the same internal account and keeps disable/link ordered.
     const user = (await client.query<{ id: string; status: string; display_name: string | null }>(
@@ -76,6 +78,36 @@ async function linkKeycloakIdentityLocked(client: PoolClient, userId: string, id
     )).rows[0];
     if (existing?.user_id === user.id) return result();
     throw new ApiError(409, "Identity already linked.");
+}
+
+/**
+ * Explicit Keycloak signup creates only the internal account and identity map.
+ * Workspace membership, Early Access and free-workspace admission remain
+ * separate user or operator actions.
+ */
+export async function registerKeycloakIdentity(pool: Pool, identity: KeycloakIdentity): Promise<AppUser> {
+  requireKeycloakIdentity(identity);
+  if (!identity.email) throw new ApiError(403, "Verify your email before creating a WitnessOps account.");
+  return transaction(pool, async client => {
+    await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+      [JSON.stringify([identity.provider, identity.issuer, identity.subject])]);
+    const existing = (await client.query<IdentityRow>(
+      `SELECT u.id, u.status, u.display_name, i.verified_email_snapshot
+       FROM identity_mappings i JOIN users u ON u.id=i.user_id
+       WHERE i.provider=$1 AND i.issuer=$2 AND i.subject=$3 FOR UPDATE OF u`,
+      [identity.provider, identity.issuer, identity.subject],
+    )).rows[0];
+    if (existing) {
+      if (existing.status !== "active") throw new ApiError(403, "This account is not active.");
+      return { id: existing.id, displayName: existing.display_name, verifiedEmail: true };
+    }
+    const id = randomUUID();
+    await client.query("INSERT INTO users (id, display_name) VALUES ($1, $2)", [id, identity.displayName]);
+    await client.query(`INSERT INTO identity_mappings
+      (user_id, provider, issuer, subject, verified_email_snapshot) VALUES ($1,$2,$3,$4,$5)`,
+    [id, identity.provider, identity.issuer, identity.subject, identity.email]);
+    return { id, displayName: identity.displayName, verifiedEmail: true };
+  });
 }
 
 /** The caller must supply an already authenticated, existing internal user ID. Email is never a linking key. */

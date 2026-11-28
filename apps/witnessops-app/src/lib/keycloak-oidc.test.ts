@@ -108,11 +108,16 @@ test("authorization uses an exact callback, fresh state and nonce, and S256 PKCE
   assert.equal(url.searchParams.get("response_type"), "code");
   assert.equal(url.searchParams.get("scope"), "openid email profile");
   assert.equal(url.searchParams.get("code_challenge_method"), "S256");
+  assert.equal(url.searchParams.has("prompt"), false);
   assert.equal(url.searchParams.get("code_challenge"), await oidc.calculatePKCECodeChallenge(first.attempt.codeVerifier));
   assert.equal(url.searchParams.get("state"), first.attempt.state);
   assert.equal(url.searchParams.get("nonce"), first.attempt.nonce);
   assert.notEqual(first.attempt.state, second.attempt.state);
   assert.notEqual(first.attempt.nonce, second.attempt.nonce);
+
+  const signup = new URL((await beginKeycloakOidcLogin(configuration, settings, "signup")).authorizationUrl);
+  assert.equal(signup.searchParams.get("prompt"), "create");
+  assert.equal(signup.searchParams.get("scope"), "openid email profile");
 });
 
 test("callback refuses changed origin, path, parameters and state before any provider request", async () => {
