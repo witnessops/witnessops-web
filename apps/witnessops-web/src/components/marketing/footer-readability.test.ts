@@ -53,11 +53,11 @@ test("footer shows one review, two columns and no retired or second-product link
   }
   assert.deepEqual(footerGroups("en").map((group) => [group.label, group.links.map((link) => link.label)]), [
     ["The review", ["AI Agent Red Teaming", "How it works", "Examples"]],
-    ["Company", ["Docs", "Security", "Company details"]],
+    ["Company", ["Research", "Docs", "Security", "Company details"]],
   ]);
   assert.deepEqual(footerGroups("pl").map((group) => [group.label, group.links.map((link) => link.href)]), [
     ["Przegląd", ["/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases"]],
-    ["Firma", ["/pl/docs", "/pl/security", "/pl/company"]],
+    ["Firma", ["/research", "/pl/docs", "/pl/security", "/pl/company"]],
   ]);
   const footer = source();
   assert.doesNotMatch(footer, /Ask Sovereign|sovereignAssistantPublished|label: "Pricing"|Talk to an expert|Media kit/);

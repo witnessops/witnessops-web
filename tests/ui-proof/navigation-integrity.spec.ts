@@ -563,7 +563,7 @@ test("grouped mobile navigation keeps every destination reachable", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("footer keeps the review and company links without Research in both languages", async ({ page }) => {
+test("footer keeps the review, research and company links in both languages", async ({ page }) => {
   for (const [pathname, reviewLabel, companyLabel, docsHref, otherDocsHref] of [
     ["/", "The review", "Company", "/docs", "/pl/docs"],
     ["/pl", "Przegląd", "Firma", "/pl/docs", "/docs"],
@@ -574,7 +574,7 @@ test("footer keeps the review and company links without Research in both languag
     const company = footer.getByRole("navigation", { name: companyLabel, exact: true });
     await expect(review).toBeVisible();
     await expect(company).toBeVisible();
-    await expect(footer.locator('a[href="/research"]')).toHaveCount(0);
+    await expect(footer.locator('a[href="/research"]')).toHaveCount(1);
     await expect(review.locator('a[href="/review/sample-cases"]')).toBeVisible();
     await expect(company.locator(`a[href="${docsHref}"]`)).toBeVisible();
     await expect(footer.locator(`a[href="${otherDocsHref}"]`)).toHaveCount(0);

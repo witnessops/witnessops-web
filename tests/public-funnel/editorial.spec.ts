@@ -8,18 +8,26 @@ for (const width of [1440,390]) {
     const errors:string[]=[]; page.on('pageerror', e=>errors.push(e.message));
     await page.route('**/api/ask-witnessops', r=>r.fulfill({status:204}));
     expect((await page.goto('/research'))?.status()).toBe(200);
-    await expect(page.getByRole('region',{name:'Featured',exact:true}).getByRole('link')).toHaveAttribute('href',essay);
-    await expect(page.getByRole('region',{name:'Latest',exact:true}).locator('a[href="'+note+'"]')).toHaveCount(1);
-    await expect(page.getByRole('region',{name:'Latest',exact:true}).locator('a[href="'+documentTrust+'"]')).toHaveCount(1);
-    await expect(page.getByRole('region',{name:'Latest',exact:true}).getByRole('link')).toHaveCount(2);
-    await expect(page.locator('[data-editorial-hero] img')).toBeVisible();
-    await expect(page.getByRole('region',{name:'Latest',exact:true}).locator('img')).toHaveCount(0);
-    await expect(page.locator('main')).toContainText('Essay · 3 September 2026');
-    await expect(page.locator('main')).toContainText('Research note · 10 September 2026');
-    await page.screenshot({path:info.outputPath(`research-${width}.png`)});
+    const main=page.locator('main');
+    const latest=page.getByRole('region',{name:'Latest research',exact:true});
+    await expect(main.getByRole('heading',{level:1})).toHaveText('Investigating the boundaries of AI systems.');
+    await expect(latest.locator(`a[href="${documentTrust}"]`)).toHaveCount(1);
+    await expect(latest).toContainText('8/8');
+    await expect(latest).toContainText('No live model or production security evaluation');
+    await expect(main.locator(`a[href="${note}"]`)).toHaveCount(1);
+    await expect(main.locator(`a[href="${essay}"]`)).toHaveCount(1);
+    await expect(main.locator('a[href="/chronicles"]')).toHaveCount(1);
+    const essayImage=page.locator('[data-editorial-hero] img');
+    await expect(essayImage).toBeVisible();
+    await essayImage.scrollIntoViewIfNeeded();
+    await expect.poll(()=>essayImage.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await expect(main).toContainText('Essay · 3 September 2026');
+    await expect(main).toContainText('Research note · 10 September 2026');
+    await page.screenshot({path:info.outputPath(`research-${width}.png`),fullPage:true,animations:'disabled'});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    await page.getByRole('region',{name:'Featured',exact:true}).getByRole('link').click();
-    await expect(page).toHaveURL(new RegExp(essay+'$'));
+    await latest.locator(`a[href="${documentTrust}"]`).click();
+    await expect(page).toHaveURL(new RegExp(documentTrust+'$'));
     for (const [path,type,title] of [[essay,'Essay','When Civilization Can No Longer Understand Itself'],[note,'Research note','How to read a public exposure snapshot'],[documentTrust,'Research note','When a document asks an agent to act']]) {
       expect((await page.goto(path))?.status()).toBe(200);
       await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://witnessops.com'+path);
@@ -47,7 +55,7 @@ for (const width of [1440,390]) {
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     }
     await page.locator('#site-footer').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath(`footer-${width}.png`)});
-    await expect(page.locator('#site-footer').getByRole('link',{name:'Research',exact:true})).toHaveCount(0);
+    await expect(page.locator('#site-footer').getByRole('link',{name:'Research',exact:true})).toHaveCount(1);
     expect(errors).toEqual([]);
   });
 }

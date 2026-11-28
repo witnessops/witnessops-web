@@ -7,14 +7,14 @@ import { localizedHref, localizedPath, POLISH_PUBLIC_NAV } from "@/lib/public-i1
 import { ACADEMY_PROMOTIONAL_NAV_ENABLED, ACADEMY_PUBLIC_HREF, PUBLIC_NAV_LINKS, PUBLIC_NAV_GROUPS, POLISH_NAV_LINKS, POLISH_NAV_GROUPS } from "./public-nav-groups";
 
 const navbar = readFileSync(resolve(__dirname, "navbar.tsx"), "utf-8");
-test("primary navigation exposes the current review and exploration groups with direct Docs", () => {
+test("primary navigation exposes the current review and exploration groups with direct Research and Docs", () => {
   assert.equal(ACADEMY_PROMOTIONAL_NAV_ENABLED, false);
   assert.equal(PUBLIC_NAV_GROUPS.some((group) => group.links.some((link) => link.href === ACADEMY_PUBLIC_HREF)), false);
   assert.equal(POLISH_NAV_GROUPS.some((group) => group.links.some((link) => link.href === ACADEMY_PUBLIC_HREF)), false);
-  assert.deepEqual(PUBLIC_NAV_LINKS.map((link) => [link.label, link.href]), [["Docs", "/docs"]]);
+  assert.deepEqual(PUBLIC_NAV_LINKS.map((link) => [link.label, link.href]), [["Research", "/research"], ["Docs", "/docs"]]);
   assert.deepEqual(PUBLIC_NAV_GROUPS.map((group) => [group.label, group.links.map((link) => link.href)]), [
     ["The review", ["/reviews/agent-action-security-review", "/how-it-works", "/review/sample-cases", "/review/request"]],
-    ["Explore", ["/chronicles", "/research", "/company", "/security"]],
+    ["Explore", ["/chronicles", "/company", "/security"]],
   ]);
   const destinations = PUBLIC_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href));
   for (const href of ["/early-access", "/reviews", "/pricing", "/check", "/about", "/verify", "/docs/assistant"]) {
@@ -31,10 +31,10 @@ test("primary navigation exposes the current review and exploration groups with 
 test("shared navigation preserves Polish destinations and labels English-only content", () => {
   assert.match(navbar, /POLISH_NAV_GROUPS/);
   assert.match(navbar, /href: POLISH_PUBLIC_NAV\.cta\.href/);
-  assert.deepEqual(POLISH_NAV_LINKS.map((link) => link.href), ["/pl/docs"]);
+  assert.deepEqual(POLISH_NAV_LINKS.map((link) => link.href), ["/research", "/pl/docs"]);
   assert.deepEqual(POLISH_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href)), [
     "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases", "/pl/review/request",
-    "/chronicles", "/research", "/pl/company", "/pl/security",
+    "/chronicles", "/pl/company", "/pl/security",
   ]);
   for (const group of POLISH_NAV_GROUPS) {
     for (const link of group.links) {

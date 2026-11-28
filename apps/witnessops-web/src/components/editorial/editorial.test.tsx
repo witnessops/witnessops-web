@@ -11,13 +11,20 @@ import DocumentTrustPage from '@/app/research/document-trust-boundary/page';
 import { editorialArticles, civilizationArticle, exposureSnapshotNote, documentTrustNote, editorialJsonLd, editorialMetadata } from '@/lib/research';
 import { EditorialArticle } from './editorial-article';
 
-test('Research lists the Featured essay and Latest notes once with stable links and dates', () => {
+test('Research leads with technical evidence and lists each article once', () => {
   const html = renderToStaticMarkup(<ResearchPage />);
   assert.equal(editorialArticles.length, 3);
   assert.equal(new Set(editorialArticles.map(x => x.href)).size, editorialArticles.length);
-  assert.match(html, /aria-label="Featured"[\s\S]*Featured · Essay ·/);
+  assert.match(html, /aria-label="Latest research"[\s\S]*Latest research · Research note ·/);
+  assert.match(html, /28 November 2026/);
   assert.match(html, /3 September 2026/);
-  assert.match(html, /Latest[\s\S]*Research note ·[\s\S]*10 September 2026/);
+  assert.match(html, /10 September 2026/);
+  assert.ok(html.indexOf('Investigating the boundaries') < html.indexOf(documentTrustNote.title));
+  assert.ok(html.indexOf(documentTrustNote.title) < html.indexOf(civilizationArticle.title));
+  assert.ok(html.indexOf(civilizationArticle.title) < html.indexOf('The Sovereign Chronicles'));
+  assert.match(html, /Scripted checks passed/);
+  assert.match(html, /Rows received in denied cases/);
+  assert.match(html, /No live model or production security evaluation/);
   for (const entry of editorialArticles) {
     assert.equal(html.split(`href="${entry.href}"`).length - 1, 1);
     assert.ok(html.includes(entry.title));
@@ -90,14 +97,14 @@ test('Optional illustrative hero reserves crop, dimensions and alt without chang
   }
 });
 
-test('Featured accepts imagery while the publication ledger remains text-only', () => {
+test('Essay imagery stays separate from the technical research', () => {
   const previous = civilizationArticle.hero;
   try {
     civilizationArticle.hero = {src:'/images/editorial/approved-test.png',alt:'Illustrative cityscape.',width:1916,height:821};
     const html=renderToStaticMarkup(<ResearchPage />);
     assert.equal(html.split('data-editorial-hero').length-1,1);
-    assert.ok(html.indexOf('data-editorial-hero')<html.indexOf('id="latest-heading"'));
-    assert.doesNotMatch(html.slice(html.indexOf('id="latest-heading"')), /<img/);
+    assert.ok(html.indexOf('id="essays-heading"') < html.indexOf('data-editorial-hero'));
+    assert.doesNotMatch(html.slice(0, html.indexOf('id="essays-heading"')), /<img/);
     assert.equal(exposureSnapshotNote.hero,undefined);
   } finally { civilizationArticle.hero=previous; }
 });
