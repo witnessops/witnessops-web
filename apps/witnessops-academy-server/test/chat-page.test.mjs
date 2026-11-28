@@ -57,10 +57,13 @@ test('ChatGPT setup describes a protocol address without fabricating an installe
   const page = chatConnectionPage();
   assert.match(page, /CONNECTION SETUP/);
   assert.match(page, /https:\/\/academy\.witnessops\.com\/mcp/);
-  assert.match(page, /does not confirm that the connection has been enabled or installed/);
+  assert.match(page, /does not confirm that the connection has been enabled, reviewed, published or installed/);
   assert.match(page, /does not open a lesson chat/);
   assert.match(page, /Add custom MCP server/);
   assert.match(page, /OAuth/);
+  assert.match(page, /Business workspace owner or administrator/);
+  assert.match(page, /test the connection privately before publishing/);
+  assert.match(page, /refreshes the app/);
   assert.match(page, /https:\/\/help\.openai\.com\/en\/articles\/12584461/);
   assert.doesNotMatch(page, /https:\/\/chatgpt\.com\/plugins\/|chatgpt\.com\/?\?q=|data-academy-authenticated|src="\/academy\/static\/chat.js"/);
 });

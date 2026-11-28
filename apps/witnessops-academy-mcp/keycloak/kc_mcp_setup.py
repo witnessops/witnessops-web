@@ -101,19 +101,26 @@ def public_client(client_id, name):
     }
 
 
-def set_default_scopes(access, client_uuid, wanted):
+def set_client_scopes(access, client_uuid, default_scopes, optional_scopes=()):
+    defaults = tuple(default_scopes)
+    optionals = tuple(optional_scopes)
+    if len(set(defaults)) != len(defaults) or len(set(optionals)) != len(optionals):
+        raise SystemExit("client scope lists must not contain duplicates")
+    overlap = set(defaults).intersection(optionals)
+    if overlap:
+        raise SystemExit(f"client scopes cannot be both default and optional: {','.join(sorted(overlap))}")
     status, scopes = req("GET", f"/admin/realms/{REALM}/client-scopes", token=access)
     if status != 200 or not isinstance(scopes, list):
         raise SystemExit(f"scope list failed status {status}")
     by_name = {item["name"]: item["id"] for item in scopes}
-    for name in wanted:
+    for name in (*defaults, *optionals):
         if name not in by_name:
             raise SystemExit(f"client scope missing {name}")
     status, current = req("GET", f"/admin/realms/{REALM}/clients/{client_uuid}/default-client-scopes", token=access)
     if status != 200 or not isinstance(current, list):
         raise SystemExit(f"default scope list failed status {status}")
     for item in current:
-        if item["name"] not in wanted:
+        if item["name"] not in defaults:
             removed, _body = req(
                 "DELETE",
                 f"/admin/realms/{REALM}/clients/{client_uuid}/default-client-scopes/{item['id']}",
@@ -124,19 +131,27 @@ def set_default_scopes(access, client_uuid, wanted):
     if status != 200 or not isinstance(optional, list):
         raise SystemExit(f"optional scope list failed status {status}")
     for item in optional:
-        removed, _body = req(
-            "DELETE",
-            f"/admin/realms/{REALM}/clients/{client_uuid}/optional-client-scopes/{item['id']}",
-            token=access,
-        )
-        require_ok(removed, f"optional scope remove {item['name']}")
-    for name in wanted:
+        if item["name"] not in optionals:
+            removed, _body = req(
+                "DELETE",
+                f"/admin/realms/{REALM}/clients/{client_uuid}/optional-client-scopes/{item['id']}",
+                token=access,
+            )
+            require_ok(removed, f"optional scope remove {item['name']}")
+    for name in defaults:
         added, _body = req(
             "PUT",
             f"/admin/realms/{REALM}/clients/{client_uuid}/default-client-scopes/{by_name[name]}",
             token=access,
         )
         require_ok(added, f"default scope add {name}")
+    for name in optionals:
+        added, _body = req(
+            "PUT",
+            f"/admin/realms/{REALM}/clients/{client_uuid}/optional-client-scopes/{by_name[name]}",
+            token=access,
+        )
+        require_ok(added, f"optional scope add {name}")
 
 
 def upsert_mapper(access, scope_id, name, config):
@@ -238,7 +253,7 @@ def setup():
         "lightweight.claim": "false",
     })
     client_uuid = upsert_client(access, public_client(CLIENT_ID, "Academy MCP client"))
-    set_default_scopes(access, client_uuid, ["basic", SCOPE])
+    set_client_scopes(access, client_uuid, ["basic", SCOPE], ["offline_access"])
     upsert_client(access, {
         "clientId": RS_CLIENT_ID,
         "name": "Academy MCP resource server",
@@ -259,7 +274,7 @@ def setup():
         print("mcp negative-test client skipped")
         return
     wrong_uuid = upsert_client(access, public_client(WRONG_CLIENT_ID, "Academy MCP negative test client"))
-    set_default_scopes(access, wrong_uuid, ["basic"])
+    set_client_scopes(access, wrong_uuid, ["basic"])
     ensure_test_users(access)
 
 

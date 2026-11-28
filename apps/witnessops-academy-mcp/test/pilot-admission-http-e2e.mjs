@@ -79,7 +79,7 @@ async function login(user = 'a', clientId = CLIENT_ID, { disabled = false } = {}
   const verifier = crypto.randomBytes(32).toString('base64url');
   const state = crypto.randomBytes(20).toString('base64url');
   const url = new URL(`${ISS}/protocol/openid-connect/auth`);
-  const scope = clientId === CLIENT_ID ? 'openid academy-mcp' : 'openid';
+  const scope = clientId === CLIENT_ID ? 'openid offline_access academy-mcp' : 'openid';
   for (const [key, value] of Object.entries({
     response_type: 'code',
     client_id: clientId,

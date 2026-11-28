@@ -38,6 +38,13 @@ practice completion, not a certification or a report about real infrastructure.
 
 `/academy/connect/chatgpt` provides setup instructions for the existing `/mcp`
 resource. It does not claim an installed plugin or a live accepted connection.
+For ChatGPT Business, a workspace owner or administrator must add the custom MCP
+server, complete OAuth, test it privately and publish it to the workspace. The
+Keycloak public client keeps `offline_access` as an optional client scope and
+the authorization request asks for it so the client can receive a refresh token;
+this does not grant an Academy pilot, workspace access or execution authority.
+ChatGPT may retain the reviewed tool snapshot until an owner or administrator
+refreshes the app after a tool change.
 The MCP adds `start_lesson`, `resume_lesson`, `inspect_evidence`,
 `submit_decision` and `get_progress`, retaining the four worksheet tools.
 Starting/submitting are accurately marked as writes. Ship the Academy server
