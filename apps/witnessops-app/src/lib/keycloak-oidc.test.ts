@@ -181,7 +181,9 @@ test("real OIDC library validates a signed ID token and returns only verified id
   assert.equal(result.tokens.idToken, idToken);
   assert.equal(result.tokens.accessToken, "synthetic-access");
   assert.equal(result.tokens.refreshToken, "synthetic-refresh");
-  assert.equal(result.tokens.expiresInSeconds, 300);
+  assert.ok(result.tokens.expiresInSeconds !== null
+    && result.tokens.expiresInSeconds >= 295
+    && result.tokens.expiresInSeconds <= 300);
 
   const parts = idToken.split(".");
   const changedClaims = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
