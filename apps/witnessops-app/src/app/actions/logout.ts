@@ -5,7 +5,7 @@ import { signOut } from "@workos-inc/authkit-nextjs";
 import { authConfiguration } from "../../lib/auth-config";
 import { revokeCurrentSession } from "../../lib/auth";
 import { appAuthMode } from "../../lib/auth-mode";
-import { keycloakSessionCookieName, keycloakPreauthCookieName } from "../../lib/keycloak-preauth";
+import { clearKeycloakLogoutCookies } from "../../lib/keycloak-preauth";
 import { keycloakRuntime } from "../../lib/keycloak-runtime";
 import { buildKeycloakEndSessionUrl } from "../../lib/keycloak-oidc";
 export async function logout() {
@@ -14,9 +14,7 @@ export async function logout() {
   if (appAuthMode() === "keycloak") {
     const idToken = await revokeCurrentSession();
     const jar = await cookies();
-    const options = { httpOnly: true, secure: origin.startsWith("https:"), sameSite: "lax" as const, path: "/", maxAge: 0 };
-    jar.set(keycloakSessionCookieName(origin), "", options);
-    jar.set(keycloakPreauthCookieName(origin), "", options);
+    clearKeycloakLogoutCookies(jar, origin);
     let endSession: string | null = null;
     if (idToken) {
       try {

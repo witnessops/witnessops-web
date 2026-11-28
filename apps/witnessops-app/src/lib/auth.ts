@@ -8,7 +8,7 @@ import { database } from "./db/pool";
 import { requireUnrevokedSession, revokeSession, sessionKey } from "./db/sessions";
 import { ApiError } from "./errors";
 import { keycloakSessionCookieName } from "./keycloak-preauth";
-import { keycloakRuntime } from "./keycloak-runtime";
+import { keycloakRuntime, keycloakSessionRuntime } from "./keycloak-runtime";
 
 export async function authenticatedWebSession(): Promise<{ identity: Identity; session: ReturnType<typeof sessionKey> } | null> {
   if (appAuthMode() === "keycloak") {
@@ -46,7 +46,7 @@ export async function revokeCurrentSession(): Promise<string | null> {
     const origin = authConfiguration().origin;
     const token = (await cookies()).get(keycloakSessionCookieName(origin))?.value;
     if (!token) return null;
-    const { store } = await keycloakRuntime();
+    const { store } = keycloakSessionRuntime();
     return store.revoke(token);
   }
   const { issuer } = authConfiguration();

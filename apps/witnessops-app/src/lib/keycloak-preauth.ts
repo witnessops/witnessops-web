@@ -38,6 +38,20 @@ function cookieName(origin: string, suffix: string): string {
 export function keycloakSessionCookieName(origin: string): string { return cookieName(origin, "session"); }
 export function keycloakPreauthCookieName(origin: string): string { return cookieName(origin, "preauth"); }
 
+type KeycloakLogoutCookieStore = {
+  set(name: string, value: string, options: {
+    httpOnly: boolean; secure: boolean; sameSite: "lax"; path: string; maxAge: number;
+  }): unknown;
+};
+
+/** Clear both browser-held Keycloak capabilities only after durable local
+ * revocation succeeds. Provider logout remains optional after this boundary. */
+export function clearKeycloakLogoutCookies(store: KeycloakLogoutCookieStore, origin: string): void {
+  const options = { httpOnly: true, secure: origin.startsWith("https:"), sameSite: "lax" as const, path: "/", maxAge: 0 };
+  store.set(keycloakSessionCookieName(origin), "", options);
+  store.set(keycloakPreauthCookieName(origin), "", options);
+}
+
 /** Never store a raw WorkOS session identifier in the preauth record. */
 export function workosSessionBindingHash(key: SessionKey): string {
   if (typeof key.issuer !== "string" || !key.issuer || typeof key.sessionId !== "string" || !key.sessionId
