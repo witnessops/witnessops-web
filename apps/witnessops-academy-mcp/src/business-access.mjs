@@ -6,15 +6,29 @@ const denial = (error, status) => ({
   structuredContent: { error, status },
 });
 
-export function clientProfiles(allowedClients, businessClients) {
-  const allowed = new Set(allowedClients);
-  const business = new Set(businessClients);
-  for (const clientId of business) {
-    if (!allowed.has(clientId)) throw new Error('Business MCP client must also be allowed');
+function exactClientId(value, label, { optional = false } = {}) {
+  const clientId = typeof value === 'string' ? value.trim() : '';
+  if (clientId === '' && optional) return null;
+  if (clientId === '' || clientId.includes(',')) {
+    throw new Error(`${label} must be one exact OAuth client ID`);
   }
+  return clientId;
+}
+
+export function clientProfiles(fullClientId, businessClientId = '') {
+  const full = exactClientId(fullClientId, 'Full MCP client');
+  const business = exactClientId(businessClientId, 'Business MCP client', { optional: true });
+  if (business === full) throw new Error('Full and Business MCP clients must be distinct');
+  const authenticated = new Set([full, ...(business ? [business] : [])]);
   return {
-    isBusiness: (clientId) => business.has(clientId),
-    toolNames: (clientId, allNames) => business.has(clientId) ? ['list_lessons'] : [...allNames],
+    businessClientId: business,
+    isAllowed: (clientId) => authenticated.has(clientId),
+    isBusiness: (clientId) => business !== null && clientId === business,
+    toolNames: (clientId, allNames) => {
+      if (business !== null && clientId === business) return ['list_lessons'];
+      if (clientId === full) return [...allNames];
+      return [];
+    },
   };
 }
 

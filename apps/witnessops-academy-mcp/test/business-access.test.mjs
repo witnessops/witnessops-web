@@ -15,11 +15,24 @@ const clientId = 'academy-chatgpt-business';
 const auth = { extra: { iss: 'https://issuer.example.invalid', sub: 'existing-subject' } };
 
 test('Business client is an allowed opt-in profile exposing only list_lessons', () => {
-  const profiles = clientProfiles(['academy-mcp-client', clientId], [clientId]);
+  const profiles = clientProfiles('academy-mcp-client', clientId);
+  assert.equal(profiles.isAllowed('academy-mcp-client'), true);
+  assert.equal(profiles.isAllowed(clientId), true);
   assert.equal(profiles.isBusiness(clientId), true);
   assert.deepEqual(profiles.toolNames(clientId, TOOLS.map((tool) => tool.name)), ['list_lessons']);
   assert.deepEqual(profiles.toolNames('academy-mcp-client', TOOLS.map((tool) => tool.name)), TOOLS.map((tool) => tool.name));
-  assert.throws(() => clientProfiles(['academy-mcp-client'], [clientId]), /must also be allowed/);
+  assert.deepEqual(profiles.toolNames('unknown-client', TOOLS.map((tool) => tool.name)), []);
+});
+
+test('Business classification fails closed on omission, collision or list-shaped identities', () => {
+  const omitted = clientProfiles('academy-mcp-client');
+  assert.equal(omitted.isAllowed('academy-mcp-client'), true);
+  assert.equal(omitted.isAllowed(clientId), false);
+  assert.equal(omitted.isBusiness(clientId), false);
+  assert.deepEqual(omitted.toolNames(clientId, TOOLS.map((tool) => tool.name)), []);
+  assert.throws(() => clientProfiles(clientId, clientId), /must be distinct/);
+  assert.throws(() => clientProfiles('academy-mcp-client,other', clientId), /one exact OAuth client ID/);
+  assert.throws(() => clientProfiles('academy-mcp-client', `${clientId},other`), /one exact OAuth client ID/);
 });
 
 test('restricted startup proves only exact lookup and status predicates are callable', async () => {

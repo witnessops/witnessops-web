@@ -102,4 +102,5 @@ test('session metadata retains the OAuth client binding', () => {
   assert.equal(matchesSessionIdentity(store.get('restricted'), {
     iss: ISS, sub: 'learner-a', clientId: 'academy-mcp-client',
   }), false);
+  assert.deepEqual([...store.values()].map((session) => session.clientId), ['academy-chatgpt-business']);
 });

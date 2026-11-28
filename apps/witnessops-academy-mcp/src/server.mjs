@@ -50,9 +50,12 @@ const ISSUER = requireHttpsOrLoopback('ACADEMY_OIDC_ISSUER', env('ACADEMY_OIDC_I
 const JWKS_URL = requireHttpsOrLoopback('MCP_JWKS_URL', env('MCP_JWKS_URL', `${ISSUER}/protocol/openid-connect/certs`)).href;
 const INTROSPECTION_URL = requireHttpsOrLoopback('MCP_INTROSPECTION_URL', env('MCP_INTROSPECTION_URL', `${ISSUER}/protocol/openid-connect/token/introspect`)).href;
 const REQUIRED_SCOPE = env('MCP_REQUIRED_SCOPE', 'academy-mcp');
-const ALLOWED_CLIENTS = new Set(list('MCP_ALLOWED_CLIENTS', 'academy-mcp-client'));
-const BUSINESS_CLIENTS = new Set(list('MCP_BUSINESS_CLIENTS', ''));
-const CLIENT_PROFILES = clientProfiles(ALLOWED_CLIENTS, BUSINESS_CLIENTS);
+if (process.env.MCP_ALLOWED_CLIENTS || process.env.MCP_BUSINESS_CLIENTS) {
+  throw new Error('Legacy MCP client lists are not accepted; configure exact MCP_CLIENT_ID and optional MCP_BUSINESS_CLIENT_ID values');
+}
+const FULL_CLIENT_ID = env('MCP_CLIENT_ID', 'academy-mcp-client');
+const BUSINESS_CLIENT_ID = env('MCP_BUSINESS_CLIENT_ID', '');
+const CLIENT_PROFILES = clientProfiles(FULL_CLIENT_ID, BUSINESS_CLIENT_ID);
 const INTROSPECT = bool('MCP_INTROSPECT', true);
 const RS_CLIENT_ID = env('MCP_INTROSPECTION_CLIENT_ID', 'academy-mcp-rs');
 const RS_SECRET = INTROSPECT ? secret('MCP_INTROSPECTION_CLIENT_SECRET') : null;
@@ -86,10 +89,10 @@ const pool = new pg.Pool({
   statement_timeout: DATABASE_TIMEOUT_MS,
 });
 await assertPilotAccessReady(pool, ACCESS_POLICY);
-if (BUSINESS_CLIENTS.size > 0 && ACCESS_POLICY !== 'approved-free-pilot') {
+if (CLIENT_PROFILES.businessClientId && ACCESS_POLICY !== 'approved-free-pilot') {
   throw new Error('Business MCP clients require approved-free-pilot admission');
 }
-const businessPool = BUSINESS_CLIENTS.size > 0 ? new pg.Pool({
+const businessPool = CLIENT_PROFILES.businessClientId ? new pg.Pool({
   host: env('ACADEMY_DB_HOST', '127.0.0.1'),
   port: int('ACADEMY_DB_PORT', 5432),
   database: DB_NAME,
@@ -167,7 +170,7 @@ async function authenticate(req) {
   if (typeof claims.sub !== 'string' || claims.sub === '') {
     return { ok: false, status: 401, error: 'invalid_token', why: 'subject_missing' };
   }
-  if (!ALLOWED_CLIENTS.has(claims.azp)) return { ok: false, status: 401, error: 'invalid_token', why: 'client_not_allowed' };
+  if (!CLIENT_PROFILES.isAllowed(claims.azp)) return { ok: false, status: 401, error: 'invalid_token', why: 'client_not_allowed' };
   const scopes = String(claims.scope || '').split(' ').filter(Boolean);
   if (!scopes.includes(REQUIRED_SCOPE)) return { ok: false, status: 403, error: 'insufficient_scope', why: 'scope_missing' };
   if (INTROSPECT) {
@@ -453,8 +456,8 @@ server.listen(PORT, HOST, () => log({
   db: DB_NAME,
   introspect: INTROSPECT,
   access_policy: ACCESS_POLICY,
-  business_profile: BUSINESS_CLIENTS.size > 0 ? BUSINESS_PROFILE : 'disabled',
-  business_clients: BUSINESS_CLIENTS.size,
+  business_profile: CLIENT_PROFILES.businessClientId ? BUSINESS_PROFILE : 'disabled',
+  business_clients: CLIENT_PROFILES.businessClientId ? 1 : 0,
   lessons: [...LESSONS.keys()],
 }));
 for (const signal of ['SIGTERM', 'SIGINT']) {

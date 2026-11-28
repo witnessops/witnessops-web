@@ -110,6 +110,7 @@ export function createSessionStore({ maxSessions, maxPerUser, idleMs, now = () =
     reap,
     touch,
     get,
+    values: () => sessions.values(),
     countFor,
     get size() { return sessions.size; },
   };

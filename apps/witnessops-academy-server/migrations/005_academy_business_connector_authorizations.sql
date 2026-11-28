@@ -10,7 +10,14 @@ CREATE TABLE IF NOT EXISTS public.academy_connector_authorizations (
   authorized_at timestamptz NOT NULL DEFAULT statement_timestamp(),
   revoked_at timestamptz,
   revocation_reference text,
-  CHECK (revoked_at IS NULL OR length(btrim(revocation_reference)) BETWEEN 1 AND 500)
+  CHECK (
+    (revoked_at IS NULL AND revocation_reference IS NULL)
+    OR (
+      revoked_at IS NOT NULL
+      AND revocation_reference IS NOT NULL
+      AND length(btrim(revocation_reference)) BETWEEN 1 AND 500
+    )
+  )
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS academy_connector_authorizations_active_uq

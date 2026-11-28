@@ -29,5 +29,7 @@ test('restricted Business role has predicates only and no learner-domain table r
   assert.match(businessMigration, /CREATE TABLE IF NOT EXISTS public\.academy_connector_authorizations/);
   assert.match(businessMigration, /WHERE revoked_at IS NULL/);
   assert.match(businessMigration, /REVOKE ALL ON public\.academy_connector_authorizations/);
+  assert.match(businessMigration, /revoked_at IS NULL AND revocation_reference IS NULL/);
+  assert.match(businessMigration, /revoked_at IS NOT NULL\s+AND revocation_reference IS NOT NULL/);
   assert.equal(/TO academy_app;/.test(businessMigration), false);
 });

@@ -42,8 +42,11 @@ For ChatGPT Business, a workspace owner or administrator must add the custom MCP
 server, complete OAuth, test it privately and publish it to the workspace. The
 dedicated `academy-chatgpt-business` Keycloak public client keeps
 `offline_access` as an optional client scope so the client can receive a refresh
-token. The resource server enables that client only when it is explicitly listed
-in both `MCP_ALLOWED_CLIENTS` and `MCP_BUSINESS_CLIENTS`.
+token. The resource server enables that client only when its one exact ID is set
+as `MCP_BUSINESS_CLIENT_ID`. `MCP_CLIENT_ID` names the separate full learner
+client; the two IDs must be distinct, and the server derives its authenticated
+client set from those classified identities. Legacy client-list variables stop
+startup instead of risking an unclassified client receiving the full profile.
 
 That Business profile exposes only `list_lessons`. It performs an exact,
 read-only lookup of an existing Academy issuer/subject mapping, then rechecks

@@ -53,6 +53,26 @@ class ScopeApi:
 
 
 class ClientScopeTests(unittest.TestCase):
+    def test_rejects_business_client_id_collision_before_setup(self):
+        with self.assertRaisesRegex(SystemExit, "must be distinct"):
+            MODULE.validate_profile_client_ids("same-client", "same-client")
+        with self.assertRaisesRegex(SystemExit, "must be distinct"):
+            MODULE.validate_profile_client_ids(" same-client ", "same-client")
+
+    def test_profile_client_ids_are_trimmed_and_reject_empty_or_list_values(self):
+        self.assertEqual(
+            MODULE.validate_profile_client_ids(" full-client ", " business-client "),
+            ("full-client", "business-client"),
+        )
+        for full, business in [
+            ("", "business-client"),
+            ("full-client", "   "),
+            ("full-client,other", "business-client"),
+            ("full-client", "business-client,other"),
+        ]:
+            with self.assertRaisesRegex(SystemExit, "one exact OAuth client ID"):
+                MODULE.validate_profile_client_ids(full, business)
+
     def test_business_client_is_separate_public_pkce_client(self):
         representation = MODULE.public_client(
             MODULE.BUSINESS_CLIENT_ID,

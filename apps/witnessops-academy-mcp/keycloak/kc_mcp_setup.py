@@ -21,16 +21,26 @@ from config import CREATE_TEST_USERS, REALM, env, safe_url, secret
 from kc_admin import req, token, uid
 
 
+def exact_client_id(value, label):
+    client_id = value.strip()
+    if not client_id or "," in client_id:
+        raise SystemExit(f"{label} must be one exact OAuth client ID")
+    return client_id
+
+
 RESOURCE = safe_url("MCP_RESOURCE_URL")
-CLIENT_ID = env("MCP_CLIENT_ID", "academy-mcp-client")
-BUSINESS_CLIENT_ID = env("MCP_BUSINESS_CLIENT_ID", "academy-chatgpt-business")
+CLIENT_ID = exact_client_id(env("MCP_CLIENT_ID", "academy-mcp-client"), "MCP_CLIENT_ID")
+BUSINESS_CLIENT_ID = exact_client_id(
+    env("MCP_BUSINESS_CLIENT_ID", "academy-chatgpt-business"),
+    "MCP_BUSINESS_CLIENT_ID",
+)
 RS_CLIENT_ID = env("MCP_INTROSPECTION_CLIENT_ID", "academy-mcp-rs")
 WRONG_CLIENT_ID = env("MCP_TEST_WRONGAUD_CLIENT_ID", "academy-mcp-wrongaud")
 TOKEN_LIFESPAN = env("MCP_ACCESS_TOKEN_LIFESPAN_SECONDS", "120")
 SCOPE = env("MCP_REQUIRED_SCOPE", "academy-mcp")
 USERS = tuple(
     (env(f"TEST_MCP_LEARNER_{letter}_USERNAME", f"mcp-learner-{letter.lower()}"), f"TEST_MCP_LEARNER_{letter}_PASSWORD")
-    for letter in "ABC"
+    for letter in "ABCD"
 )
 
 
@@ -100,6 +110,14 @@ def public_client(client_id, name, redirect_uris):
             "oidc.ciba.grant.enabled": "false",
         },
     }
+
+
+def validate_profile_client_ids(full_client_id=CLIENT_ID, business_client_id=BUSINESS_CLIENT_ID):
+    full_client_id = exact_client_id(full_client_id, "MCP_CLIENT_ID")
+    business_client_id = exact_client_id(business_client_id, "MCP_BUSINESS_CLIENT_ID")
+    if full_client_id == business_client_id:
+        raise SystemExit("MCP full and Business client IDs must be distinct")
+    return full_client_id, business_client_id
 
 
 def set_client_scopes(access, client_uuid, default_scopes, optional_scopes=()):
@@ -236,6 +254,7 @@ def ensure_test_users(access):
 
 
 def setup():
+    validate_profile_client_ids()
     access = token()
     scope_id = ensure_scope(access)
     upsert_mapper(access, scope_id, "mcp-audience", {
