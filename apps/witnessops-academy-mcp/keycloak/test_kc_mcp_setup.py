@@ -53,6 +53,18 @@ class ScopeApi:
 
 
 class ClientScopeTests(unittest.TestCase):
+    def test_business_client_is_separate_public_pkce_client(self):
+        representation = MODULE.public_client(
+            MODULE.BUSINESS_CLIENT_ID,
+            "Restricted",
+            ["https://chatgpt.com/connector_platform_oauth_redirect"],
+        )
+        self.assertEqual(representation["clientId"], "academy-chatgpt-business")
+        self.assertTrue(representation["publicClient"])
+        self.assertEqual(representation["attributes"]["pkce.code.challenge.method"], "S256")
+        self.assertFalse(representation["directAccessGrantsEnabled"])
+        self.assertEqual(representation["redirectUris"], ["https://chatgpt.com/connector_platform_oauth_redirect"])
+
     def test_reconciles_exact_default_and_optional_scopes(self):
         api = ScopeApi()
         original = MODULE.req

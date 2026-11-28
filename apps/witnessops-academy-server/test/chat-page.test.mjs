@@ -64,6 +64,11 @@ test('ChatGPT setup describes a protocol address without fabricating an installe
   assert.match(page, /Business workspace owner or administrator/);
   assert.match(page, /test the connection privately before publishing/);
   assert.match(page, /refreshes the app/);
+  assert.match(page, /restricted WitnessOps Academy catalog/);
+  assert.match(page, /exposes only the lesson list/);
+  assert.match(page, /cannot create an identity, read or change saved answers, or advance a lesson/);
+  assert.match(page, /List the Academy lessons available to me/);
+  assert.doesNotMatch(page, /Resume my saved case/);
   assert.match(page, /https:\/\/help\.openai\.com\/en\/articles\/12584461/);
   assert.doesNotMatch(page, /https:\/\/chatgpt\.com\/plugins\/|chatgpt\.com\/?\?q=|data-academy-authenticated|src="\/academy\/static\/chat.js"/);
 });

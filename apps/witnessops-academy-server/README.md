@@ -40,12 +40,23 @@ practice completion, not a certification or a report about real infrastructure.
 resource. It does not claim an installed plugin or a live accepted connection.
 For ChatGPT Business, a workspace owner or administrator must add the custom MCP
 server, complete OAuth, test it privately and publish it to the workspace. The
-Keycloak public client keeps `offline_access` as an optional client scope and
-the authorization request asks for it so the client can receive a refresh token;
-this does not grant an Academy pilot, workspace access or execution authority.
+dedicated `academy-chatgpt-business` Keycloak public client keeps
+`offline_access` as an optional client scope so the client can receive a refresh
+token. The resource server enables that client only when it is explicitly listed
+in both `MCP_ALLOWED_CLIENTS` and `MCP_BUSINESS_CLIENTS`.
+
+That Business profile exposes only `list_lessons`. It performs an exact,
+read-only lookup of an existing Academy issuer/subject mapping, then rechecks
+both current pilot admission and a separate operator-managed connector
+authorization on every invocation. Its dedicated `academy_mcp_business`
+database role can execute only those three lookup/status predicates: it has no
+table, sequence, learner-draft or identity-write permission. Connector
+authorization can therefore be revoked without revoking the learner's course
+grant, and either revocation stops the next call. OAuth alone does not create an
+Academy identity, grant a pilot place, expose saved work, or authorize execution.
 ChatGPT may retain the reviewed tool snapshot until an owner or administrator
 refreshes the app after a tool change.
-The MCP adds `start_lesson`, `resume_lesson`, `inspect_evidence`,
+The separate full learner MCP profile adds `start_lesson`, `resume_lesson`, `inspect_evidence`,
 `submit_decision` and `get_progress`, retaining the four worksheet tools.
 Starting/submitting are accurately marked as writes. Ship the Academy server
 and MCP source together so both use the same evaluator version.
@@ -198,7 +209,7 @@ Sign-in alone does not grant access. Both saved lessons and their draft endpoint
 require an unrevoked Academy pilot grant. Unknown policy values stop startup;
 missing migration `004_academy_pilot_invitations` also stops the admitted profile.
 The MCP server uses the same default policy and rechecks admission on every tool
-invocation, including existing sessions. All nine tools require an active grant;
+invocation, including existing sessions. All nine full-profile tools require an active grant;
 unavailable grant status fails closed. Its database role can execute only a
 boolean admission predicate. MCP database acquisition/connection, client responses
 and PostgreSQL statement execution each have a five-second limit; failed pooled
@@ -213,6 +224,14 @@ includes both saved lessons through the shared scenario engine; it does not
 export another static reference entry.
 The explicit `session-only` compatibility profile exists for earlier regression
 fixtures and is not an accepted launch access policy.
+
+Migration `005_academy_business_connector_authorizations` adds the independent
+Business connector authorization without changing existing identities, grants
+or drafts. Only the database owner/operator can create or revoke its records.
+`db/reconcile-academy-mcp-business.sql` removes drifted rights from the dedicated
+runtime role on every migration run. The restricted client is disabled until its
+client ID and separate database credential are explicitly configured; source
+presence does not install or publish a ChatGPT app.
 
 Invitations name an exact Keycloak issuer and subject, expire within seven days,
 and are consumed atomically into a fixed learner-only `approved_free` grant.

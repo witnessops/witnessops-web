@@ -79,6 +79,17 @@ test('a status database outage or identity failure cannot invoke a tool or expos
   }
 });
 
+test('an unknown existing identity is denied without querying grant status', async () => {
+  let invoked = false;
+  const guarded = withPilotAdmission({
+    policy: 'approved-free-pilot',
+    ownerId: async () => null,
+    db: { query: async () => assert.fail('unknown identity queried pilot grant') },
+  }, async () => { invoked = true; });
+  assert.deepEqual((await guarded({}, extra)).structuredContent, { error: 'access_required', status: 403 });
+  assert.equal(invoked, false);
+});
+
 test('only literal true admits; malformed or absent predicate results deny', async () => {
   for (const rows of [[], [{ admitted: null }], [{ admitted: 'true' }], [{ admitted: 1 }], [{ admitted: true }, { admitted: true }]]) {
     assert.equal(await hasPilotAdmission({ query: async () => ({ rows }) }, owner), false);

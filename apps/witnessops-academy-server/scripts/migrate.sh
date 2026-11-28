@@ -62,3 +62,5 @@ done
 # academy_mcp against its allowlist every time, as the connecting superuser.
 "$PSQL" -X -v ON_ERROR_STOP=1 -q -d "$DB" -f "$ROOT/db/reconcile-academy-mcp.sql"
 echo "reconciled academy_mcp grants on $DB"
+"$PSQL" -X -v ON_ERROR_STOP=1 -q -d "$DB" -f "$ROOT/db/reconcile-academy-mcp-business.sql"
+echo "reconciled academy_mcp_business grants on $DB"

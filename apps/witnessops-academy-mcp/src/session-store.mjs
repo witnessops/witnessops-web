@@ -1,5 +1,12 @@
 // Per-learner cap, with the global cap as a backstop. A learner at their cap
 // loses their oldest session so a different learner is not locked out.
+export function matchesSessionIdentity(session, { iss, sub, clientId }) {
+  return Boolean(session)
+    && session.iss === iss
+    && session.sub === sub
+    && session.clientId === clientId;
+}
+
 export function createSessionStore({ maxSessions, maxPerUser, idleMs, now = () => Date.now() }) {
   if (!Number.isSafeInteger(maxSessions) || maxSessions < 1) throw new Error('maxSessions must be a positive integer');
   if (!Number.isSafeInteger(maxPerUser) || maxPerUser < 1) throw new Error('maxPerUser must be a positive integer');
@@ -67,6 +74,7 @@ export function createSessionStore({ maxSessions, maxPerUser, idleMs, now = () =
     if (index >= 0) pending.splice(index, 1);
     sessions.set(id, {
       transport: fields.transport,
+      clientId: fields.clientId,
       iss: ticket.iss,
       sub: ticket.sub,
       last: at,
