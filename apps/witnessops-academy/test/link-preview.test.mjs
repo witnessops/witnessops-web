@@ -9,7 +9,13 @@ const PREVIEW_SHA256 = '3b2c8b3f8fa7d7085ad948e55658db83c891b27c62ad25868e3e0e9d
 test('home page declares the Academy link-preview image without changing title or adding a price', async () => {
   const html = await readFile(new URL('../public/index.html', import.meta.url), 'utf8');
   const head = html.slice(0, html.indexOf('</head>'));
-  const meta = (attr, key) => head.match(new RegExp(`<meta ${attr}="${key.replace(/[.:]/g, '\\$&')}" content="([^"]*)">`))?.[1];
+  const meta = (attr, key) => {
+    const prefix = `<meta ${attr}="${key}" content="`;
+    const start = head.indexOf(prefix);
+    if (start === -1) return undefined;
+    const valueStart = start + prefix.length;
+    return head.slice(valueStart, head.indexOf('"', valueStart));
+  };
   assert.match(head, /<title>WitnessOps Academy<\/title>/);
   assert.equal(meta('property', 'og:image'), PREVIEW_URL);
   assert.equal(meta('property', 'og:image:width'), '1200');
