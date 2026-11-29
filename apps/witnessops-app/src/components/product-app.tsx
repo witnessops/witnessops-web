@@ -62,15 +62,14 @@ async function request<T>(path: string, method = "GET", body?: unknown, workspac
 }
 
 async function linkAcademyAccount() {
-  // A navigation-form POST can send Origin: null under the app's no-referrer policy.
-  const response = await fetch("/account/link-keycloak", {
+  // CORS-mode POST preserves Origin under no-referrer in Chromium and WebKit.
+  const response = await fetch(new URL("/account/link-keycloak", window.location.origin), {
     method: "POST",
-    mode: "same-origin",
+    mode: "cors",
     credentials: "same-origin",
     cache: "no-store",
     redirect: "error",
-    referrer: "",
-    referrerPolicy: "same-origin",
+    referrerPolicy: "no-referrer",
     headers: { Accept: "application/json" },
   });
   const result = await response.json().catch(() => null);
