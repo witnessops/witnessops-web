@@ -74,6 +74,12 @@ export default async function ChronicleChapterPage({ params }: PageProps) {
           {narration ? <ChronicleAudioPlayer src={narration.src} title={chapter.title} durationSeconds={narration.durationSeconds} /> : null}
         </header>
         <ChronicleBody chapter={chapter} />
+        {chapter.id === "007" ? (
+          <p className="wo-small mt-10 text-text-secondary">
+            <a href="https://academy.witnessops.com/academy/account" className="underline underline-offset-4">Join the WitnessOps Community</a>
+            {" "}with your WitnessOps account.
+          </p>
+        ) : null}
         <ChroniclePager chapter={chapter} />
       </article>
     </main>
