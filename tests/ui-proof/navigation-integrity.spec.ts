@@ -682,7 +682,7 @@ for (const width of [320, 390, 1440]) {
       "href",
       "/chronicles/005-the-dashboard-that-never-was",
     );
-    await expect(page.getByRole("link", { name: "All chronicles", exact: true })).toHaveAttribute("href", "/chronicles");
+    await expect(page.getByRole("link", { name: "Chapter 007", exact: true })).toHaveAttribute("href", "/chronicles/007-the-agent-was-debugging");
 
     const prose = page.locator(".chronicle-prose");
     const bounds = await prose.boundingBox();

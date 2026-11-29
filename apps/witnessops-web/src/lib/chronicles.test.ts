@@ -33,7 +33,7 @@ function linkedHrefs(html: string): string[] {
 }
 
 test("published chapters stay in reading order", () => {
-  assert.deepEqual(PUBLISHED_CHAPTERS.map((chapter) => chapter.id), ["001", "002", "003", "004", "005", "006"]);
+  assert.deepEqual(PUBLISHED_CHAPTERS.map((chapter) => chapter.id), ["001", "002", "003", "004", "005", "006", "007"]);
   assert.deepEqual(
     PUBLISHED_CHAPTERS.map((chapter) => chapter.slug),
     [
@@ -43,6 +43,7 @@ test("published chapters stay in reading order", () => {
       "004-the-agent-who-scheduled-a-meeting-with-himself",
       "005-the-dashboard-that-never-was",
       "006-before-the-cut",
+      "007-the-agent-was-debugging",
     ],
   );
   assert.deepEqual(RESERVED_CHAPTERS.map((chapter) => chapter.id), []);
@@ -134,15 +135,16 @@ test("pager links adjacent published chapters", () => {
   ]);
   assert.deepEqual(linkedHrefs(html("006")), [
     "/chronicles/005-the-dashboard-that-never-was",
-    "/chronicles",
+    "/chronicles/007-the-agent-was-debugging",
   ]);
-  for (const id of ["001", "002", "003", "004", "005", "006"] as const) {
+  assert.deepEqual(linkedHrefs(html("007")), ["/chronicles/006-before-the-cut", "/chronicles"]);
+  for (const id of ["001", "002", "003", "004", "005", "006", "007"] as const) {
     assert.equal(html(id).includes("coming soon"), false, id);
     assert.equal(html(id).includes("Not yet linked"), false, id);
   }
 });
 
-test("chronicles index links the six main chapters and the separate future receipt", () => {
+test("chronicles index links the seven main chapters and the separate future receipt", () => {
   const html = renderToStaticMarkup(createElement(ChroniclesIndexPage));
   assert.deepEqual(linkedHrefs(html), [
     "/research",
@@ -152,6 +154,7 @@ test("chronicles index links the six main chapters and the separate future recei
     "/chronicles/004-the-agent-who-scheduled-a-meeting-with-himself",
     "/chronicles/005-the-dashboard-that-never-was",
     "/chronicles/006-before-the-cut",
+    "/chronicles/007-the-agent-was-debugging",
     "/chronicles/2040-the-scope-escalation",
     "/reviews",
   ]);
@@ -333,11 +336,28 @@ test("chapter 006 publishes the narrative, omits the evidence notes, and places 
     "/research",
     "/chronicles",
     "/chronicles/005-the-dashboard-that-never-was",
-    "/chronicles",
+    "/chronicles/007-the-agent-was-debugging",
   ]);
   const metadata = await generateMetadata({ params: Promise.resolve({ slug: chapter.slug }) });
   const title = "Before the Cut · The Sovereign Chronicles";
   assert.equal(metadata.title, title);
   assert.equal(metadata.description, chapter.description);
   assert.deepEqual(metadata.alternates, { canonical: canonicalUrl("/chronicles/006-before-the-cut") });
+});
+
+test("chapter 007 closes with a community account link before the pager", async () => {
+  const chapter = chapterById("007");
+  const html = renderToStaticMarkup(await ChronicleChapterPage({ params: Promise.resolve({ slug: chapter.slug }) }));
+  assert.ok(generateStaticParams().some((item) => item.slug === chapter.slug));
+  assert.deepEqual(linkedHrefs(html), [
+    "/research",
+    "/chronicles",
+    "https://academy.witnessops.com/academy/account",
+    "/chronicles/006-before-the-cut",
+    "/chronicles",
+  ]);
+  assert.doesNotMatch(html, /data-chronicle-illustration=|data-chronicle-audio/);
+  const endOfStory = html.indexOf("He kept the first one.");
+  const joinLink = html.indexOf(">Join the WitnessOps Community</a>");
+  assert.ok(endOfStory >= 0 && joinLink > endOfStory);
 });
