@@ -37,10 +37,10 @@ test('Explicit local preview preserves accepted article text and cannot imply pu
     const html = renderToStaticMarkup(<PreviewPage />);
     const whole = html.match(/<article\b[^>]*data-editorial-article[^>]*>([\s\S]*?)<\/article>/)![1];
     const body = whole.split('<section id="technical-evidence"')[0];
-    const flattened = [...body.matchAll(/<(h1|h2|p|th|td)\b[^>]*>([\s\S]*?)<\/\1>/g)]
-      .map(m => m[2].replace(/<[^>]+>/g, '').replaceAll('&#x27;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&'))
-      .join(' ').replace(/\s+/g, ' ').trim();
-    assert.equal(createHash('sha256').update(flattened).digest('hex'), "2b48d1e1246a5fa748ae53e8258f349900088790854ce96bfedfab658158841a");
+    const fragments = [...body.matchAll(/<(h1|h2|p|th|td)\b[^>]*>([\s\S]*?)<\/\1>/g)]
+      .map(m => m[2]);
+    // Bind the exact escaped markup. Do not strip or decode HTML with regular expressions.
+    assert.equal(createHash('sha256').update(JSON.stringify(fragments)).digest('hex'), "6e54b5ca12d06831c205736abdbb1ca23db96b2c08267931a30c80a3efc0df0b");
     assert.equal(html.split('<h1').length - 1, 1);
     assert.equal((body.match(/<tr\b/g) ?? []).length, 10);
     assert.match(html, /Local preview · Owner accepted · Not published/);
