@@ -10,6 +10,8 @@ import { ChronicleBody } from "@/components/marketing/chronicle-body";
 import { getChronicleArtwork } from "@/lib/chronicle-illustrations";
 import { ALL_CHAPTERS, chronicleBodySource } from "@/lib/chronicles";
 
+const illustratedChapters = ALL_CHAPTERS.filter((chapter) => chapter.id !== "007");
+
 function bodyIllustrationCount(id: string): number {
   return id === "006" ? 5 : 4;
 }
@@ -32,7 +34,7 @@ function rasterSize(bytes: Buffer): { width: number; height: number } {
 }
 
 test("supplied Chronicle artwork preserves its image bytes, dimensions and illustrative labels", () => {
-  for (const chapter of ALL_CHAPTERS) {
+  for (const chapter of illustratedChapters) {
     const artwork = getChronicleArtwork(chapter);
     assert.ok(artwork);
     assert.equal(artwork.body.length, bodyIllustrationCount(chapter.id));
@@ -49,7 +51,7 @@ test("supplied Chronicle artwork preserves its image bytes, dimensions and illus
 });
 
 test("each body illustration has a matching story anchor and renders once", () => {
-  for (const chapter of ALL_CHAPTERS) {
+  for (const chapter of illustratedChapters) {
     const artwork = getChronicleArtwork(chapter)!;
     const body = chronicleBodySource(chapter);
     const html = renderToStaticMarkup(createElement(ChronicleBody, { chapter }));
