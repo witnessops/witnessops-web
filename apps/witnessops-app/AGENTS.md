@@ -1,6 +1,6 @@
 # Product foundation
 
-Use root instructions. WorkOS AuthKit owns customer identity/session; WitnessOps PostgreSQL owns workspace membership and product data. Production deployment remains separately authorized.
+Use root instructions. Keycloak is the accepted primary customer identity provider. A release must still select it explicitly after account migration and runtime acceptance. WorkOS AuthKit remains a migration and recovery bridge. Neither provider identity, account registration nor a matching email grants workspace membership. WitnessOps PostgreSQL owns membership and product data. Production authentication changes and deployment remain separately authorized.
 
 Keep the public External Exposure endpoint and engine contracts unchanged. Reuse the internal runner and preserve the complete immutable source snapshot. No OFFSEC executor or arbitrary ports. Do not equate provider identity, workspace name or asset creation with verified company/hostname ownership.
 
