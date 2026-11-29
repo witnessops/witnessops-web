@@ -11,7 +11,7 @@ Start with the [manifesto](MANIFESTO.md) for the customer problem and offer dire
 | Source | Role and starting point |
 | --- | --- |
 | [`apps/witnessops-web/`](./apps/witnessops-web/) | Public website, receipt-only `/verify` and `/api/verify`, buyer/docs/support pages, samples and public MCP. Read its [subtree instructions](./apps/witnessops-web/AGENTS.md). |
-| [`apps/witnessops-app/`](./apps/witnessops-app/README.md) | Authenticated accounts/workspaces, team membership, saved checks/imports, reports, sharing, Help and opt-in sandbox seat billing. Its README covers setup, limits and acceptance. |
+| [`apps/witnessops-app/`](./apps/witnessops-app/README.md) | Authenticated accounts, workspaces, saved checks, reports, sharing, Help and opt-in sandbox seat billing. Keycloak is primary in production. [Owner migration record](./ARCHITECTURE.md#authenticated-app-release-on-29-november-2026). |
 | [`packages/wops-cli/`](./packages/wops-cli/) | CLI source and app-mediated authorization. Package presence is not an npm distribution or collection-authority claim. |
 | [`packages/`](./packages/) | Shared proof, content, catalogue, configuration and UI packages; their individual contracts still apply. |
 | [`content/witnessops/docs/`](./content/witnessops/docs/) and [`docs/`](./docs/README.md) | Public site documentation and repository-local maintenance/decision records, respectively. |
