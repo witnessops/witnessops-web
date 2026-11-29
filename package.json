@@ -59,7 +59,7 @@
     "deploy:aws:candidate": "bash deploy/aws/candidate-acceptance.sh",
     "app:dev": "pnpm --filter @witnessops/app dev",
     "app:build": "pnpm --filter @witnessops/app build",
-    "app:test": "pnpm --filter @witnessops/app test",
+    "app:test": "pnpm --filter @witnessops/app test && node --test deploy/app/keycloak-keyring-readiness.test.mjs && python3 deploy/app/host/test_lifecycle.py",
     "test:app-browser": "playwright test --config tests/app-foundation/playwright.config.ts",
     "cli:test": "pnpm --filter @witnessops/cli test",
     "cli:artifact": "node scripts/build-cli-artifact.mjs",

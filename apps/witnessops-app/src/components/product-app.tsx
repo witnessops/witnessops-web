@@ -61,6 +61,30 @@ async function request<T>(path: string, method = "GET", body?: unknown, workspac
   return payload as T;
 }
 
+async function linkAcademyAccount() {
+  // CORS-mode POST preserves Origin under no-referrer in Chromium and WebKit.
+  const response = await fetch(new URL("/account/link-keycloak", window.location.origin), {
+    method: "POST",
+    mode: "cors",
+    credentials: "same-origin",
+    cache: "no-store",
+    redirect: "error",
+    referrerPolicy: "no-referrer",
+    headers: { Accept: "application/json" },
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || typeof result?.authorizationUrl !== "string") {
+    throw new Error(typeof result?.error === "string" ? result.error : "Academy account linking could not start.");
+  }
+  const destination = new URL(result.authorizationUrl);
+  const localHttp = destination.protocol === "http:" && ["127.0.0.1", "[::1]"].includes(destination.hostname)
+    && ["127.0.0.1", "[::1]"].includes(window.location.hostname);
+  if (destination.username || destination.password || (destination.protocol !== "https:" && !localHttp)) {
+    throw new Error("Academy account linking could not start.");
+  }
+  window.location.assign(destination.href);
+}
+
 function date(value: string) {
   return `${new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC`;
 }
@@ -263,7 +287,7 @@ function ReportPage({ workspace, run }: { workspace: Workspace; run: Run }) {
 }
 
 function SignInLinks() {
-  // AuthKit starts full document navigations, not prefetched client routes.
+  // Hosted identity login starts a full document navigation.
   return <div className="actions">
     {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
     <a className="button" href="/signup">Create account</a>
@@ -276,7 +300,7 @@ function Missing({ title = "Not found" }: { title?: string }) {
   return <div className="empty"><h1>{title}</h1><p>This item is not in the current workspace.</p><Link className="button secondary" href="/">Back to overview</Link></div>;
 }
 
-export function ProductApp() {
+export function ProductApp({ authProvider = "workos", keycloakLinkAvailable = false }: { authProvider?: "workos" | "keycloak"; keycloakLinkAvailable?: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
   const [access, setAccess] = useState<WorkspaceAccessState | undefined>(undefined);
@@ -386,7 +410,7 @@ export function ProductApp() {
   if (access !== undefined) {
     content = <AccessGate state={access} busy={busy} activate={() => void perform(async () => { await request("/api/early-access", "POST", { action: "activate" }); setState(await request<WorkspaceState>("/api/workspace")); setAccess(undefined); router.push("/"); })} />;
   } else if (!state) {
-    content = <div className="welcome"><p className="eyebrow">WitnessOps · Checks</p><h1>{loading ? "Opening your workspace" : "Open WitnessOps"}</h1>{loading ? <p role="status">Loading workspace…</p> : <><p>Create an account or sign in to open your workspaces. No check starts until you authorize it.</p><SignInLinks /><p className="quiet">Account authentication is handled on the secure WorkOS screen.</p><div className="actions"><a className="text-action" href="https://witnessops.com/check">Run a free check without an account →</a></div></>}</div>;
+    content = <div className="welcome"><p className="eyebrow">WitnessOps · Checks</p><h1>{loading ? "Opening your workspace" : "Open WitnessOps"}</h1>{loading ? <p role="status">Loading workspace…</p> : <><p>Create an account or sign in to open your workspaces. Account creation alone does not grant access to a workspace. No check starts until you authorize it.</p><SignInLinks /><p className="quiet">Account authentication is handled on the secure sign-in screen.</p><div className="actions"><a className="text-action" href="https://witnessops.com/check">Run a free check without an account →</a></div></>}</div>;
   } else if (creatingWorkspace || state.workspaces.length === 0) {
     content = <div className="welcome"><h1>Create workspace</h1>
       <p>Create a separate space for your assets and saved evidence. No card or subscription is required.</p>
@@ -423,7 +447,7 @@ export function ProductApp() {
   } else if (pathname === "/members") {
     content = <Members key={workspace.id} workspaceId={workspace.id} onChanged={refresh} />;
   } else if (pathname === "/settings") {
-    content = <><Header title="Settings"><p>The workspace retains your assets and observations across sign-ins.</p></Header><dl className="facts settings-facts"><div><dt>Workspace</dt><dd>{workspace.name}</dd></div><div><dt>Your role</dt><dd>{workspaceRoleLabel(workspace.role)}</dd></div><div><dt>Authentication</dt><dd>WorkOS AuthKit. Workspace access is managed by WitnessOps.</dd></div><div><dt>Persistence</dt><dd>PostgreSQL. Completed source snapshots remain unchanged when you run again.</dd></div><div><dt>Collection</dt><dd>Manual, explicitly authorized hostname observations. No schedules.</dd></div></dl><Billing key={workspace.id} workspaceId={workspace.id}/><section className="section"><h2>Early Access</h2><p>External Exposure is currently in Early Access. Observation methods and product presentation may improve. Previous completed evidence is not silently rewritten.</p><p className="quiet">{EARLY_ACCESS_DATA_NOTE}</p><p className="quiet">PDF export events record the print action being requested, not confirmation that a file was saved.</p><a className="text-action" href={publicContactMailto("WitnessOps — Early Access data request")}>Contact us about your data →</a></section><RecommendedChecks /><div className="clear-session"><h2>Sign out</h2><p>Signing out ends your app session. Your workspace, assets and runs remain saved.</p><form action={logout}><button className="button secondary">Sign out</button></form></div></>;
+    content = <><Header title="Settings"><p>The workspace retains your assets and observations across sign-ins.</p></Header><dl className="facts settings-facts"><div><dt>Workspace</dt><dd>{workspace.name}</dd></div><div><dt>Your role</dt><dd>{workspaceRoleLabel(workspace.role)}</dd></div><div><dt>Authentication</dt><dd>{authProvider === "keycloak" ? "Academy account sign-in." : "WorkOS AuthKit."} Workspace access is managed by WitnessOps.</dd></div><div><dt>Persistence</dt><dd>PostgreSQL. Completed source snapshots remain unchanged when you run again.</dd></div><div><dt>Collection</dt><dd>Manual, explicitly authorized hostname observations. No schedules.</dd></div></dl>{keycloakLinkAvailable ? <section className="section"><h2>Academy sign-in</h2><p>Link your Academy account to keep access to this workspace when signing in through the Academy identity provider.</p><button type="button" className="button secondary" disabled={busy} onClick={() => void perform(linkAcademyAccount)}>Link Academy account</button></section> : null}<Billing key={workspace.id} workspaceId={workspace.id}/><section className="section"><h2>Early Access</h2><p>External Exposure is currently in Early Access. Observation methods and product presentation may improve. Previous completed evidence is not silently rewritten.</p><p className="quiet">{EARLY_ACCESS_DATA_NOTE}</p><p className="quiet">PDF export events record the print action being requested, not confirmation that a file was saved.</p><a className="text-action" href={publicContactMailto("WitnessOps — Early Access data request")}>Contact us about your data →</a></section><RecommendedChecks /><div className="clear-session"><h2>Sign out</h2><p>Signing out ends your app session. Your workspace, assets and runs remain saved.</p><form action={logout}><button className="button secondary">Sign out</button></form></div></>;
   } else {
     content = <Missing />;
   }
