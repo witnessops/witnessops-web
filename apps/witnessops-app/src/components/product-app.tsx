@@ -61,6 +61,31 @@ async function request<T>(path: string, method = "GET", body?: unknown, workspac
   return payload as T;
 }
 
+async function linkAcademyAccount() {
+  // A navigation-form POST can send Origin: null under the app's no-referrer policy.
+  const response = await fetch("/account/link-keycloak", {
+    method: "POST",
+    mode: "same-origin",
+    credentials: "same-origin",
+    cache: "no-store",
+    redirect: "error",
+    referrer: "",
+    referrerPolicy: "same-origin",
+    headers: { Accept: "application/json" },
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || typeof result?.authorizationUrl !== "string") {
+    throw new Error(typeof result?.error === "string" ? result.error : "Academy account linking could not start.");
+  }
+  const destination = new URL(result.authorizationUrl);
+  const localHttp = destination.protocol === "http:" && ["127.0.0.1", "[::1]"].includes(destination.hostname)
+    && ["127.0.0.1", "[::1]"].includes(window.location.hostname);
+  if (destination.username || destination.password || (destination.protocol !== "https:" && !localHttp)) {
+    throw new Error("Academy account linking could not start.");
+  }
+  window.location.assign(destination.href);
+}
+
 function date(value: string) {
   return `${new Date(value).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC`;
 }
@@ -423,7 +448,7 @@ export function ProductApp({ authProvider = "workos", keycloakLinkAvailable = fa
   } else if (pathname === "/members") {
     content = <Members key={workspace.id} workspaceId={workspace.id} onChanged={refresh} />;
   } else if (pathname === "/settings") {
-    content = <><Header title="Settings"><p>The workspace retains your assets and observations across sign-ins.</p></Header><dl className="facts settings-facts"><div><dt>Workspace</dt><dd>{workspace.name}</dd></div><div><dt>Your role</dt><dd>{workspaceRoleLabel(workspace.role)}</dd></div><div><dt>Authentication</dt><dd>{authProvider === "keycloak" ? "Academy account sign-in." : "WorkOS AuthKit."} Workspace access is managed by WitnessOps.</dd></div><div><dt>Persistence</dt><dd>PostgreSQL. Completed source snapshots remain unchanged when you run again.</dd></div><div><dt>Collection</dt><dd>Manual, explicitly authorized hostname observations. No schedules.</dd></div></dl>{keycloakLinkAvailable ? <section className="section"><h2>Academy sign-in</h2><p>Link your Academy account to keep access to this workspace when signing in through the Academy identity provider.</p><form method="post" action="/account/link-keycloak"><button className="button secondary">Link Academy account</button></form></section> : null}<Billing key={workspace.id} workspaceId={workspace.id}/><section className="section"><h2>Early Access</h2><p>External Exposure is currently in Early Access. Observation methods and product presentation may improve. Previous completed evidence is not silently rewritten.</p><p className="quiet">{EARLY_ACCESS_DATA_NOTE}</p><p className="quiet">PDF export events record the print action being requested, not confirmation that a file was saved.</p><a className="text-action" href={publicContactMailto("WitnessOps — Early Access data request")}>Contact us about your data →</a></section><RecommendedChecks /><div className="clear-session"><h2>Sign out</h2><p>Signing out ends your app session. Your workspace, assets and runs remain saved.</p><form action={logout}><button className="button secondary">Sign out</button></form></div></>;
+    content = <><Header title="Settings"><p>The workspace retains your assets and observations across sign-ins.</p></Header><dl className="facts settings-facts"><div><dt>Workspace</dt><dd>{workspace.name}</dd></div><div><dt>Your role</dt><dd>{workspaceRoleLabel(workspace.role)}</dd></div><div><dt>Authentication</dt><dd>{authProvider === "keycloak" ? "Academy account sign-in." : "WorkOS AuthKit."} Workspace access is managed by WitnessOps.</dd></div><div><dt>Persistence</dt><dd>PostgreSQL. Completed source snapshots remain unchanged when you run again.</dd></div><div><dt>Collection</dt><dd>Manual, explicitly authorized hostname observations. No schedules.</dd></div></dl>{keycloakLinkAvailable ? <section className="section"><h2>Academy sign-in</h2><p>Link your Academy account to keep access to this workspace when signing in through the Academy identity provider.</p><button type="button" className="button secondary" disabled={busy} onClick={() => void perform(linkAcademyAccount)}>Link Academy account</button></section> : null}<Billing key={workspace.id} workspaceId={workspace.id}/><section className="section"><h2>Early Access</h2><p>External Exposure is currently in Early Access. Observation methods and product presentation may improve. Previous completed evidence is not silently rewritten.</p><p className="quiet">{EARLY_ACCESS_DATA_NOTE}</p><p className="quiet">PDF export events record the print action being requested, not confirmation that a file was saved.</p><a className="text-action" href={publicContactMailto("WitnessOps — Early Access data request")}>Contact us about your data →</a></section><RecommendedChecks /><div className="clear-session"><h2>Sign out</h2><p>Signing out ends your app session. Your workspace, assets and runs remain saved.</p><form action={logout}><button className="button secondary">Sign out</button></form></div></>;
   } else {
     content = <Missing />;
   }

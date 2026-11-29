@@ -91,7 +91,9 @@ export async function startKeycloakLink(request: Request): Promise<NextResponse>
     const { authorizationUrl, attempt } = await beginKeycloakOidcLogin(configuration, settings);
     const binding: KeycloakPreauthBinding = { userId, sessionHash: workosSessionBindingHash(web.session) };
     const token = await createKeycloakPreauth(pool, { purpose: "link", attempt, returnPath: "/", binding });
-    const response = NextResponse.redirect(authorizationUrl, { status: 303 });
+    const response = request.headers.get("accept") === "application/json"
+      ? NextResponse.json({ authorizationUrl })
+      : NextResponse.redirect(authorizationUrl, { status: 303 });
     response.cookies.set(keycloakPreauthCookieName(origin), token, cookieOptions(origin, KEYCLOAK_PREAUTH_MAX_AGE_SECONDS));
     return noStore(response);
   } catch (error) {
