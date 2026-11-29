@@ -144,7 +144,7 @@ test("pager links adjacent published chapters", () => {
   }
 });
 
-test("chronicles index links the seven main chapters and the separate future receipt", () => {
+test("chronicles index links the seven chapters, future receipt, current review and community services", () => {
   const html = renderToStaticMarkup(createElement(ChroniclesIndexPage));
   assert.deepEqual(linkedHrefs(html), [
     "/research",
@@ -157,6 +157,8 @@ test("chronicles index links the seven main chapters and the separate future rec
     "/chronicles/007-the-agent-was-debugging",
     "/chronicles/2040-the-scope-escalation",
     "/reviews",
+    "https://academy.witnessops.com/",
+    "https://community.witnessops.com/",
   ]);
   assert.equal(html.includes("The Dashboard That Never Was"), true);
   assert.equal(html.includes("CHAPTER V · 13 NOVEMBER 2026"), true);

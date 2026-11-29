@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { publicServiceLinks } from "@/components/shared/public-nav-groups";
 import { getChronicleArtwork } from "@/lib/chronicle-illustrations";
 
 import {
@@ -51,6 +52,7 @@ const rows = [
 ] as const;
 
 export default function ChroniclesIndexPage() {
+  const serviceLinks = publicServiceLinks("en");
   return (
     <main id="main-content" tabIndex={-1} className="relative mx-auto max-w-3xl px-6 py-16">
       {process.env.NEXT_PUBLIC_BRAND_WATERMARK === "1" ? (
@@ -105,6 +107,18 @@ export default function ChroniclesIndexPage() {
         Outside the stories, WitnessOps publishes one focused security review for new engagements.{" "}
         <Link href="/reviews" className="underline-offset-4 hover:underline">See the current review</Link>
       </p>
+      {serviceLinks.length > 0 && (
+        <nav className="mt-6" aria-label="Academy and Community">
+          <ul className="space-y-2">
+            {serviceLinks.map((link) => (
+              <li className="wo-small text-text-secondary" key={link.href}>
+                <a href={link.href} className="underline underline-offset-4">{link.label}</a>{" "}
+                {link.description}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </main>
   );
 }

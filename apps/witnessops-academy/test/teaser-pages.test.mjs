@@ -92,6 +92,7 @@ test('home links the teaser once and keeps its account, sign-in, invitation, les
     '/lessons/report-or-evidence/',
     '/lessons/same-scope/',
     '/#support',
+    'https://witnessops.com/',
     'https://witnessops.com/support#support-request',
     'mailto:engage@mail.witnessops.com?subject=Academy%20help',
   ]) assert.ok(home.includes(`href="${href}"`), href);

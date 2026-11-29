@@ -135,7 +135,7 @@ header.site nav a{padding:10px 0;min-height:44px;display:inline-flex;align-items
 .feedback-example .in>p{margin-bottom:18px}
 .feedback-example .fb{margin-bottom:4px}
 footer.site{font:400 13px/21px Inter,sans-serif;letter-spacing:0;padding:24px max(24px,calc((100% - 1152px)/2))}
-@media(max-width:899px){
+@media(max-width:1023px){
  header.site{flex-wrap:wrap;gap:12px;padding:10px 24px}
  header.site .site-logo img{width:210px}
  header.site nav{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:0}

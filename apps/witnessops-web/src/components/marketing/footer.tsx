@@ -1,7 +1,7 @@
 "use client";
 
 import { PublicNavigationLink as Link } from "@/components/shared/document-navigation";
-import { ACADEMY_PUBLIC_HREF, includeAcademyPromotion } from "@/components/shared/public-nav-groups";
+import { publicServiceLinks } from "@/components/shared/public-nav-groups";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   COMPANY_DETAILS,
@@ -57,7 +57,7 @@ const FOOTER_COPY = {
       ] },
       { id: "footer-company-heading", label: "Company", links: [
         { label: "Docs", href: "/docs" },
-        { label: "Academy", href: ACADEMY_PUBLIC_HREF },
+        ...publicServiceLinks("en"),
         { label: "Security", href: "/security" },
         { label: COMPANY_DETAILS.en.heading, href: COMPANY_DETAILS_HREF.en },
       ] },
@@ -86,7 +86,7 @@ const FOOTER_COPY = {
       ] },
       { id: "footer-company-heading", label: "Firma", links: [
         { label: "Dokumentacja", href: "/pl/docs" },
-        { label: "Academy (EN)", href: ACADEMY_PUBLIC_HREF },
+        ...publicServiceLinks("pl"),
         { label: "Bezpieczeństwo", href: "/pl/security" },
         { label: COMPANY_DETAILS.pl.heading, href: COMPANY_DETAILS_HREF.pl },
       ] },
@@ -152,10 +152,7 @@ export function isFooterRequestHref(href: string): boolean {
 
 /** Footer navigation for a locale (exported for tests). */
 export function footerGroups(locale: "en" | "pl"): readonly FooterGroup[] {
-  return FOOTER_COPY[locale].groups.map((group) => ({
-    ...group,
-    links: [...includeAcademyPromotion(group.links)],
-  }));
+  return FOOTER_COPY[locale].groups.map((group) => ({ ...group, links: [...group.links] }));
 }
 
 export function Footer({ build_label }: FooterProps) {
