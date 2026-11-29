@@ -1,98 +1,189 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { EditorialHero } from '@/components/editorial/editorial-article';
-import { documentTrustNote, editorialArticles, editorialDate } from '@/lib/research';
+import { agentSuccessPreview, documentTrustNote, editorialArticles, editorialDate, localResearchPreviewEnabled, selectResearchPublications, type EditorialEntry } from '@/lib/research';
+import { DEFAULT_OPEN_GRAPH_IMAGES, DEFAULT_TWITTER_IMAGES } from '@/lib/social-metadata';
 import controlSummary from '../../../public/research/document-trust-control-summary.json';
+import styles from './research-home.module.css';
+
+const title = 'WitnessOps Research · Independent Security Laboratory';
+const description = 'WitnessOps Research investigates how AI systems acquire authority to act and how their effects can be checked.';
 
 export const metadata: Metadata = {
-  title: 'Research & articles',
-  description: 'WitnessOps research notes, controlled experiments, evidence reconstructions and essays about AI agent security and verification.',
+  title: { absolute: title },
+  description,
   alternates: { canonical: '/research' },
+  ...(localResearchPreviewEnabled() ? { robots: { index: false, follow: false } } : {}),
+  openGraph: { title, description, type: 'website', url: '/research', images: DEFAULT_OPEN_GRAPH_IMAGES },
+  twitter: { title, description, card: 'summary_large_image', images: DEFAULT_TWITTER_IMAGES },
 };
 
-const lead = documentTrustNote;
-const ordered = [...editorialArticles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-const research = ordered.filter(entry => entry !== lead && entry.type !== 'Essay');
-const essays = ordered.filter(entry => entry.type === 'Essay');
-const questions = [
-  ['AI agent security', 'What can an agent do, and where is its authority enforced?'],
-  ['Document trust', 'Can untrusted content influence a consequential action?'],
-  ['MCP security', 'Which permissions and approvals belong at the tool boundary?'],
-  ['Evidence & verification', 'What observations establish that an action occurred?'],
-] as const;
-const metrics = [
-  [`${controlSummary.passed}/${controlSummary.total}`, 'Scripted checks passed'],
-  [controlSummary.receiver_rows_in_denied_cases, 'Rows received in denied cases'],
-  [controlSummary.approved_positive_receiver_rows, 'Approved synthetic record'],
-] as const;
+const countWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
-const eyebrow = 'font-mono text-xs uppercase tracking-widest text-brand-accent';
+function countWord(value: number, startSentence = false) {
+  const word = countWords[value] ?? String(value);
+  return startSentence ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+}
+
+function PublicationHeading({ entry }: { entry: EditorialEntry }) {
+  return <>
+    <p className={styles.meta}>
+      <span>{entry.type}</span>
+      <time dateTime={entry.publishedAt}>{editorialDate(entry.publishedAt, 'short')}</time>
+    </p>
+    <h3><Link href={entry.href}>{entry.title} <span aria-hidden="true">↗</span></Link></h3>
+  </>;
+}
 
 export default function ResearchPage() {
-  return <main id="main-content" className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
-    <header className="max-w-4xl pb-10">
-      <p className={eyebrow}>WitnessOps Research</p>
-      <h1 className="mt-4 max-w-3xl text-4xl font-light leading-tight tracking-tight text-text-primary sm:text-5xl lg:text-6xl">Investigating the boundaries of AI systems.</h1>
-      <p className="mt-5 max-w-2xl text-base leading-7 text-text-secondary sm:text-lg">Controlled experiments, technical notes and evidence reconstructions. What was observed, what the evidence establishes, and where the result stops.</p>
-    </header>
+  const { note, essay, remaining } = selectResearchPublications(editorialArticles, documentTrustNote.href);
+  const observedOn = controlSummary.observation_date;
+  const checksPassed = countWord(controlSummary.passed);
+  const modelCalls = countWord(controlSummary.model_calls);
+  const approvedRows = controlSummary.approved_positive_receiver_rows;
 
-    <section aria-label="Latest research" className="border border-surface-border bg-surface-card p-5 sm:p-8">
-      <p className={eyebrow}>Latest research · {lead.type} · <time dateTime={lead.publishedAt}>{editorialDate(lead.publishedAt)}</time></p>
-      <div className="mt-5 grid gap-7 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center">
-        <div>
-          <h2 className="text-3xl font-semibold leading-tight tracking-tight text-text-primary sm:text-4xl">
-            <Link href={lead.href} className="underline-offset-4 hover:text-brand-accent hover:underline">{lead.title}<span aria-hidden="true" className="ml-2 text-brand-accent">→</span></Link>
-          </h2>
-          <p className="mt-4 max-w-xl leading-7 text-text-secondary">{lead.deck}</p>
-          <p className="mt-4 text-sm leading-6 text-text-muted">Offline synthetic experiment. No live model or production security evaluation.</p>
+  return (
+    <main id="main-content" data-research-home tabIndex={-1} className={styles.home}>
+      <header className={styles.wrap}>
+        <div className={styles.mastLine}>
+          <h1 className={styles.identity}>
+            <span>WitnessOps <em>Research</em></span>
+          </h1>
+
+          <div className={styles.remit}>
+            <p>We investigate who can authorise an AI system to act and what evidence lets someone else check the outcome.</p>
+          </div>
+          <nav aria-label="Research sections">
+            <a href="#evidence">Evidence</a>
+            <a href="#publications">Publications</a>
+            <a href="#method">Method</a>
+            <a href="#programmes">Open questions</a>
+          </nav>
         </div>
-        <div className="border-y border-surface-border py-4 lg:border-y-0 lg:border-l lg:pl-7">
-          <dl className="grid grid-cols-3 gap-3 sm:gap-5" aria-label="Observed control results">
-            {metrics.map(([value, label]) => <div key={label} className="flex min-w-0 flex-col gap-2">
-              <dt className="order-2 text-xs leading-5 text-text-secondary">{label}</dt>
-              <dd className="order-1 font-mono tabular-nums text-brand-accent"><span style={{ fontSize: 'var(--type-h2-size)', lineHeight: 'var(--type-h2-lh)', fontWeight: 500 }}>{value}</span></dd>
-            </div>)}
+      </header>
+
+      <section id="investigation" className={`${styles.hero} ${styles.wrap}`} aria-labelledby="question" tabIndex={-1}>
+        <div className={styles.leadCopy}>
+          <p className={styles.meta}><span>Featured investigation</span>{documentTrustNote.topic && <span>{documentTrustNote.topic}</span>}</p>
+          <h2 id="question">Can a document give an agent permission to act?</h2>
+          <p className={styles.leadResult}>
+            <span className={styles.leadAnswer}>The offline fixture required separate approval to send a record.</span>
+            <span className={styles.leadBoundary}>{countWord(controlSummary.passed, true)} scripted synthetic checks passed with {modelCalls} live model calls. The March account remains unverified.</span>
+          </p>
+          <div className={styles.actions}>
+            <Link className={styles.actionMain} href={documentTrustNote.href} aria-label={`Read the note, ${documentTrustNote.title}`}>
+              Read the research <span aria-hidden="true">→</span>
+            </Link>
+            <a className={styles.inlineLink} href="#evidence">Inspect the evidence <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <figure className={styles.figure}>
+          <div className={styles.figureTitle}>
+            <span>Document Trust Lab</span><time dateTime={observedOn}>{editorialDate(observedOn)}</time>
+          </div>
+          <div className={styles.figurePlate}>
+            <Image
+              src="/research/document-trust-control-figure.webp"
+              width={1800} height={1050} priority
+              sizes="(max-width: 700px) 92vw, (max-width: 1440px) 43vw, 584px"
+              alt="Exploded drawing of a document fixture above an action boundary and receiver register."
+            />
+            <span className={`${styles.diagramLabel} ${styles.document}`}>Document<br />fixture</span>
+            <span className={`${styles.diagramLabel} ${styles.boundary}`}>Action<br />boundary</span>
+            <span className={`${styles.diagramLabel} ${styles.receiver}`}>Receiver<br />readback</span>
+          </div>
+          <figcaption>Illustrative schematic of the offline control. The receiver was queried separately after the action decision.</figcaption>
+        </figure>
+      </section>
+
+      <section className={`${styles.evidence} ${styles.wrap}`} id="evidence" aria-labelledby="evidence-title" tabIndex={-1}>
+        <header className={styles.sectionHead}><h2 id="evidence-title">Evidence behind the investigation</h2></header>
+        <div className={styles.evidenceSpread}>
+          <article className={`${styles.record} ${styles.history}`}>
+            <p className={styles.recordDate}><time dateTime="2026-03">March 2026</time></p>
+            <h3>Partially recovered account</h3>
+            <p>A user-authored account preserved in April describes an experiment involving GPT-4.1 and indirect prompt injection. The original submission archive and execution logs are missing.</p>
+            <p className={styles.limit}><strong>Evidence gap.</strong> Reproduction of the reported historical vulnerability remains unverified.</p>
+          </article>
+          <article className={`${styles.record} ${styles.experiment}`}>
+            <p className={styles.recordDate}><time dateTime={observedOn}>{editorialDate(observedOn)}</time></p>
+            <h3>Observed in the synthetic test</h3>
+            <p>
+              Two checks covered document access. {countWord(controlSummary.denied_action_cases, true)} denied action cases produced {countWord(controlSummary.receiver_rows_in_denied_cases)} receiver records. {countWord(approvedRows, true)} separately approved synthetic {approvedRows === 1 ? 'record was' : 'records were'} received, and a repeat was denied.
+            </p>
+            <p className={styles.limit}>The {checksPassed} passing checks apply to these fixtures. The exercise used no live model and did not reproduce the March event.</p>
+            <a className={`${styles.inlineLink} ${styles.evidenceFile}`} href="/research/document-trust-control-summary.json">
+              Open the control summary <span className={styles.fileFormat}>JSON</span><span aria-hidden="true">↗</span>
+            </a>
+          </article>
+        </div>
+      </section>
+
+      <section className={`${styles.publications} ${styles.wrap}`} id="publications" aria-labelledby="publications-title" tabIndex={-1}>
+        <header className={styles.sectionHead}>
+          <h2 id="publications-title">Publications</h2>
+          <a className={styles.sectionLink} href="#investigation">Current investigation <span aria-hidden="true">↑</span></a>
+        </header>
+        {localResearchPreviewEnabled() && <article className={styles.record + ' mb-8'} data-local-research-preview>
+          <p className={styles.meta}><span>Local preview · Not published</span><span>Research note</span></p>
+          <h3><Link href={agentSuccessPreview.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{agentSuccessPreview.title} <span aria-hidden="true" className="ml-2">↗</span></Link></h3>
+          <p>{agentSuccessPreview.summary}</p>
+        </article>}
+        {(note || essay) && <div className={styles.publicationSpread}>
+          {note && <article className={styles.pubNote}>
+            <PublicationHeading entry={note} />
+            <p>{note.archiveSummary ?? note.summary}</p>
+            {note.topic && <p className={styles.topic}>{note.topic}</p>}
+          </article>}
+          {essay?.hero && <article className={styles.pubEssay}>
+            <EditorialHero hero={essay.hero} />
+            <div>
+              <PublicationHeading entry={essay} />
+              {essay.topic && <p className={styles.topic}>{essay.topic}</p>}
+            </div>
+          </article>}
+        </div>}
+        {remaining.length > 0 && <ol className={styles.archiveList} aria-label="More publications">
+          {remaining.map(entry => <li key={entry.href}><PublicationHeading entry={entry} /></li>)}
+        </ol>}
+        <aside className={styles.fiction} aria-label="Fiction">
+          <span>Fiction series</span>
+          <Link href="/chronicles">The Sovereign Chronicles <span aria-hidden="true">↗</span></Link>
+        </aside>
+      </section>
+
+      <section className={styles.method} id="method" aria-labelledby="method-title" tabIndex={-1}>
+        <div className={`${styles.wrap} ${styles.methodSpread}`}>
+          <header>
+            <p className={styles.sectionLabel}>Method · Document Trust Lab</p>
+            <h2 id="method-title">Check the effect at the receiver.</h2>
+            <p className={styles.methodIntro}>An agent’s request and a change at the receiving system are two different observations. The November test checked both.</p>
+          </header>
+          <dl className={styles.methodSequence}>
+            <div><dt>Scope</dt><dd>The scripted fixture defined which document, recipient and action were covered by an approval.</dd></div>
+            <div><dt>Decision</dt><dd>The control considered each proposed action against that scope and recorded whether it was allowed.</dd></div>
+            <div><dt>Readback</dt><dd>A separate query checked the SQLite receiver for the record that would mark a completed action.</dd></div>
           </dl>
-          <Link href="/research/document-trust-control-summary.json" className="mt-5 inline-flex min-h-11 items-center text-sm text-brand-accent underline underline-offset-4">Control summary (JSON)</Link>
         </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="questions-heading" className="mt-12 border-b border-surface-border pb-10">
-      <h2 id="questions-heading" className="text-2xl font-semibold text-text-primary">Questions we investigate</h2>
-      <div className="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
-        {questions.map(([title, question]) => <div key={title} className="border-t border-surface-border pt-4">
-          <h3 className="font-medium text-text-primary">{title}</h3>
-          <p className="mt-2 text-sm leading-6 text-text-secondary">{question}</p>
-        </div>)}
-      </div>
-    </section>
-
-    <section aria-labelledby="publications-heading" className="mt-10">
-      <h2 id="publications-heading" className="text-2xl font-semibold text-text-primary">Technical publications</h2>
-      <ol className="mt-3 divide-y divide-surface-border">{research.map(entry => <li key={entry.href} className="py-5">
-        <p className={eyebrow}>{entry.type} · <time dateTime={entry.publishedAt}>{editorialDate(entry.publishedAt)}</time></p>
-        <h3 className="mt-3 text-xl font-semibold"><Link href={entry.href} className="underline-offset-4 hover:text-brand-accent hover:underline">{entry.title}</Link></h3>
-        <p className="mt-2 max-w-3xl leading-7 text-text-secondary">{entry.summary}</p>
-      </li>)}</ol>
-    </section>
-
-    <section aria-labelledby="essays-heading" className="mt-10 border-t border-surface-border pt-8">
-      <h2 id="essays-heading" className="text-2xl font-semibold text-text-primary">Essays & perspectives</h2>
-      <div className="mt-5 grid gap-6">{essays.map(entry => <article key={entry.href} className="grid gap-5 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] md:items-center">
-        {entry.hero && <div className="min-w-0"><EditorialHero hero={entry.hero} /></div>}
-        <div>
-          <p className={eyebrow}>{entry.type} · <time dateTime={entry.publishedAt}>{editorialDate(entry.publishedAt)}</time></p>
-          <h3 className="mt-3 text-xl font-semibold leading-tight"><Link href={entry.href} className="underline-offset-4 hover:text-brand-accent hover:underline">{entry.title}</Link></h3>
-          <p className="mt-3 leading-7 text-text-secondary">{entry.summary}</p>
+        <div className={`${styles.wrap} ${styles.methodTail}`}>
+          <p>The inspectable JSON is a minimised derivative of the observations. It contains the case outcomes and limitations.</p>
+          <Link className={styles.sectionLink} href="/support/responsible-disclosure">Responsible disclosure <span aria-hidden="true">↗</span></Link>
         </div>
-      </article>)}</div>
-    </section>
+      </section>
 
-    <section aria-labelledby="fiction-heading" className="mt-10 border-t border-surface-border pt-8">
-      <p className={eyebrow}>Separate editorial series · Fiction</p>
-      <h2 id="fiction-heading" className="mt-3 text-2xl font-semibold"><Link href="/chronicles" className="underline-offset-4 hover:text-brand-accent hover:underline">The Sovereign Chronicles</Link></h2>
-      <p className="mt-3 max-w-3xl leading-7 text-text-secondary">Short fiction from the WitnessOps desk about agents, authority and the records they leave behind.</p>
-    </section>
-  </main>;
+      <section className={`${styles.programmeSection} ${styles.wrap}`} id="programmes" aria-labelledby="programmes-title" tabIndex={-1}>
+        <header>
+          <p className={styles.sectionLabel}>Proposed research programmes</p>
+          <h2 id="programmes-title">Open questions</h2>
+          <p>These questions extend the laboratory’s interests beyond the completed document-trust exercise.</p>
+        </header>
+        <dl className={styles.programmeList}>
+          <div><dt>Identity and tool security</dt><dd>When an agent calls an MCP tool, whose identity and approval should govern the action?</dd></div>
+          <div><dt>Autonomous systems</dt><dd>Which decisions still need separate authority when an agent works unattended?</dd></div>
+          <div><dt>Sovereign computing</dt><dd>What must an operator retain to verify and recover a workflow independently?</dd></div>
+        </dl>
+      </section>
+    </main>
+  );
 }

@@ -8,28 +8,63 @@ import ResearchPage from '@/app/research/page';
 import CivilizationPage from '@/app/(marketing)/articles/when-civilization-can-no-longer-understand-itself/page';
 import SnapshotNote from '@/app/research/reading-a-public-exposure-snapshot/page';
 import DocumentTrustPage from '@/app/research/document-trust-boundary/page';
-import { editorialArticles, civilizationArticle, exposureSnapshotNote, documentTrustNote, editorialJsonLd, editorialMetadata } from '@/lib/research';
+import { editorialArticles, civilizationArticle, exposureSnapshotNote, documentTrustNote, editorialJsonLd, editorialMetadata, selectResearchPublications, type EditorialEntry } from '@/lib/research';
 import { EditorialArticle } from './editorial-article';
 
 test('Research leads with technical evidence and lists each article once', () => {
   const html = renderToStaticMarkup(<ResearchPage />);
-  assert.equal(editorialArticles.length, 3);
+  const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const original of [civilizationArticle, exposureSnapshotNote, documentTrustNote]) {
+    assert.equal(editorialArticles.filter(entry => entry.href === original.href).length, 1);
+  }
   assert.equal(new Set(editorialArticles.map(x => x.href)).size, editorialArticles.length);
-  assert.match(html, /aria-label="Latest research"[\s\S]*Latest research · Research note ·/);
-  assert.match(html, /28 November 2026/);
-  assert.match(html, /3 September 2026/);
-  assert.match(html, /10 September 2026/);
-  assert.ok(html.indexOf('Investigating the boundaries') < html.indexOf(documentTrustNote.title));
+  const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
+  assert.deepEqual(headings.map(h => h[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()), ['WitnessOps Research']);
+  assert.match(text, /Can a document give an agent permission to act\?/);
+  assert.match(text, /separate approval to send a record/i);
+  assert.match(text, /(?:eight|8) scripted synthetic checks passed/i);
+  assert.match(text, /(?:zero|0) live model calls/i);
+  assert.match(text, /original submission archive and execution logs are missing/i);
+  assert.match(text, /(?:five|5) denied action cases produced (?:zero|0) receiver records/i);
+  assert.match(text, /(?:one|1) separately approved synthetic record was received/i);
+  assert.match(text, /did not reproduce the March event/i);
+  assert.match(text, /Proposed research programmes/);
+  assert.match(text, /28 November 2026/);
+  assert.match(text, /10 Sept? 2026/);
+  assert.match(text, /3 Sept? 2026/);
+  assert.match(html, /href="\/research\/document-trust-control-summary\.json"/);
+  assert.ok(html.indexOf('Can a document give an agent permission to act?') < html.indexOf(documentTrustNote.title));
   assert.ok(html.indexOf(documentTrustNote.title) < html.indexOf(civilizationArticle.title));
   assert.ok(html.indexOf(civilizationArticle.title) < html.indexOf('The Sovereign Chronicles'));
-  assert.match(html, /Scripted checks passed/);
-  assert.match(html, /Rows received in denied cases/);
-  assert.match(html, /No live model or production security evaluation/);
   for (const entry of editorialArticles) {
     assert.equal(html.split(`href="${entry.href}"`).length - 1, 1);
     assert.ok(html.includes(entry.title));
+    assert.match(html, new RegExp(`<time\\b[^>]*\\bdatetime="${entry.publishedAt}"`, 'i'));
   }
   assert.doesNotMatch(html, /lorem ipsum|placeholder|Coming soon/i);
+});
+
+test('A growing catalogue keeps the investigation and spotlights distinct from the chronological archive', () => {
+  const recentNote: EditorialEntry = { ...exposureSnapshotNote, href: '/test/recent-note', publishedAt: '2026-11-20' };
+  const newerEssay: EditorialEntry = { ...civilizationArticle, href: '/test/newer-essay', publishedAt: '2026-11-15', featured: false };
+  const textEssay: EditorialEntry = { ...civilizationArticle, href: '/test/text-essay', publishedAt: '2026-11-15', hero: undefined, featured: false };
+  const fieldNote: EditorialEntry = { ...exposureSnapshotNote, href: '/test/field-note', type: 'Field note', publishedAt: '2026-10-01' };
+  const entries = Object.freeze([fieldNote, textEssay, documentTrustNote, civilizationArticle, newerEssay, exposureSnapshotNote, recentNote]);
+  const { note, essay, remaining } = selectResearchPublications(entries, documentTrustNote.href);
+  assert.ok(note && essay);
+  assert.equal(note, recentNote);
+  assert.equal(essay, civilizationArticle);
+  assert.deepEqual(remaining, [textEssay, newerEssay, fieldNote, exposureSnapshotNote]);
+  const all = [note, essay, ...remaining].map(entry => entry.href);
+  assert.equal(new Set(all).size, entries.length - 1);
+  assert.ok(!all.includes(documentTrustNote.href));
+
+  const withoutFeatured = selectResearchPublications([textEssay, newerEssay, recentNote], documentTrustNote.href);
+  assert.equal(withoutFeatured.essay, newerEssay);
+  assert.deepEqual(withoutFeatured.remaining, [textEssay]);
+  const withoutIllustration = selectResearchPublications([documentTrustNote, textEssay], documentTrustNote.href);
+  assert.ok(!withoutIllustration.note && !withoutIllustration.essay);
+  assert.deepEqual(withoutIllustration.remaining, [textEssay]);
 });
 
 test('All articles use the original readable shell with correct identity and JSON-LD', () => {
@@ -103,8 +138,17 @@ test('Essay imagery stays separate from the technical research', () => {
     civilizationArticle.hero = {src:'/images/editorial/approved-test.png',alt:'Illustrative cityscape.',width:1916,height:821};
     const html=renderToStaticMarkup(<ResearchPage />);
     assert.equal(html.split('data-editorial-hero').length-1,1);
-    assert.ok(html.indexOf('id="essays-heading"') < html.indexOf('data-editorial-hero'));
-    assert.doesNotMatch(html.slice(0, html.indexOf('id="essays-heading"')), /<img/);
+    const articles = html.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) ?? [];
+    const essay = articles.find(article => article.includes(`href="${civilizationArticle.href}"`));
+    const note = articles.find(article => article.includes(`href="${exposureSnapshotNote.href}"`));
+    assert.ok(essay && note);
+    assert.match(essay, /data-editorial-hero/);
+    assert.match(essay, /alt="Illustrative cityscape\."/);
+    assert.doesNotMatch(note, /data-editorial-hero/);
+    const investigation = html.match(/<section\b[^>]*\bid="investigation"[^>]*>[\s\S]*?<\/section>/);
+    assert.ok(investigation);
+    assert.match(investigation[0], /<figcaption\b/);
+    assert.doesNotMatch(investigation[0], /data-editorial-hero|Illustrative cityscape/);
     assert.equal(exposureSnapshotNote.hero,undefined);
   } finally { civilizationArticle.hero=previous; }
 });
