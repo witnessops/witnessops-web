@@ -210,6 +210,12 @@ jobs:
             echo "keycloak is ready"
           } 2>&1 | tee "$ACADEMY_CI_LOG_DIR/deps.log"
 
+      - name: Verify pre-005 upgrade and repeat on isolated PostgreSQL
+        run: |
+          docker run --rm --network none --user postgres \
+            --volume "$GITHUB_WORKSPACE/apps/witnessops-academy-server:/academy:ro" \
+            --entrypoint bash "$POSTGRES_IMAGE" /academy/test/pre-005-upgrade.sh
+
       - name: Bootstrap database and realm
         id: setup
         timeout-minutes: 10
