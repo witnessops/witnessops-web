@@ -230,7 +230,10 @@ fixtures and is not an accepted launch access policy.
 
 Migration `005_academy_business_connector_authorizations` adds the independent
 Business connector authorization without changing existing identities, grants
-or drafts. Only the database owner/operator can create or revoke its records.
+or drafts. On a database bootstrapped before 005, `scripts/migrate.sh` creates
+the missing `academy_mcp_business` role through its operator connection before
+running 005 as `academy_migrator`. It leaves password management with the
+operator. Only the database owner/operator can create or revoke connector records.
 `db/reconcile-academy-mcp-business.sql` removes drifted rights from the dedicated
 runtime role on every migration run. The restricted client is disabled until its
 client ID and separate database credential are explicitly configured; source
