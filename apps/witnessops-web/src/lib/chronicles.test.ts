@@ -356,6 +356,7 @@ test("chapter 007 closes with a community account link before the pager", async 
     "/chronicles/006-before-the-cut",
     "/chronicles",
   ]);
+  assert.doesNotMatch(html, /data-chronicle-illustration=|data-chronicle-audio/);
   const endOfStory = html.indexOf("He kept the first one.");
   const joinLink = html.indexOf(">Join the WitnessOps Community</a>");
   assert.ok(endOfStory >= 0 && joinLink > endOfStory);
