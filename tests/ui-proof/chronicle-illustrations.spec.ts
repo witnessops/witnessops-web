@@ -47,10 +47,10 @@ for (const width of [390, 1440]) {
   });
 }
 
-test("Chronicles index keeps the six chapters and links the illustrated future receipt separately", async ({ page }) => {
+test("Chronicles index keeps the seven chapters and links the illustrated future receipt separately", async ({ page }) => {
   await page.goto("/chronicles");
   await expect(page.locator("main ol img")).toHaveCount(6);
-  await expect(page.locator("main ol a")).toHaveCount(6);
+  await expect(page.locator("main ol a")).toHaveCount(7);
   await expect(page.getByRole("link", { name: "Before the Cut", exact: true })).toHaveAttribute("href", "/chronicles/006-before-the-cut");
   const futureReceipts = page.getByRole("region", { name: "Receipts from the Future" });
   await expect(futureReceipts.locator("img")).toHaveCount(1);
