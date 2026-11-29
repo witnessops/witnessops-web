@@ -31,5 +31,5 @@ if (header && toggle && navigation) {
   document.addEventListener('focusin', (event) => {
     if (!header.contains(event.target)) closeMenu();
   });
-  matchMedia('(min-width: 900px)').addEventListener('change', () => closeMenu());
+  matchMedia('(min-width: 1024px)').addEventListener('change', () => closeMenu());
 }
