@@ -22,6 +22,12 @@ test('invitation shell never exposes identity, invitation token or raw HTML sess
   assert.match(page, /action="\/academy\/auth\/invitation"/);
 });
 
+test('signed-out denied status does not claim saved work', () => {
+  const status = invitationPage(null, { denied: true }).match(/<p id="invitation-status"[^>]*>(.*?)<\/p>/)[1];
+  assert.match(status, /Sign in with your invited account to continue\./);
+  assert.doesNotMatch(status, /saved work/i);
+});
+
 test('escaped CSRF JSON round trips without becoming HTML or changing the value', () => {
   const token = '</script><img>';
   const page = invitationPage({ csrf_token: token });
