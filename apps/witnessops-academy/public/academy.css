@@ -208,3 +208,11 @@ footer.site{font:400 13px/21px Inter,sans-serif;letter-spacing:0;padding:24px ma
 .academy-page a:not(.btn){color:var(--brass);text-decoration:underline;text-underline-offset:3px}.academy-page p:has(>.btn),.academy-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.academy-page #sign-in:not(.btn){display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border:1px solid var(--border-strong);border-radius:6px;text-decoration:none}
 .academy-page #lesson-completion{color:var(--green);font:400 13px/20px "IBM Plex Mono",monospace}.academy-page #lesson-completion::before{content:"✓ "}
 @media(max-width:600px){.academy-page{padding:24px 16px 40px}.academy-page section,.lesson-checks{padding:16px}}
+
+/* Worksheet submission and completed state (Design review of d8fa404b). */
+#lesson-submission{overflow-wrap:anywhere}
+#lesson-submission>p,#lesson-submission #submission-status,#closing-check>p,#community-share>p{margin:12px 0}
+#lesson-submission #submit-lesson[disabled],#lesson-submission #submit-lesson[aria-disabled=true],#lesson-submission #submit-lesson[disabled]:hover,#lesson-submission #submit-lesson[aria-disabled=true]:hover,#lesson-submission #submit-lesson[disabled]:active,#lesson-submission #submit-lesson[aria-disabled=true]:active{background:transparent;border:1px solid rgba(184,155,98,.4);color:var(--mute);cursor:not-allowed;transform:none;box-shadow:none}
+#lesson-submission #lesson-completion{margin:14px 0 12px;padding:6px 10px;border-left:3px solid var(--green);color:var(--green);font:400 14px/21px Inter,sans-serif}#lesson-submission #lesson-completion::before{content:"✓ "}#lesson-submission #lesson-completion .mono-date{font-family:"IBM Plex Mono",monospace}
+#lesson-submission .share-row{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}#lesson-submission .share-row input{accent-color:#B89B62;width:20px;height:20px;flex:none;margin:0}#lesson-submission .share-row input:focus-visible{outline:2px solid var(--brass-h);outline-offset:2px}
+#lesson-submission .share-help{color:var(--mute);font-size:13px;line-height:19px;margin-top:8px}
