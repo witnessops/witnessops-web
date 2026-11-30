@@ -50,15 +50,20 @@ export function createLessonCheckHandler({ db, getSession, hasAccess, csrfCheck,
         if (d?.schema !== 2 || missing.length) return send(res, 400, { error: 'submission_incomplete', fields: missing });
         const frozen = JSON.stringify({ claims: d.claims, limit: d.limit, demonstrated: d.demonstrated, revision: d.revision });
         const result = await db.query(`INSERT INTO academy_lesson_submissions (owner_id, lesson_id, lesson_version, submission, draft_version) VALUES ($1,'report-or-evidence',$2,$3,$4)
-          ON CONFLICT (owner_id, lesson_id) DO UPDATE SET lesson_version=EXCLUDED.lesson_version, submission=EXCLUDED.submission, draft_version=EXCLUDED.draft_version, submitted_at=now(), closing_answer=NULL, closing_satisfied=false, closing_attempts=0, closing_satisfied_at=NULL WHERE academy_lesson_submissions.draft_version <= EXCLUDED.draft_version RETURNING submitted_at, closing_satisfied, completed_at, lesson_version`, [owner, LESSON_CHECK_VERSION, frozen, body.draft_version]);
-        if (!result.rows.length) return send(res, 409, { error: 'submission_newer' });
+          ON CONFLICT (owner_id, lesson_id) DO UPDATE SET lesson_version=EXCLUDED.lesson_version, submission=EXCLUDED.submission, draft_version=EXCLUDED.draft_version, submitted_at=now(), closing_answer=NULL, closing_satisfied=false, closing_attempts=0, closing_satisfied_at=NULL WHERE academy_lesson_submissions.draft_version <= EXCLUDED.draft_version AND academy_lesson_submissions.completed_at IS NULL RETURNING submitted_at, closing_satisfied, completed_at, lesson_version`, [owner, LESSON_CHECK_VERSION, frozen, body.draft_version]);
+        if (!result.rows.length) {
+          const existing = (await db.query("SELECT completed_at, draft_version FROM academy_lesson_submissions WHERE owner_id=$1 AND lesson_id='report-or-evidence'", [owner])).rows[0];
+          return send(res, 409, { error: existing?.completed_at ? 'already_completed' : 'submission_newer' });
+        }
         log({ ev: 'lesson_submitted', identity: owner });
         return send(res, 200, status(result.rows[0]));
       }
-      const row = (await db.query("SELECT submission FROM academy_lesson_submissions WHERE owner_id=$1 AND lesson_id='report-or-evidence'", [owner])).rows[0];
+      const row = (await db.query("SELECT submission, draft_version, completed_at FROM academy_lesson_submissions WHERE owner_id=$1 AND lesson_id='report-or-evidence'", [owner])).rows[0];
       if (!row) return send(res, 409, { error: 'submission_required' });
+      if (row.completed_at) return send(res, 409, { error: 'already_completed' });
       const satisfied = checkClosing(body.answer, JSON.parse(row.submission));
-      const result = await db.query(`UPDATE academy_lesson_submissions SET closing_answer=$2, closing_attempts=closing_attempts+1, closing_satisfied=closing_satisfied OR $3, closing_satisfied_at=COALESCE(closing_satisfied_at, CASE WHEN $3 THEN now() END), completed_at=COALESCE(completed_at, CASE WHEN $3 THEN now() END), completed_lesson_version=COALESCE(completed_lesson_version, CASE WHEN $3 THEN $4 END) WHERE owner_id=$1 AND lesson_id='report-or-evidence' RETURNING submitted_at, closing_satisfied, completed_at, lesson_version`, [owner, body.answer, satisfied, LESSON_CHECK_VERSION]);
+      const result = await db.query(`UPDATE academy_lesson_submissions SET closing_answer=$2, closing_attempts=closing_attempts+1, closing_satisfied=closing_satisfied OR $3, closing_satisfied_at=COALESCE(closing_satisfied_at, CASE WHEN $3 THEN now() END), completed_at=COALESCE(completed_at, CASE WHEN $3 THEN now() END), completed_lesson_version=COALESCE(completed_lesson_version, CASE WHEN $3 THEN $4 END) WHERE owner_id=$1 AND lesson_id='report-or-evidence' AND draft_version=$5 AND completed_at IS NULL RETURNING submitted_at, closing_satisfied, completed_at, lesson_version`, [owner, body.answer, satisfied, LESSON_CHECK_VERSION, row.draft_version]);
+      if (!result.rows.length) { log({ ev: 'lesson_closing_conflict', identity: owner }); return send(res, 409, { error: 'submission_changed' }); }
       log({ ev: 'lesson_closing_check', identity: owner, satisfied });
       return send(res, 200, { satisfied, ...status(result.rows[0]) });
     } catch { log({ ev: 'lesson_check_unavailable', route }); return send(res, 503, { error: 'lesson_unavailable' }); }

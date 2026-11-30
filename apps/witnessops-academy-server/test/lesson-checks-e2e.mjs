@@ -110,6 +110,10 @@ try {
   assert.equal((await db.query('SELECT completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0].completed_at, null);
   await a.page.locator('#closing-answer').fill('A · done 02:07:51 UTC'); await a.page.locator('#closing-button').click(); await expect(a.page.locator('#closing-result')).toHaveText('Matches');
   assert.ok((await db.query('SELECT completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0].completed_at);
+  const before = (await db.query('SELECT closing_answer, closing_attempts, completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0];
+  assert.deepEqual(await post(a.page, BASE + '/submission', { draft_version: (await draft(a.page)).version }), { status: 409, body: { error: 'already_completed' } });
+  assert.deepEqual(await post(a.page, BASE + '/closing-check', { answer: 'C · none provided' }), { status: 409, body: { error: 'already_completed' } });
+  assert.deepEqual((await db.query('SELECT closing_answer, closing_attempts, completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0], before);
   await a.page.reload(); await expect(a.page.locator('#lesson-completion')).toContainText('Lesson 1 complete');
   const account = await a.context.newPage(); await account.goto(APP + '/academy/account'); await expect(account.locator('body')).toContainText('Lesson 1 complete'); await account.close();
   pass('AC8', 'closing check establishes completion on worksheet and account');

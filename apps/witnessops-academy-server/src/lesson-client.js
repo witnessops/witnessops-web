@@ -19,14 +19,17 @@ let version = 0;
 let pending = null;
 let differentFormat = false;
 let generation = 0;
+let lessonCompleted = false;
 
 function lock(locked) {
   document.querySelectorAll('#lesson-form input, #lesson-form textarea, #lesson-form button, #teacher-reply, #start-retry').forEach(el => { el.disabled = locked; });
   document.querySelectorAll('.check input, .check select, .check button, #lesson-submission textarea, #lesson-submission input, #lesson-submission button').forEach(el => { el.disabled = locked; });
+  const submit = document.querySelector('#submit-lesson'); if (submit && lessonCompleted) submit.disabled = true;
   save.disabled = locked || (!dirty && !pending);
 }
 function ended(message) {
   generation += 1;
+  lessonCompleted = false;
   ready = false;
   signedIn = false;
   dirty = false;
@@ -202,7 +205,10 @@ if (submissionSection) {
   const submissionStatus = document.querySelector('#submission-status');
   const completion = document.querySelector('#lesson-completion');
   renderLessonSubmission = body => {
-    document.querySelector('#closing-check').hidden = !body.submitted;
+    lessonCompleted = Boolean(body.completed_at);
+    document.querySelector('#closing-check').hidden = !body.submitted || lessonCompleted;
+    document.querySelector('#submit-lesson').disabled = Boolean(body.completed_at);
+    if (body.completed_at) submissionStatus.textContent = 'Lesson 1 is already complete. Your completed submission is kept.';
     document.querySelector('#community-share').hidden = !body.submitted;
     completion.hidden = !body.completed_at;
     completion.textContent = body.completed_at ? `Lesson 1 complete · ${new Date(body.completed_at).toLocaleDateString()}` : '';
@@ -215,7 +221,7 @@ if (submissionSection) {
       if (response.status === 401) { ended('Your session ended. Sign in again to recover your saved work.'); return null; }
       if (response.status === 403) { result.textContent = 'Your Academy access is unavailable. Your saved work is retained; contact the owner.'; return null; }
       if (response.status === 429) { result.textContent = 'Slow down, try again in a minute'; return null; }
-      if (response.status === 409) { result.textContent = 'Saved elsewhere. Reload to load the saved version before submitting.'; return null; }
+      if (response.status === 409) { const data = await response.json(); result.textContent = data.error === 'already_completed' ? 'Lesson 1 is already complete. Your completed submission is kept.' : data.error === 'submission_changed' ? 'Your submission changed. Reload, then try the closing check again.' : 'Saved elsewhere. Reload to load the saved version before submitting.'; return null; }
       if (response.status === 400) { const data = await response.json(); result.textContent = data.error === 'submission_incomplete' ? 'Not submitted: complete all three labels, reasons, the limit and both reflections.' : 'Not checked: this answer is too long or invalid.'; return null; }
       if (!response.ok) throw new Error('request');
       const data = await response.json();
