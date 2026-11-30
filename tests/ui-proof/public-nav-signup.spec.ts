@@ -24,7 +24,7 @@ for (const width of [390, 1440]) {
       await expect(nav.locator(`a[href="${href}"]`)).toHaveCount(0);
     }
     const scope = width < 1024 ? nav.locator('#witnessops-mobile-menu') : nav;
-    await scope.getByRole('button', { name: 'The review', exact: true }).click();
+    await scope.getByRole('button', { name: 'Services', exact: true }).click();
     await scope.getByRole('link', { name: /^Examples/ }).filter({ visible: true }).click();
     await expect(page).toHaveURL(/\/review\/sample-cases$/);
   });

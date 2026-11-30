@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 
-import { BuyerCatalogue } from "@/components/marketing/buyer-catalogue";
+import { ServiceCatalogue } from "@/components/marketing/service-catalogue";
 import { languageAlternates } from "@/lib/public-seo";
 
 export const metadata: Metadata = {
-  title: "Red teaming agentów AI",
+  title: "Usługi dla agentów AI | Wdrożenia i testy bezpieczeństwa",
   description:
-    "Jedno istotne działanie agenta lub automatyzacji. Zakres, wyniki i cena przed rozpoczęciem pracy.",
+    "Przeglądy architektury agentów AI, sprinty wdrożeniowe, infrastruktura i red teaming. Poznaj zakres, terminy i ceny usług.",
   alternates: languageAlternates("/pl/catalog", {
-    en: "/reviews",
+    en: "/catalog",
     pl: "/pl/catalog",
   }),
 };
 
 export default function PolishCatalogPage() {
-  return <BuyerCatalogue locale="pl" />;
+  return <ServiceCatalogue locale="pl" />;
 }

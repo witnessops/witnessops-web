@@ -5,8 +5,8 @@ async function controlledPanel(page: Page, button: ReturnType<Page["getByRole"]>
 }
 
 for (const locale of [
-  { route: "/", nav: "Primary navigation", review: "The review", explore: "Explore", docs: "Docs", docsPath: "/docs", academy: "WitnessOps Academy", community: "WitnessOps Community", chronicles: "The Sovereign Chronicles" },
-  { route: "/pl", nav: "Nawigacja główna", review: "Przegląd", explore: "Odkrywaj", docs: "Dokumentacja", docsPath: "/pl/docs", academy: "WitnessOps Academy (EN)", community: "Społeczność WitnessOps", chronicles: "The Sovereign Chronicles (EN)" },
+  { route: "/", nav: "Primary navigation", review: "Services", explore: "Explore", docs: "Docs", docsPath: "/docs", academy: "WitnessOps Academy", community: "WitnessOps Community", chronicles: "The Sovereign Chronicles" },
+  { route: "/pl", nav: "Nawigacja główna", review: "Usługi", explore: "Odkrywaj", docs: "Dokumentacja", docsPath: "/pl/docs", academy: "WitnessOps Academy (EN)", community: "Społeczność WitnessOps", chronicles: "The Sovereign Chronicles (EN)" },
 ]) {
   test(`desktop dropdown navigation works on ${locale.route}`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -48,7 +48,7 @@ for (const locale of [
 test("desktop keyboard navigation and a short window keep the dropdown usable", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 400 });
   await page.goto("/", { waitUntil: "networkidle" });
-  const review = page.getByRole("button", { name: "The review", exact: true });
+  const review = page.getByRole("button", { name: "Services", exact: true });
   await review.focus();
   await page.keyboard.press("ArrowDown");
   const panel = await controlledPanel(page, review);
@@ -71,7 +71,7 @@ for (const viewport of [{ width: 320, height: 740 }, { width: 390, height: 844 }
     const toggle = page.getByRole("button", { name: "Open primary navigation" });
     await toggle.click();
     const menu = page.locator("#witnessops-mobile-menu");
-    const review = menu.getByRole("button", { name: "The review", exact: true });
+    const review = menu.getByRole("button", { name: "Services", exact: true });
     const explore = menu.getByRole("button", { name: "Explore", exact: true });
     await expect(review).toHaveAttribute("aria-expanded", "false");
     await explore.click();
@@ -104,7 +104,7 @@ test("Polish mobile groups use Polish destinations and label English content", a
   await page.goto("/pl");
   await page.getByRole("button", { name: "Otwórz główną nawigację" }).click();
   const menu = page.locator("#witnessops-mobile-menu");
-  await menu.getByRole("button", { name: "Przegląd", exact: true }).click();
+  await menu.getByRole("button", { name: "Usługi", exact: true }).click();
   await expect(menu.getByRole("link", { name: /Red teaming agentów AI/ })).toHaveAttribute("href", "/pl/reviews/agent-action-security-review");
   await menu.getByRole("button", { name: "Odkrywaj", exact: true }).click();
   await expect(menu.getByRole("link", { name: /WitnessOps Academy \(EN\)/ })).toHaveAttribute("href", "https://academy.witnessops.com/");

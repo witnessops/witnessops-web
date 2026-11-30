@@ -20,6 +20,8 @@ const PUBLIC_CLAIM_SOURCES = [
   "src/app/(marketing)/catalog/page.tsx",
   "src/app/(marketing)/catalog/[skuId]/page.tsx",
   "src/components/marketing/buyer-catalogue.tsx",
+  "src/components/marketing/service-catalogue.tsx",
+  "src/lib/agent-engineering-offers.ts",
   "src/components/marketing/buyer-homepage.tsx",
   "src/components/marketing/homepage-two-offer-copy.ts",
   "src/components/marketing/homepage-cut-copy.ts",
@@ -132,6 +134,8 @@ const ALLOWED_NON_APP_CLAIM_SOURCES = new Set([
   "src/lib/buyer-services.ts",
   "src/lib/professional-public-footprint-audit.ts",
   "src/components/marketing/buyer-catalogue.tsx",
+  "src/components/marketing/service-catalogue.tsx",
+  "src/lib/agent-engineering-offers.ts",
   "src/components/marketing/buyer-homepage.tsx",
   "src/components/marketing/homepage-two-offer-copy.ts",
   "src/components/marketing/homepage-cut-copy.ts",
@@ -240,6 +244,12 @@ function claimSurfaces(): Array<{ path: string; content: string }> {
 }
 
 function boundaryMarkersFor(path: string): readonly string[] {
+  if (path === "src/components/marketing/service-catalogue.tsx") {
+    return ["All prices are proposed, excluding VAT.", "We confirm scope, access requirements and timing before work begins."];
+  }
+  if (path === "src/lib/agent-engineering-offers.ts") {
+    return ["5 working days · proposed scope", "Individually scoped"];
+  }
   return path === RENDERED_POLISH_HOMEPAGE_SOURCE
     ? POLISH_HOMEPAGE_BOUNDARY_MARKERS
     : REQUIRED_BOUNDARY_MARKERS;

@@ -74,7 +74,8 @@ const canonicalChrome = {
 
 // Direct links and grouped destinations preserve the current route highlight.
 const activeNavigationHref = new Map<string, string>([
-  ["/catalog", "/reviews/agent-action-security-review"],
+  ["/catalog", "/catalog"],
+  ["/pl/catalog", "/pl/catalog"],
   ["/docs", "/docs"], // Docs is a header item again (footer bundle B, Design 2026-11-13).
   ["/pl/docs", "/pl/docs"], // PL Dokumentacja points at the Polish docs.
   ["/review/request", "/review/request"],
@@ -325,7 +326,7 @@ test("accepted public routes retain one consistent, accessible shared shell", as
         if (viewport.width < 1024) await openMobileMenu(page);
         if (activeHref !== "/docs" && activeHref !== "/pl/docs") {
           const group = page.locator(viewport.width < 1024 ? "#witnessops-mobile-menu" : "nav.public-shell");
-          await group.getByRole("button", { name: route.startsWith("/pl") ? "Przegląd" : "The review", exact: true }).click();
+          await group.getByRole("button", { name: route.startsWith("/pl") ? "Usługi" : "Services", exact: true }).click();
         }
         expect(await visibleActive.count(), `${route} active route`).toBeGreaterThan(0);
         for (const link of await visibleActive.all()) await expect(link).toHaveAttribute("href", activeHref);
@@ -383,7 +384,7 @@ test("mobile navigation excludes closed content, manages focus, and restores scr
   await expect(
     page.locator("#witnessops-mobile-menu").locator("a[href], button:not([disabled])").first(),
   ).toBeFocused();
-  await page.locator("#witnessops-mobile-menu").getByRole("button", { name: "Przegląd", exact: true }).click();
+  await page.locator("#witnessops-mobile-menu").getByRole("button", { name: "Usługi", exact: true }).click();
   await expect(page.locator('#witnessops-mobile-menu a[aria-current="page"]')).toHaveAttribute("href", "/pl/why-witnessops");
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");
 
@@ -438,7 +439,7 @@ test("mobile navigation excludes closed content, manages focus, and restores scr
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
 
   await openMobileMenu(page);
-  await page.locator("#witnessops-mobile-menu").getByRole("button", { name: "Przegląd", exact: true }).click();
+  await page.locator("#witnessops-mobile-menu").getByRole("button", { name: "Usługi", exact: true }).click();
   const nextPolishPage = page.locator('#witnessops-mobile-menu a[href="/pl/reviews/agent-action-security-review"]');
   await nextPolishPage.click();
   await expect(page).toHaveURL(/\/pl\/reviews\/agent-action-security-review$/);
