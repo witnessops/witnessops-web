@@ -50,6 +50,7 @@ export function chatPage({ session = null, lesson, communityUrl = null }) {
 <button id="start-lesson" class="primary-button" type="button"${session ? ' disabled' : ' hidden'}>Start lesson <span aria-hidden="true">→</span></button>
 <a id="sign-in" class="primary-button" href="${login}"${session ? ' hidden' : ''}>Sign in to start <span aria-hidden="true">→</span></a>
 </section>
+${canonical.id === 'report-or-evidence' ? `<section id="worksheet-entry" class="worksheet-entry" aria-labelledby="worksheet-entry-title"><p class="eyebrow">QUICK CHECKS AND SUBMISSION</p><h2 id="worksheet-entry-title">Check your understanding, then submit Lesson 1</h2><p>Section checks with crew hints and the Lesson 1 submission are in the worksheet view.</p><div class="worksheet-actions"><a class="primary-button" href="${canonical.route}?format=worksheet#checks-I">Open quick checks</a><a href="${canonical.route}?format=worksheet#lesson-submission">Submit Lesson 1</a></div></section>` : ''}
 <section id="conversation" class="conversation" role="log" aria-label="Lesson conversation" aria-live="polite" aria-relevant="additions" hidden></section>
 <section id="decision-panel" class="decision-panel" aria-labelledby="decision-prompt" hidden>
 <p class="eyebrow">YOUR CALL</p><h2 id="decision-prompt" tabindex="-1"></h2>
