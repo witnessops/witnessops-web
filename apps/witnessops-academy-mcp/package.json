@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/server.mjs",
     "build:curriculum": "node scripts/build-curriculum.mjs",
-    "test": "node scripts/lint-tool-schemas.mjs && node --test --test-concurrency=1 test/*.test.mjs"
+    "test": "node scripts/lint-tool-schemas.mjs && node --test --test-concurrency=1 test/*.test.mjs && python3 -m unittest discover -s keycloak -p 'test_*.py'"
   },
   "engines": {
     "node": ">=22.0.0 <23"

@@ -35,7 +35,8 @@ test('Research leads with technical evidence and lists each article once', () =>
   assert.match(html, /href="\/research\/document-trust-control-summary\.json"/);
   assert.ok(html.indexOf('Can a document give an agent permission to act?') < html.indexOf(documentTrustNote.title));
   assert.ok(html.indexOf(documentTrustNote.title) < html.indexOf(civilizationArticle.title));
-  assert.ok(html.indexOf(civilizationArticle.title) < html.indexOf('The Sovereign Chronicles'));
+  assert.doesNotMatch(html, /href="\/chronicles(?:[/?#"])/);
+  assert.doesNotMatch(text, /The Sovereign Chronicles|Fiction series/);
   for (const entry of editorialArticles) {
     assert.equal(html.split(`href="${entry.href}"`).length - 1, 1);
     assert.ok(html.includes(entry.title));

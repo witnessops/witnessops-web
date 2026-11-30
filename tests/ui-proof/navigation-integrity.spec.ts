@@ -116,7 +116,7 @@ test("the homepage example link opens the example record and the header opens th
   await expect(page).toHaveURL(/\/reviews\/agent-action-security-review#example-record$/);
   await expect(page.locator("#example-record")).toBeInViewport();
 
-  await page.getByRole("button", { name: "The review", exact: true }).click();
+  await page.getByRole("button", { name: "Services", exact: true }).click();
   await page.locator("#public-nav-group-review").getByRole("link", { name: /Examples/ }).click();
   await expect(page).toHaveURL(/\/review\/sample-cases$/);
   await expect(page.getByRole("heading", { name: "Examples", exact: true })).toBeVisible();
@@ -516,9 +516,10 @@ test("grouped desktop navigation opens current destinations", async ({ page }) =
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Primary navigation", exact: true });
   await expect(nav.getByRole("link", { name: "Docs", exact: true }).filter({ visible: true })).toHaveAttribute("href", "/docs");
-  await nav.getByRole("button", { name: "The review", exact: true }).click();
+  await nav.getByRole("button", { name: "Services", exact: true }).click();
   const panel = page.locator("#public-nav-group-review");
   for (const [name, href] of [
+    ["Service catalogue", "/catalog"],
     ["AI Agent Red Teaming", "/reviews/agent-action-security-review"],
     ["How it works", "/how-it-works"],
     ["Examples", "/review/sample-cases"],
@@ -538,7 +539,7 @@ test("grouped desktop navigation fits a short window", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 400 });
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Primary navigation", exact: true });
-  for (const name of ["The review", "Explore"]) {
+  for (const name of ["Services", "Explore"]) {
     await expect(nav.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
   }
   await expect(nav.getByRole("link", { name: "Docs", exact: true }).filter({ visible: true })).toBeInViewport({ ratio: 1 });
@@ -553,8 +554,8 @@ test("grouped mobile navigation keeps every destination reachable", async ({ pag
   const menu = page.locator("#witnessops-mobile-menu");
   await expect(menu.getByRole("link", { name: "Pricing", exact: true })).toHaveCount(0);
   await expect(menu.getByRole("link", { name: "Docs", exact: true })).toBeVisible();
-  await menu.getByRole("button", { name: "The review", exact: true }).click();
-  for (const name of ["AI Agent Red Teaming", "How it works", "Examples"]) {
+  await menu.getByRole("button", { name: "Services", exact: true }).click();
+  for (const name of ["Service catalogue", "AI Agent Red Teaming", "How it works", "Examples"]) {
     await expect(menu.getByRole("link", { name: new RegExp(name) })).toBeVisible();
   }
   await menu.getByRole("link", { name: /How it works/ }).click();
@@ -563,19 +564,50 @@ test("grouped mobile navigation keeps every destination reachable", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test("footer keeps the review, research and company links in both languages", async ({ page }) => {
-  for (const [pathname, reviewLabel, companyLabel, docsHref, otherDocsHref] of [
-    ["/", "The review", "Company", "/docs", "/pl/docs"],
-    ["/pl", "Przegląd", "Firma", "/pl/docs", "/docs"],
+for (const width of [1440, 390]) {
+  for (const locale of [
+    { home: "/", catalog: "/catalog", group: "Services", link: "Service catalogue", heading: "AI agent services" },
+    { home: "/pl", catalog: "/pl/catalog", group: "Usługi", link: "Katalog usług", heading: "Usługi dla agentów AI" },
+  ]) {
+    test(`${locale.catalog} is reachable from the header and footer at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(locale.home, { waitUntil: "networkidle" });
+      const nav = page.locator("nav.public-shell");
+      const menu = width < 1024 ? page.locator("#witnessops-mobile-menu") : nav;
+      if (width < 1024) await nav.locator('button[aria-controls="witnessops-mobile-menu"]').click();
+      await menu.getByRole("button", { name: locale.group, exact: true }).click();
+      const catalogLink = menu.getByRole("link", { name: new RegExp(locale.link) });
+      await expect(catalogLink).toHaveAttribute("href", locale.catalog);
+      await catalogLink.click();
+      await expectPath(page, locale.catalog);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(locale.heading);
+      if (width < 1024) await expect(nav.locator('button[aria-controls="witnessops-mobile-menu"]')).toHaveAttribute("aria-expanded", "false");
+
+      await page.goto(locale.home, { waitUntil: "networkidle" });
+      const footerServices = page.locator("#site-footer").getByRole("navigation", { name: locale.group, exact: true });
+      const footerCatalog = footerServices.getByRole("link", { name: locale.link, exact: true });
+      await expect(footerServices.locator("a").first()).toHaveAttribute("href", locale.catalog);
+      await footerCatalog.click();
+      await expectPath(page, locale.catalog);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(locale.heading);
+    });
+  }
+}
+
+test("footer keeps the services, research and company links in both languages", async ({ page }) => {
+  for (const [pathname, serviceLabel, companyLabel, docsHref, otherDocsHref, catalogHref] of [
+    ["/", "Services", "Company", "/docs", "/pl/docs", "/catalog"],
+    ["/pl", "Usługi", "Firma", "/pl/docs", "/docs", "/pl/catalog"],
   ]) {
     await page.goto(pathname);
     const footer = page.locator("#site-footer");
-    const review = footer.getByRole("navigation", { name: reviewLabel, exact: true });
+    const services = footer.getByRole("navigation", { name: serviceLabel, exact: true });
     const company = footer.getByRole("navigation", { name: companyLabel, exact: true });
-    await expect(review).toBeVisible();
+    await expect(services).toBeVisible();
     await expect(company).toBeVisible();
     await expect(footer.locator('a[href="/research"]')).toHaveCount(1);
-    await expect(review.locator('a[href="/review/sample-cases"]')).toBeVisible();
+    await expect(services.locator("a").first()).toHaveAttribute("href", catalogHref);
+    await expect(services.locator('a[href="/review/sample-cases"]')).toBeVisible();
     await expect(company.locator(`a[href="${docsHref}"]`)).toBeVisible();
     await expect(footer.locator(`a[href="${otherDocsHref}"]`)).toHaveCount(0);
     await expect(footer.locator('a[href*="x.com"], a[href*="twitter.com"]')).toHaveCount(0);

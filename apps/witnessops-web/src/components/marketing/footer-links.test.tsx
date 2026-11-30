@@ -89,6 +89,8 @@ test("English and Polish footers list the agent review and the footer-linked pag
   assert.ok(pl.includes(`>${PUBLIC_AGENT_ACTION_OFFER.name.pl}<`));
   assert.ok(enHrefs.includes("/reviews/agent-action-security-review"));
   assert.ok(plHrefs.includes("/pl/reviews/agent-action-security-review"));
+  assert.ok(enHrefs.includes("/catalog"));
+  assert.ok(plHrefs.includes("/pl/catalog"));
   // Exactly one link to the request form per footer: the brand CTA.
   assert.equal(enHrefs.filter((href) => href.split("?")[0] === "/review/request").length, 1);
   assert.equal(plHrefs.filter((href) => href.split("?")[0] === "/pl/review/request").length, 1);

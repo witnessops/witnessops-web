@@ -203,7 +203,7 @@ async function mcpSignIn(user) {
   const authorization = new URL(`${ISSUER}/protocol/openid-connect/auth`);
   for (const [key, value] of Object.entries({
     response_type: 'code', client_id: CLIENT_ID, redirect_uri: REDIRECT,
-    scope: 'openid academy-mcp', state, prompt: 'login', resource: MCP,
+    scope: 'openid offline_access academy-mcp', state, prompt: 'login', resource: MCP,
     code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256',
   })) authorization.searchParams.set(key, value);
   const posted = await credentialForm(browser, await browser.request('GET', authorization), user);
@@ -218,8 +218,11 @@ async function mcpSignIn(user) {
       code: callback.searchParams.get('code'), code_verifier: verifier, resource: MCP }),
   });
   requireThat(exchanged.status === 200, 'mcp_token_exchange_rejected');
-  const token = JSON.parse(exchanged.text).access_token;
+  const tokens = JSON.parse(exchanged.text);
+  const token = tokens.access_token;
   requireThat(typeof token === 'string', 'mcp_access_token_missing');
+  requireThat(typeof tokens.refresh_token === 'string', 'mcp_refresh_token_missing');
+  requireThat(tokens.scope?.split(' ').includes('offline_access'), 'mcp_offline_access_missing');
   // Decoding is used only to correlate the independently authenticated transports.
   // The real MCP resource server validates this bearer before servicing a tool.
   const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url'));

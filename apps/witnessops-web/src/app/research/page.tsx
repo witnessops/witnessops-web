@@ -87,7 +87,7 @@ export default function ResearchPage() {
               src="/research/document-trust-control-figure.webp"
               width={1800} height={1050} priority
               sizes="(max-width: 700px) 92vw, (max-width: 1440px) 43vw, 584px"
-              alt="Exploded drawing of a document fixture above an action boundary and receiver register."
+              alt="Illustrative schematic: exploded drawing of a document fixture above an action boundary and receiver register."
             />
             <span className={`${styles.diagramLabel} ${styles.document}`}>Document<br />fixture</span>
             <span className={`${styles.diagramLabel} ${styles.boundary}`}>Action<br />boundary</span>
@@ -147,10 +147,6 @@ export default function ResearchPage() {
         {remaining.length > 0 && <ol className={styles.archiveList} aria-label="More publications">
           {remaining.map(entry => <li key={entry.href}><PublicationHeading entry={entry} /></li>)}
         </ol>}
-        <aside className={styles.fiction} aria-label="Fiction">
-          <span>Fiction series</span>
-          <Link href="/chronicles">The Sovereign Chronicles <span aria-hidden="true">↗</span></Link>
-        </aside>
       </section>
 
       <section className={styles.method} id="method" aria-labelledby="method-title" tabIndex={-1}>

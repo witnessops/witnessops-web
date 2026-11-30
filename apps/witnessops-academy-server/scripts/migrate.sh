@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Explicit migration step. The app never runs this. Migrations are additive.
-# The connecting role must be allowed to SET ROLE academy_migrator.
+# Run with the database operator connection used for role and grant management.
+# Numbered migrations still run as the unprivileged academy_migrator.
 # Connection via standard libpq env (PGHOST, PGPORT, PGUSER).
 # Password through PGPASSFILE, or PGPASSWORD_FILE (read into the client env, never echoed).
 # usage: migrate.sh [dbname]   (default: $ACADEMY_DB_NAME or academy)
@@ -18,7 +19,14 @@ if [ -n "${PGPASSWORD_FILE:-}" ]; then
   export PGPASSWORD
 fi
 PSQL="${PG_BINDIR:+$PG_BINDIR/}psql"
-"$PSQL" -X -v ON_ERROR_STOP=1 -q -d "$DB" -c "GRANT USAGE, CREATE ON SCHEMA public TO academy_migrator; REVOKE CREATE ON SCHEMA public FROM PUBLIC;"
+"$PSQL" -X -v ON_ERROR_STOP=1 -q -d "$DB" <<'SQL'
+GRANT USAGE, CREATE ON SCHEMA public TO academy_migrator;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+-- Databases bootstrapped before 005 lack this role. Leave a new role unable
+-- to log in until the final privilege reconciliation commits.
+SELECT 'CREATE ROLE academy_mcp_business NOLOGIN NOINHERIT NOCREATEROLE NOSUPERUSER NOCREATEDB NOREPLICATION NOBYPASSRLS'
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'academy_mcp_business') \gexec
+SQL
 shopt -s nullglob
 for f in "$DIR"/*.sql; do
   v=$(basename "$f" .sql)
@@ -62,3 +70,5 @@ done
 # academy_mcp against its allowlist every time, as the connecting superuser.
 "$PSQL" -X -v ON_ERROR_STOP=1 -q -d "$DB" -f "$ROOT/db/reconcile-academy-mcp.sql"
 echo "reconciled academy_mcp grants on $DB"
+"$PSQL" -X -v ON_ERROR_STOP=1 -q -d "$DB" -1 -f "$ROOT/db/reconcile-academy-mcp-business.sql"
+echo "reconciled academy_mcp_business grants on $DB"

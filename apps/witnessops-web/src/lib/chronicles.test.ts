@@ -144,7 +144,7 @@ test("pager links adjacent published chapters", () => {
   }
 });
 
-test("chronicles index links the seven main chapters and the separate future receipt", () => {
+test("chronicles index links the seven chapters, future receipt, current review and community services", () => {
   const html = renderToStaticMarkup(createElement(ChroniclesIndexPage));
   assert.deepEqual(linkedHrefs(html), [
     "/research",
@@ -157,6 +157,8 @@ test("chronicles index links the seven main chapters and the separate future rec
     "/chronicles/007-the-agent-was-debugging",
     "/chronicles/2040-the-scope-escalation",
     "/reviews",
+    "https://academy.witnessops.com/",
+    "https://community.witnessops.com/",
   ]);
   assert.equal(html.includes("The Dashboard That Never Was"), true);
   assert.equal(html.includes("CHAPTER V · 13 NOVEMBER 2026"), true);
@@ -345,7 +347,7 @@ test("chapter 006 publishes the narrative, omits the evidence notes, and places 
   assert.deepEqual(metadata.alternates, { canonical: canonicalUrl("/chronicles/006-before-the-cut") });
 });
 
-test("chapter 007 closes with a community account link before the pager", async () => {
+test("illustrated chapter 007 closes with a community account link before the pager", async () => {
   const chapter = chapterById("007");
   const html = renderToStaticMarkup(await ChronicleChapterPage({ params: Promise.resolve({ slug: chapter.slug }) }));
   assert.ok(generateStaticParams().some((item) => item.slug === chapter.slug));
@@ -356,7 +358,8 @@ test("chapter 007 closes with a community account link before the pager", async 
     "/chronicles/006-before-the-cut",
     "/chronicles",
   ]);
-  assert.doesNotMatch(html, /data-chronicle-illustration=|data-chronicle-audio/);
+  assert.equal((html.match(/data-chronicle-illustration=/g) ?? []).length, 3);
+  assert.doesNotMatch(html, /data-chronicle-audio/);
   const endOfStory = html.indexOf("He kept the first one.");
   const joinLink = html.indexOf(">Join the WitnessOps Community</a>");
   assert.ok(endOfStory >= 0 && joinLink > endOfStory);

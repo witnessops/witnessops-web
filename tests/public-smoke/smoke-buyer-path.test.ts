@@ -215,7 +215,7 @@ test("English Skill Library smoke follows the exact-byte library contract", () =
   assert.ok(!route.requiredMarkers.includes("Buyer path"));
 });
 
-test("catalogue smoke preserves the single public review request path", () => {
+test("catalogue smoke preserves the current security-review request and retired-offer boundaries", () => {
   for (const path of ["/", "/catalog", "/pricing", "/pl", "/pl/catalog"] as const) {
     const route = routeContract(path);
     assert.ok(
@@ -271,6 +271,55 @@ test("catalogue smoke preserves the single public review request path", () => {
   const freeCheck = routeContract("/check");
   assert.ok(freeCheck.requiredMarkers.includes("Run free check"));
   assert.ok(freeCheck.prohibitedMarkers?.includes("Private Pilot"));
+});
+
+test("catalogue smoke requires engineering enquiries without reviving the former review price", () => {
+  for (const [path, title, emailCta, oldPrice] of [
+    ["/catalog", "AI agent services", "Email about this service", "From €1,500"],
+    ["/pl/catalog", "Usługi dla agentów AI", "Zapytaj e-mailem", "Od 6 500 zł"],
+  ] as const) {
+    const route = routeContract(path);
+    for (const marker of [
+      title,
+      emailCta,
+      "AI Agent Architecture Review",
+      "AI Agent Implementation Sprint",
+      "AI Agent Infrastructure",
+      "€750",
+      "€1,500",
+      "€5,000+",
+      'data-buyer-service="agent-action-security-review"',
+      "offerId=agent-action-security-review",
+    ]) {
+      assert.ok(route.requiredMarkers.includes(marker), `${path} must require ${marker}`);
+    }
+    for (const price of ["€1,500", "€1 500"]) {
+      assert.equal(route.prohibitedMarkers?.includes(price), false, `${path} must allow the approved sprint price`);
+    }
+
+    const body = route.requiredMarkers.join("\n");
+    assert.equal(evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body).ok, true, path);
+    for (const id of ["ai-agent-architecture-review", "ai-agent-implementation-sprint", "ai-agent-infrastructure"]) {
+      const marker = `data-engineering-offer="${id}"`;
+      assert.ok(route.requiredMarkers.includes(marker), path);
+      const missingCard = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body.replace(marker, ""));
+      assert.equal(missingCard.ok, false, `${path} must detect the missing ${id} card`);
+      assert.ok(missingCard.missingMarkers.includes(marker));
+    }
+    const emailMarkers = route.requiredMarkers.filter(marker => marker.startsWith('href="mailto:'));
+    assert.equal(emailMarkers.length, 3, `${path} needs three service-specific email links`);
+    for (const marker of emailMarkers) {
+      const missingEmail = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body.replace(marker, ""));
+      assert.equal(missingEmail.ok, false, `${path} must detect the missing email handoff`);
+      assert.ok(missingEmail.missingMarkers.includes(marker));
+    }
+    for (const marker of [oldPrice, 'data-buyer-service="agent-tools-access-review"', "offerId=agent-tools-access-review"]) {
+      assert.ok(route.prohibitedMarkers?.includes(marker), `${path} must reject ${marker}`);
+      const staleOffer = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, `${body}\n${marker}`);
+      assert.equal(staleOffer.ok, false, path);
+      assert.ok(staleOffer.prohibitedMarkersPresent.includes(marker));
+    }
+  }
 });
 
 test("intake probes reject withdrawn identities before issuance and keep the two public identities", () => {

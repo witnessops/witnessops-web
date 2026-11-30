@@ -50,21 +50,13 @@ test("commercial routes with defensible replacements redirect directly", async (
     destination: "/reviews/agent-action-security-review",
     permanent: true,
   });
-  assert.deepEqual(bySource.get("/catalog"), {
-    source: "/catalog",
-    destination: "/reviews/agent-action-security-review",
-    permanent: true,
-  });
+  assert.equal(bySource.has("/catalog"), false, "The approved service catalogue renders at its own URL");
   assert.deepEqual(bySource.get("/catalog/offsec-external-exposure"), {
     source: "/catalog/offsec-external-exposure",
     destination: "/reviews/external-attack-surface-review",
     permanent: true,
   });
-  assert.deepEqual(bySource.get("/pl/catalog"), {
-    source: "/pl/catalog",
-    destination: "/pl/reviews",
-    permanent: true,
-  });
+  assert.equal(bySource.has("/pl/catalog"), false, "The Polish service catalogue renders at its own URL");
   assert.deepEqual(bySource.get("/pl/catalog/offsec-external-exposure"), {
     source: "/pl/catalog/offsec-external-exposure",
     destination: "/pl/reviews/external-attack-surface-review",

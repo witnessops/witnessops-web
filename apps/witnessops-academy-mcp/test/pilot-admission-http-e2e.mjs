@@ -19,24 +19,29 @@ const ISS = env('ACADEMY_OIDC_ISSUER').replace(/\/$/, '');
 const REDIRECT = env('MCP_TEST_REDIRECT_URI', 'http://127.0.0.1:18599/callback');
 const LESSON = 'report-or-evidence';
 const CLIENT_ID = env('MCP_TEST_CLIENT_ID', env('MCP_CLIENT_ID', 'academy-mcp-client'));
+const BUSINESS_CLIENT_ID = env('MCP_BUSINESS_CLIENT_ID');
 const USERS = {
   a: env('TEST_MCP_LEARNER_A_USERNAME', 'mcp-learner-a'),
   b: env('TEST_MCP_LEARNER_B_USERNAME', 'mcp-learner-b'),
   c: env('TEST_MCP_LEARNER_C_USERNAME', 'mcp-learner-c'),
+  d: env('TEST_MCP_LEARNER_D_USERNAME', 'mcp-learner-d'),
 };
 const PW = {
   a: secret('TEST_MCP_LEARNER_A_PASSWORD'),
   b: secret('TEST_MCP_LEARNER_B_PASSWORD'),
   c: secret('TEST_MCP_LEARNER_C_PASSWORD'),
+  d: secret('TEST_MCP_LEARNER_D_PASSWORD'),
 };
 const PGADMIN = env('ACADEMY_TEST_PGADMIN_USER', 'postgres');
 const PGADMIN_PW = secret('ACADEMY_TEST_PGADMIN_PASSWORD');
 const MCP_DB_USER = env('ACADEMY_MCP_DB_USER', 'academy_mcp');
 const MCP_DB_PW = secret('ACADEMY_MCP_DB_PASSWORD');
+const BUSINESS_DB_USER = env('ACADEMY_MCP_BUSINESS_DB_USER', 'academy_mcp_business');
+const BUSINESS_DB_PW = secret('ACADEMY_MCP_BUSINESS_DB_PASSWORD');
 const DBH = env('ACADEMY_DB_HOST', '127.0.0.1');
 const DBP = int('ACADEMY_DB_PORT', 5432);
 const DBN = env('ACADEMY_DB_NAME', 'academy');
-const SECRET_VALUES = [PW.a, PW.b, PW.c, PGADMIN_PW, MCP_DB_PW];
+const SECRET_VALUES = [PW.a, PW.b, PW.c, PW.d, PGADMIN_PW, MCP_DB_PW, BUSINESS_DB_PW];
 const EV = env('MCP_TEST_EVIDENCE_DIR', path.join(os.tmpdir(), 'academy-mcp-evidence'));
 fs.mkdirSync(EV, { recursive: true });
 const results = [];
@@ -79,7 +84,9 @@ async function login(user = 'a', clientId = CLIENT_ID, { disabled = false } = {}
   const verifier = crypto.randomBytes(32).toString('base64url');
   const state = crypto.randomBytes(20).toString('base64url');
   const url = new URL(`${ISS}/protocol/openid-connect/auth`);
-  const scope = clientId === CLIENT_ID ? 'openid academy-mcp' : 'openid';
+  const scope = [CLIENT_ID, BUSINESS_CLIENT_ID].includes(clientId)
+    ? 'openid offline_access academy-mcp'
+    : 'openid';
   for (const [key, value] of Object.entries({
     response_type: 'code',
     client_id: clientId,
@@ -132,8 +139,10 @@ async function login(user = 'a', clientId = CLIENT_ID, { disabled = false } = {}
 
 const operator = new pg.Pool({ host: DBH, port: DBP, database: DBN, user: PGADMIN, password: PGADMIN_PW });
 const runtime = new pg.Pool({ host: DBH, port: DBP, database: DBN, user: env('ACADEMY_DB_USER'), password: secret('ACADEMY_DB_PASSWORD') });
+const businessRuntime = new pg.Pool({ host: DBH, port: DBP, database: DBN, user: BUSINESS_DB_USER, password: BUSINESS_DB_PW });
 const clients = [];
 const invitations = [];
+const connectorAuthorizations = [];
 const obj = response => response.structuredContent || JSON.parse(response.content[0].text);
 const cases = [
  ['list_lessons', {}],
@@ -150,11 +159,16 @@ const cases = [
 const { createInvitationBatch, redeemInvitation, revokeFreeGrant } = await import('../../witnessops-academy-server/src/pilot-invitations.mjs');
 let failed = false;
 function pass(name) { results.push({ name, result: 'PASS' }); console.log('PASS MCP pilot ' + name); }
-async function connect(user) {
-  const token = (await login(user)).access_token;
+async function openProfile(user, clientId) {
+  const token = (await login(user, clientId)).access_token;
   const client = new Client({ name: 'academy-pilot-admission-test', version: '0.1.0' });
   const transport = new StreamableHTTPClientTransport(new URL(MCP), { requestInit: { headers: { authorization: `Bearer ${token}` } } });
   await client.connect(transport); clients.push(client);
+  return { client, transport, token };
+}
+async function connect(user) {
+  const session = await openProfile(user, CLIENT_ID);
+  const { client, token } = session;
   const listed = await client.listTools();
   assert.deepEqual(listed.tools.map(tool => tool.name).sort(), cases.map(([name]) => name).sort());
   assert.ok(listed.tools.every(tool => tool.inputSchema.additionalProperties === false));
@@ -162,7 +176,21 @@ async function connect(user) {
   const denial = await client.callTool({ name: 'list_lessons', arguments: {} });
   assert.equal(denial.isError, true); assert.equal(obj(denial).error, 'access_required');
   const identity = (await operator.query('SELECT id, issuer, subject FROM academy_identities WHERE issuer=$1 AND subject=$2', [ISS, payload(token).sub])).rows[0];
-  assert.ok(identity); return { client, identity };
+  assert.ok(identity); return { ...session, identity };
+}
+async function raw(token, body, sessionId) {
+  const response = await fetch(MCP, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+      'mcp-protocol-version': '2025-11-25',
+      ...(sessionId ? { 'mcp-session-id': sessionId } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  return { response, text: await response.text() };
 }
 async function denied(session) {
  for (const [name, args] of cases) {
@@ -229,7 +257,112 @@ try {
  const forged = await b.client.callTool({ name:'get_my_answer', arguments:{ lesson_id: LESSON, owner_id:a.identity.id } }); assert.equal(forged.isError, true);
  assert.equal(obj(await a.client.callTool({ name:'get_my_answer', arguments:{ lesson_id: LESSON } })).text, contents[0]);
  pass('approved learners retain separate owner-scoped reads and writes; forged owner rejected');
+
+ const unknownBusiness = await openProfile('d', BUSINESS_CLIENT_ID);
+ assert.deepEqual((await unknownBusiness.client.listTools()).tools.map(tool => tool.name), ['list_lessons']);
+ const unknownSubject = payload(unknownBusiness.token).sub;
+ assert.equal((await operator.query(
+  'SELECT count(*)::int AS count FROM public.academy_identities WHERE issuer=$1 AND subject=$2',
+  [ISS, unknownSubject],
+ )).rows[0].count, 0, 'Business unknown-identity fixture must start unmapped');
+ const unknownDraftsBefore = (await operator.query('SELECT count(*)::int AS count FROM public.academy_lesson_drafts')).rows[0].count;
+ const unknownDenied = await unknownBusiness.client.callTool({ name:'list_lessons', arguments:{} });
+ assert.equal(unknownDenied.isError, true);
+ assert.deepEqual(obj(unknownDenied), { error:'access_required', status:403 });
+ assert.equal((await operator.query(
+  'SELECT count(*)::int AS count FROM public.academy_identities WHERE issuer=$1 AND subject=$2',
+  [ISS, unknownSubject],
+ )).rows[0].count, 0);
+ assert.equal((await operator.query('SELECT count(*)::int AS count FROM public.academy_lesson_drafts')).rows[0].count, unknownDraftsBefore);
+ pass('Business OAuth for an unknown identity exposes one tool but creates no identity or learner draft');
+
+ for (const invalidRevocation of [
+  { revokedAt: null, reference: 'reference-without-revocation' },
+  { revokedAt: new Date(), reference: null },
+  { revokedAt: new Date(), reference: '   ' },
+ ]) {
+  await assert.rejects(operator.query(`
+    INSERT INTO public.academy_connector_authorizations(
+      identity_id, connector_client_id, connector_profile, authorization_reference,
+      revoked_at, revocation_reference
+    ) VALUES ($1,$2,'chatgpt-business-list-lessons',$3,$4,$5)
+  `, [a.identity.id, BUSINESS_CLIENT_ID, 'synthetic-invalid-revocation-state',
+    invalidRevocation.revokedAt, invalidRevocation.reference]), error => error.code === '23514');
+ }
+ for (const session of [a,b]) {
+  const authorization = (await operator.query(`
+    INSERT INTO public.academy_connector_authorizations(
+      identity_id, connector_client_id, connector_profile, authorization_reference
+    ) VALUES ($1,$2,'chatgpt-business-list-lessons',$3) RETURNING id
+  `, [session.identity.id, BUSINESS_CLIENT_ID, 'synthetic-business-http-acceptance'])).rows[0];
+  connectorAuthorizations.push(authorization.id);
+ }
+ const businessA = await openProfile('a', BUSINESS_CLIENT_ID);
+ const businessB = await openProfile('b', BUSINESS_CLIENT_ID);
+ for (const session of [businessA,businessB]) {
+  const listed = await session.client.listTools();
+  assert.deepEqual(listed.tools.map(tool => tool.name), ['list_lessons']);
+  assert.deepEqual(obj(await session.client.callTool({ name:'list_lessons', arguments:{} })).lessons.map(item => item.id), [LESSON, 'same-scope']);
+ }
+ assert.equal((await businessRuntime.query('SELECT current_user')).rows[0].current_user, BUSINESS_DB_USER);
+ const relationPrivileges = (await businessRuntime.query(`
+   WITH privileges(name) AS (
+     VALUES ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),('TRUNCATE'),('REFERENCES'),('TRIGGER')
+   )
+   SELECT c.relname, privileges.name
+   FROM pg_class c
+   JOIN pg_namespace n ON n.oid=c.relnamespace
+   CROSS JOIN privileges
+   WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f')
+     AND has_table_privilege(current_user,c.oid,privileges.name)
+   ORDER BY c.relname, privileges.name
+ `)).rows;
+ assert.deepEqual(relationPrivileges, [], 'restricted role must have zero table privileges on every public relation');
+ const sequencePrivileges = (await businessRuntime.query(`
+   WITH privileges(name) AS (VALUES ('SELECT'),('USAGE'),('UPDATE'))
+   SELECT c.relname, privileges.name
+   FROM pg_class c
+   JOIN pg_namespace n ON n.oid=c.relnamespace
+   CROSS JOIN privileges
+   WHERE n.nspname='public' AND c.relkind='S'
+     AND has_sequence_privilege(current_user,c.oid,privileges.name)
+   ORDER BY c.relname, privileges.name
+ `)).rows;
+ assert.deepEqual(sequencePrivileges, [], 'restricted role must have zero privileges on every public sequence');
+ const executable = (await businessRuntime.query(`
+   SELECT p.proname
+   FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+   WHERE n.nspname='public' AND has_function_privilege(current_user,p.oid,'EXECUTE')
+   ORDER BY p.proname
+ `)).rows.map(row => row.proname);
+ assert.deepEqual(executable, [
+  'academy_has_active_connector_authorization',
+  'academy_has_approved_free_grant',
+  'academy_lookup_existing_identity',
+ ]);
+ pass('Business profile lists only lessons and runs through the three-predicate restricted database role');
+
+ const crossClient = await raw(a.token, {
+  jsonrpc:'2.0', id:41, method:'tools/list', params:{},
+ }, businessA.transport.sessionId);
+ assert.equal(crossClient.response.status, 404, crossClient.text);
+ pass('full-client token cannot reuse a Business MCP session');
+
+ await operator.query(`
+   UPDATE public.academy_connector_authorizations
+   SET revoked_at=clock_timestamp(), revocation_reference=$2
+   WHERE id=$1
+ `, [connectorAuthorizations[0], 'synthetic-business-connector-revocation']);
+ const connectorDenied = await businessA.client.callTool({ name:'list_lessons', arguments:{} });
+ assert.equal(connectorDenied.isError, true);
+ assert.deepEqual(obj(connectorDenied), { error:'connector_authorization_required', status:403 });
+ pass('connector revocation denies the next call on the same Business session');
+
  await revokeFreeGrant(operator, { identityId:b.identity.id, administratorReference:refs.administratorReference });
+ const businessAdmissionDenied = await businessB.client.callTool({ name:'list_lessons', arguments:{} });
+ assert.equal(businessAdmissionDenied.isError, true);
+ assert.deepEqual(obj(businessAdmissionDenied), { error:'access_required', status:403 });
+ pass('pilot revocation denies the next call on the same Business session');
  await denied(b);
  assert.equal(obj(await a.client.callTool({ name:'get_my_answer', arguments:{ lesson_id: LESSON } })).text, contents[0]);
  const preserved = (await operator.query('SELECT content FROM academy_lesson_drafts WHERE owner_id=$1 AND lesson_id=$2', [b.identity.id,LESSON])).rows[0]; assert.equal(preserved.content, contents[1]);
@@ -294,12 +427,15 @@ try {
 } catch (error) { failed = true; console.error(redactText(error.stack)); process.exitCode = 1; }
 finally {
  for (const client of clients) await client.close().catch(() => {});
+ if (connectorAuthorizations.length) {
+  await operator.query('DELETE FROM public.academy_connector_authorizations WHERE id=ANY($1::uuid[])', [connectorAuthorizations]);
+ }
  if (invitations.length) {
   await operator.query('DELETE FROM academy_pilot_grants WHERE invitation_id=ANY($1::uuid[])', [invitations]);
   await operator.query('DELETE FROM academy_pilot_invitations WHERE id=ANY($1::uuid[])', [invitations]);
  }
- await runtime.end(); await operator.end();
+ await businessRuntime.end(); await runtime.end(); await operator.end();
  fs.writeFileSync(path.join(EV, 'pilot-mcp-admission-http-results.json'), JSON.stringify({ scope:'disposable real Keycloak/PostgreSQL/MCP HTTP', results, failed }, null, 2));
 }
-console.log(`RESULT MCP pilot ${results.length}/8 PASS`);
-if (results.length !== 8) process.exitCode = 1;
+console.log(`RESULT MCP pilot ${results.length}/13 PASS`);
+if (results.length !== 13) process.exitCode = 1;

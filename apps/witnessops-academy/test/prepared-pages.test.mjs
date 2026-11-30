@@ -16,11 +16,12 @@ const LABEL_LINES = [
   'The observed record matches the exact claim being checked, and the conclusion stays inside that match.',
 ];
 const LOCAL_SCRIPTS = new Set(['/academy.mjs', '/lesson.mjs']);
-// These exact homepage links enter the hosted account/login flow or public help.
+// These exact homepage links enter the hosted account flow or the public WitnessOps website.
 // They are not files served by the standalone static preview.
 const HOME_ENTRY_LINKS = new Set([
   '/academy/auth/login',
   '/academy/account',
+  'https://witnessops.com/',
   'https://witnessops.com/support#support-request',
   'mailto:engage@mail.witnessops.com?subject=Academy%20help',
 ]);

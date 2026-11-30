@@ -31,9 +31,11 @@ for (const width of [390, 1440]) {
 }
 
 test("catalogue and withdrawn routes preserve their current dispositions", async ({ page }) => {
-  await page.goto("/catalog");
-  await expect(page).toHaveURL(/\/reviews\/agent-action-security-review$/);
-  await expect(page.locator('[data-buyer-service-detail="agent-action-security-review"]')).toHaveCount(1);
+  expect((await page.goto("/catalog"))?.status()).toBe(200);
+  await expect(page).toHaveURL(/\/catalog$/);
+  await expect(page.locator("main h1")).toHaveText("AI agent services");
+  await expect(page.locator('article[data-buyer-service="agent-action-security-review"]')).toHaveCount(1);
+  await expect(page.locator("article[data-engineering-offer]")).toHaveCount(3);
   for (const route of ["/catalog/workflows", "/catalog/offsec-local-audit"]) {
     const response = await page.goto(route);
     expect(response?.status(), route).toBe(410);

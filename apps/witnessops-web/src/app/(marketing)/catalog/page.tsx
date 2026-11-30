@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
-import { BuyerCatalogue } from "@/components/marketing/buyer-catalogue";
+import { ServiceCatalogue } from "@/components/marketing/service-catalogue";
 import { languageAlternates } from "@/lib/public-seo";
 
 export const metadata: Metadata = {
-  title: "AI Agent Red Teaming",
+  title: "AI Agent Services | Engineering and Security Testing",
   description:
-    "One consequential agent or automation action. Scope, deliverables and price before work begins.",
+    "AI agent architecture reviews, implementation sprints and infrastructure, alongside AI Agent Red Teaming. See the scope, timing and prices.",
   alternates: languageAlternates("/catalog", {
     en: "/catalog",
     pl: "/pl/catalog",
@@ -17,7 +17,7 @@ export default function CatalogIndexPage() {
   return (
     <>
       {/* Claim-boundary: non-secret fit check + no compliance certification */}
-      <BuyerCatalogue locale="en" />
+      <ServiceCatalogue locale="en" />
     </>
   );
 }

@@ -26,7 +26,7 @@
 .identity { font: 600 clamp(32px,3.4vw,46px)/1.15 var(--font-sans); letter-spacing: -.045em; }
 .identity em { font-style: normal; color: inherit; }
 .remit { display: grid; gap: 8px; max-width: 780px; margin-top: 12px; }
-.sectionLabel,.meta,.figureTitle,.recordDate,.fileFormat,.topic,.fiction > span {
+.sectionLabel,.meta,.figureTitle,.recordDate,.fileFormat,.topic {
   font: 500 13px/1.5 var(--font-sans); color: var(--muted);
 }
 .sectionLabel,.meta > :first-child { color: var(--gold); }
@@ -85,8 +85,6 @@
 .archiveList { list-style: none; padding: 0; margin: 20px 0 0; }
 .archiveList li { display: grid; grid-template-columns: minmax(150px,.65fr) minmax(0,1.35fr); gap: 8px 28px; align-items: baseline; border-top: 1px solid var(--rule); padding-block: 12px; }
 .archiveList h3 { font: 500 19px/1.4 var(--font-sans); }
-.fiction { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 20px; padding-top: 8px; border-top: 1px solid var(--rule); }
-.fiction a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
 
 .method { background: var(--panel); padding-block: 32px; border-block: 1px solid var(--rule); }
 .methodSpread,.programmeSection { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 28px 48px; }

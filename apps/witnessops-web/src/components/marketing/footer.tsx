@@ -1,7 +1,7 @@
 "use client";
 
 import { PublicNavigationLink as Link } from "@/components/shared/document-navigation";
-import { ACADEMY_PUBLIC_HREF, includeAcademyPromotion } from "@/components/shared/public-nav-groups";
+import { publicServiceLinks } from "@/components/shared/public-nav-groups";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   COMPANY_DETAILS,
@@ -39,8 +39,8 @@ type FooterLink = { label: string; href: string };
 type FooterGroup = { id: string; label: string; links: FooterLink[] };
 
 /**
- * Footer after the 2026-11-13 cleanup and footer bundle B: one review, one request
- * action, company links (About became Docs), a "Tested on agents built with" strip
+ * Service discovery, the security-review request action, company links,
+ * a "Tested on agents built with" strip
  * and a legal line. Dark only, so there is no theme control. Press material lives
  * on the Company details page.
  */
@@ -50,7 +50,8 @@ const FOOTER_COPY = {
     cta: "Request a security assessment",
     emailLead: "or email",
     groups: [
-      { id: "footer-review-heading", label: "The review", links: [
+      { id: "footer-review-heading", label: "Services", links: [
+        { label: "Service catalogue", href: "/catalog" },
         { label: PUBLIC_AGENT_ACTION_OFFER.name.en, href: "/reviews/agent-action-security-review" },
         { label: "How it works", href: "/how-it-works" },
         { label: "Examples", href: "/review/sample-cases" },
@@ -58,7 +59,7 @@ const FOOTER_COPY = {
       { id: "footer-company-heading", label: "Company", links: [
         { label: "Research", href: "/research" },
         { label: "Docs", href: "/docs" },
-        { label: "Academy", href: ACADEMY_PUBLIC_HREF },
+        ...publicServiceLinks("en"),
         { label: "Security", href: "/security" },
         { label: COMPANY_DETAILS.en.heading, href: COMPANY_DETAILS_HREF.en },
       ] },
@@ -80,7 +81,8 @@ const FOOTER_COPY = {
     cta: "Zapytaj o ocenę bezpieczeństwa",
     emailLead: "Lub napisz:",
     groups: [
-      { id: "footer-review-heading", label: "Przegląd", links: [
+      { id: "footer-review-heading", label: "Usługi", links: [
+        { label: "Katalog usług", href: "/pl/catalog" },
         { label: PUBLIC_AGENT_ACTION_OFFER.name.pl, href: "/pl/reviews/agent-action-security-review" },
         { label: "Podejście", href: "/pl/why-witnessops" },
         { label: "Przykłady (EN)", href: "/review/sample-cases" },
@@ -88,7 +90,7 @@ const FOOTER_COPY = {
       { id: "footer-company-heading", label: "Firma", links: [
         { label: "Badania (EN)", href: "/research" },
         { label: "Dokumentacja", href: "/pl/docs" },
-        { label: "Academy (EN)", href: ACADEMY_PUBLIC_HREF },
+        ...publicServiceLinks("pl"),
         { label: "Bezpieczeństwo", href: "/pl/security" },
         { label: COMPANY_DETAILS.pl.heading, href: COMPANY_DETAILS_HREF.pl },
       ] },
@@ -154,10 +156,7 @@ export function isFooterRequestHref(href: string): boolean {
 
 /** Footer navigation for a locale (exported for tests). */
 export function footerGroups(locale: "en" | "pl"): readonly FooterGroup[] {
-  return FOOTER_COPY[locale].groups.map((group) => ({
-    ...group,
-    links: [...includeAcademyPromotion(group.links)],
-  }));
+  return FOOTER_COPY[locale].groups.map((group) => ({ ...group, links: [...group.links] }));
 }
 
 export function Footer({ build_label }: FooterProps) {

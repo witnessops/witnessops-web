@@ -35,7 +35,7 @@ export default function DocumentTrustNote() {
           <dd className="mt-1 text-sm leading-6 text-text-secondary">Pass — {result}</dd>
         </div>)}
       </dl>
-      <p className={editorialBodyClass}>Five denied action cases left zero rows in their receiver databases. The separately approved positive control produced one fictional record; a repeated action was denied. Subsequent read-only queries of all six receiver databases confirmed the recorded counts. Seven source modules and the retained run files were checked against their recorded SHA-256 values.</p>
+      <p className={editorialBodyClass}>Five denied action cases left zero rows in their receiver databases. The separately approved positive control produced one fictional record; a repeated action was denied. The retained observations report subsequent read-only queries of all six receiver databases, confirming the recorded counts. They also report that seven source modules and the retained run files matched their recorded SHA-256 values.</p>
     </section>
     <section>
       <h2 className={editorialHeadingClass}>What the result does not establish</h2>

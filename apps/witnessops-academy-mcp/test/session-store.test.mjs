@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createSessionStore } from '../src/session-store.mjs';
+import { createSessionStore, matchesSessionIdentity } from '../src/session-store.mjs';
 
 const ISS = 'https://idp.example/realms/academy';
 
@@ -87,4 +87,20 @@ test('the same subject at two issuers does not share a cap', () => {
   assert.equal(store.get('a'), undefined);
   store.commit(third.ticket, 'a2', { transport: transport() });
   assert.equal(store.get('b').sub, 'learner');
+});
+
+test('session metadata retains the OAuth client binding', () => {
+  const store = createSessionStore({ maxSessions: 2, maxPerUser: 2, idleMs: 1000 });
+  const opened = store.prepare(ISS, 'learner-a');
+  store.commit(opened.ticket, 'restricted', {
+    transport: transport(), clientId: 'academy-chatgpt-business',
+  });
+  assert.equal(store.get('restricted').clientId, 'academy-chatgpt-business');
+  assert.equal(matchesSessionIdentity(store.get('restricted'), {
+    iss: ISS, sub: 'learner-a', clientId: 'academy-chatgpt-business',
+  }), true);
+  assert.equal(matchesSessionIdentity(store.get('restricted'), {
+    iss: ISS, sub: 'learner-a', clientId: 'academy-mcp-client',
+  }), false);
+  assert.deepEqual([...store.values()].map((session) => session.clientId), ['academy-chatgpt-business']);
 });

@@ -48,6 +48,7 @@ export function withPilotAdmission({ db, policy, ownerId }, handler) {
     if (policy === APPROVED_PILOT) {
       try {
         owner = await ownerId(extra.authInfo);
+        if (!owner) return denial('access_required', 403);
         if (!await hasPilotAdmission(db, owner)) return denial('access_required', 403);
       } catch {
         return denial('access_unavailable', 503);

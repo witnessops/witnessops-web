@@ -30,8 +30,9 @@ for (const width of [1440,390]) {
     const archive=main.getByRole('region',{name:'Publications',exact:true});
     await expect(archive.locator(`a[href="${note}"]`)).toHaveCount(1);
     await expect(archive.locator(`a[href="${essay}"]`)).toHaveCount(1);
-    await expect(archive.getByRole('complementary',{name:'Fiction'}).getByRole('link',{name:/The Sovereign Chronicles/})).toHaveAttribute('href','/chronicles');
-    for(const href of [documentTrust,note,essay,'/chronicles']) {
+    await expect(main.locator('a[href^="/chronicles"]')).toHaveCount(0);
+    await expect(archive.getByRole('complementary',{name:'Fiction'})).toHaveCount(0);
+    for(const href of [documentTrust,note,essay]) {
       await expect(main.locator(`a[href="${href}"]`)).toHaveCount(1);
     }
     const sectionNav=main.getByRole('navigation',{name:'Research sections'});
@@ -66,7 +67,11 @@ for (const width of [1440,390]) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await leadLink.click();
     await expect(page).toHaveURL(new RegExp(documentTrust+'$'));
-    for (const [path,type,title] of [[essay,'Essay','When Civilization Can No Longer Understand Itself'],[note,'Research note','How to read a public exposure snapshot'],[documentTrust,'Research note','When a document asks an agent to act']]) {
+    for (const [path,type,title,publishedAt,modifiedAt] of [
+      [essay,'Essay','When Civilization Can No Longer Understand Itself','2026-09-03','2026-09-03'],
+      [note,'Research note','How to read a public exposure snapshot','2026-09-10','2026-09-10'],
+      [documentTrust,'Research note','When a document asks an agent to act','2026-11-28','2026-11-30'],
+    ]) {
       expect((await page.goto(path))?.status()).toBe(200);
       await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://witnessops.com'+path);
       const article=page.locator('[data-editorial-article]');
@@ -84,7 +89,8 @@ for (const width of [1440,390]) {
       const box=await article.boundingBox();expect(box!.width).toBeLessThanOrEqual(760);expect(box!.width).toBeGreaterThan(width===390?300:700);
       await expect(article.locator('h2').first()).toHaveCSS('font-family',/Inter/);
       const data=await page.locator('script[type="application/ld+json"]').textContent();const json=JSON.parse(data!);
-      expect(json.mainEntityOfPage).toBe('https://witnessops.com'+path);expect(json.headline).toBe(title);expect(json.dateModified).toBe(json.datePublished);
+      expect(json.mainEntityOfPage).toBe('https://witnessops.com'+path);expect(json.headline).toBe(title);
+      expect(json.datePublished).toBe(publishedAt);expect(json.dateModified).toBe(modifiedAt);
       // Public pages no longer mount the assistant widget (Design 2026-11-13).
       const launcher=page.getByRole('button',{name:/^Ask (WitnessOps|Sovereign)$/});await expect(launcher).toHaveCount(0);
       await page.screenshot({path:info.outputPath(`${path.split('/').pop()}-${width}.png`)});

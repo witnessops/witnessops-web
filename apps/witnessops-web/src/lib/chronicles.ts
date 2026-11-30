@@ -169,7 +169,7 @@ export const PUBLISHED_CHAPTERS: readonly ChronicleChapter[] = [
     kicker: "THE SOVEREIGN CHRONICLES · CHAPTER VII",
     title: "The Agent Was Debugging",
     dateline: "Dublin · November 2026",
-    meta: "CH-007 · FICTION · 2 MIN READ",
+    meta: "CH-007 · FICTION · 6 MIN READ",
     description: "A builder in Dublin takes a photograph while an agent waits for a test result.",
     sourceFile: "chapter-007.md",
     dropLines: ["Dublin · November 2026"],

@@ -302,6 +302,46 @@
       }
     ]
   },
+  "007": {
+    "hero": {
+      "alt": "Illustrative artwork: a hand holds a phone in front of a laptop displaying terminal check marks, with the brass crowned Sovereign robot beside the desk.",
+      "caption": "",
+      "width": 1916,
+      "height": 821,
+      "src": "/images/chronicles/007-the-agent-was-debugging/01-hero.png",
+      "sha256": "2a9adff696eb9815c9f0870555f45a5925fdc9fa42def5a46429c8045dcd0dbc",
+      "position": "50% 60%"
+    },
+    "body": [
+      {
+        "alt": "Illustrative artwork: an old beige computer displays an error warning while a dinner table waits in the room behind it.",
+        "caption": "Left on the screen through dinner.",
+        "width": 1916,
+        "height": 821,
+        "src": "/images/chronicles/007-the-agent-was-debugging/02-error-through-dinner.png",
+        "sha256": "e41f85e3b356fece112dc835d82748028dc5b61443495c0d694685dccb331c5c",
+        "afterParagraph": "For the moment, keeping the problem visible was something he could do."
+      },
+      {
+        "alt": "Illustrative artwork: a small shop-assistant robot pauses beside a counter with a gift basket and a blank hanging tag.",
+        "caption": "Look again before checkout.",
+        "width": 1916,
+        "height": 821,
+        "src": "/images/chronicles/007-the-agent-was-debugging/03-look-again.png",
+        "sha256": "58e4e8a0b6503e95202d58df9986751cb37a0ca22fdf0a4d6929d0447142a08f",
+        "afterParagraph": "The screen kept moving beyond the moment he had just captured."
+      },
+      {
+        "alt": "Illustrative artwork: a phone with terminal-like marks rests on a dark desk beside the brass crowned Sovereign robot and an empty speech bubble.",
+        "caption": "He kept the first one.",
+        "width": 1916,
+        "height": 821,
+        "src": "/images/chronicles/007-the-agent-was-debugging/04-kept-the-first.png",
+        "sha256": "ebb05850b3428b37c6fff80ed58439c81e5c396d85469309efd1f7d911ec9c09",
+        "afterParagraph": "He kept the first one."
+      }
+    ]
+  },
   "2040": {
     "hero": {
       "alt": "Illustrative artwork: Control stands at a glass wall looking out over a rainy, brass-lit city skyline in 2040.",
