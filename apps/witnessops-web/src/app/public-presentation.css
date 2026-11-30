@@ -9,7 +9,7 @@ body:has(nav[data-public-presentation="quiet"]) :is(.buyer-page, .public-brand-p
 body:has(nav[data-public-presentation="quiet"]) #main-content:not([data-home-direction]) {
   font-family: var(--font-sans);
 }
-body:has(nav[data-public-presentation="quiet"]) #main-content:not([data-home-direction]) :is(h1, h2, h3) {
+body:has(nav[data-public-presentation="quiet"]) #main-content:not([data-home-direction], [data-research-home]) :is(h1, h2, h3) {
   font-family: var(--font-sans);
   text-transform: none;
   text-wrap: balance;

@@ -57,6 +57,7 @@ const FOOTER_COPY = {
         { label: "Examples", href: "/review/sample-cases" },
       ] },
       { id: "footer-company-heading", label: "Company", links: [
+        { label: "Research", href: "/research" },
         { label: "Docs", href: "/docs" },
         ...publicServiceLinks("en"),
         { label: "Security", href: "/security" },
@@ -87,6 +88,7 @@ const FOOTER_COPY = {
         { label: "Przykłady (EN)", href: "/review/sample-cases" },
       ] },
       { id: "footer-company-heading", label: "Firma", links: [
+        { label: "Badania (EN)", href: "/research" },
         { label: "Dokumentacja", href: "/pl/docs" },
         ...publicServiceLinks("pl"),
         { label: "Bezpieczeństwo", href: "/pl/security" },

@@ -594,7 +594,7 @@ for (const width of [1440, 390]) {
   }
 }
 
-test("footer keeps the services and company links without Research in both languages", async ({ page }) => {
+test("footer keeps the services, research and company links in both languages", async ({ page }) => {
   for (const [pathname, serviceLabel, companyLabel, docsHref, otherDocsHref, catalogHref] of [
     ["/", "Services", "Company", "/docs", "/pl/docs", "/catalog"],
     ["/pl", "Usługi", "Firma", "/pl/docs", "/docs", "/pl/catalog"],
@@ -605,7 +605,7 @@ test("footer keeps the services and company links without Research in both langu
     const company = footer.getByRole("navigation", { name: companyLabel, exact: true });
     await expect(services).toBeVisible();
     await expect(company).toBeVisible();
-    await expect(footer.locator('a[href="/research"]')).toHaveCount(0);
+    await expect(footer.locator('a[href="/research"]')).toHaveCount(1);
     await expect(services.locator("a").first()).toHaveAttribute("href", catalogHref);
     await expect(services.locator('a[href="/review/sample-cases"]')).toBeVisible();
     await expect(company.locator(`a[href="${docsHref}"]`)).toBeVisible();

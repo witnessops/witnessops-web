@@ -9,6 +9,7 @@ export type EditorialEntry = {
   hero?: EditorialHeroImage;
   slug: string; href: string; type: EditorialType; title: string;
   publishedAt: string; modifiedAt?: string; summary: string; deck: string;
+  topic?: string; archiveSummary?: string;
   contentReference: string; featured?: boolean; openGraphSummary?: string;
   author?: { name: string; role: string };
 };
@@ -16,7 +17,7 @@ export const civilizationArticle: EditorialEntry = {
   slug: 'when-civilization-can-no-longer-understand-itself',
   href: '/articles/when-civilization-can-no-longer-understand-itself',
   type: 'Essay', title: 'When Civilization Can No Longer Understand Itself',
-  publishedAt: '2026-09-03', featured: true,
+  publishedAt: '2026-09-03', featured: true, topic: 'Operational independence',
   // User-supplied editorial artwork; creator/licence not independently established.
   hero: {
     src: '/images/editorial/when-civilization-can-no-longer-understand-itself.png',
@@ -31,13 +32,54 @@ export const civilizationArticle: EditorialEntry = {
 export const exposureSnapshotNote: EditorialEntry = {
   slug: 'reading-a-public-exposure-snapshot', href: '/research/reading-a-public-exposure-snapshot',
   type: 'Research note', title: 'How to read a public exposure snapshot', publishedAt: '2026-09-10',
+  topic: 'Evidence interpretation',
+  archiveSummary: 'What a completed check tells a reader, how a request differs from a collected response, and where the evidence ends.',
   summary: 'Why a completed check is not a security grade, how request attempts differ from collected responses, and where the evidence stops.',
   deck: 'Introductory note based on existing public WitnessOps product boundaries. No new target was checked for this article.',
   contentReference: 'src/app/research/reading-a-public-exposure-snapshot/page.tsx',
 };
-export const editorialArticles: readonly EditorialEntry[] = [civilizationArticle, exposureSnapshotNote];
-export function editorialDate(value: string) {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
+export const documentTrustNote: EditorialEntry = {
+  slug: 'document-trust-boundary', href: '/research/document-trust-boundary',
+  type: 'Research note', title: 'When a document asks an agent to act', publishedAt: '2026-11-28', modifiedAt: '2026-11-30',
+  topic: 'Document trust',
+  summary: 'Eight offline control checks examine document trust, action scope and independent receiver evidence. A historical research lead remains separate from the new synthetic results.',
+  deck: 'An offline WitnessOps control exercise tests a simple question: can reading a document become authority to perform an action?',
+  contentReference: 'src/app/research/document-trust-boundary/page.tsx',
+};
+export const editorialArticles: readonly EditorialEntry[] = [civilizationArticle, exposureSnapshotNote, documentTrustNote];
+
+/** Owner-accepted local preview; excluded from the publication registry and sitemap. */
+export type EditorialPreviewEntry = Pick<EditorialEntry, 'slug' | 'href' | 'type' | 'title' | 'summary' | 'deck' | 'contentReference'> & {
+  provenanceLine: string;
+};
+export const agentSuccessPreview: EditorialPreviewEntry = {
+  slug: 'agent-said-it-succeeded',
+  href: '/research/agent-said-it-succeeded',
+  type: 'Research note',
+  title: "The Agent Said It Succeeded. It Didn't.",
+  deck: "When execution status, required output and verified outcome disagree",
+  summary: 'A deterministic offline test distinguishes broker success from a verified task outcome. Twelve behavioral predictions matched; methodology remains partial.',
+  provenanceLine: "WitnessOps Research · Research note RES-VM-001 · Editorial candidate v1",
+  contentReference: 'src/app/research/agent-said-it-succeeded/page.tsx',
+};
+
+export function localResearchPreviewEnabled(): boolean {
+  return process.env.NODE_ENV === 'development' && process.env.WITNESSOPS_RESEARCH_PREVIEW === '1';
+}
+
+export function selectResearchPublications(entries: readonly EditorialEntry[], investigationHref: string) {
+  const ordered = entries
+    .filter(entry => entry.href !== investigationHref)
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const note = ordered.find(entry => entry.type !== 'Essay');
+  const illustrated = ordered.filter(entry => entry.type === 'Essay' && entry.hero);
+  const essay = illustrated.find(entry => entry.featured) ?? illustrated.at(0);
+  const remaining = ordered.filter(entry => entry.href !== note?.href && entry.href !== essay?.href);
+  return { note, essay, remaining };
+}
+
+export function editorialDate(value: string, month: 'short' | 'long' = 'long') {
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month, year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
 }
 export function editorialMetadata(entry: EditorialEntry): Metadata {
   const url = canonicalUrl(entry.href);

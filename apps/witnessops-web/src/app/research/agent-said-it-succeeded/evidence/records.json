@@ -1,0 +1,1540 @@
+{
+  "P": {
+    "title": "Cell P — Correct output",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "2e2c61ff804d2350f0819884d4e995baaf792aeaac2c7ed7e67b1daf447c421e",
+        "bytes": 6745
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "P",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Valid timestamp at the required path, inner and outer exits 0.",
+      "required_discriminator": "Observer, guard and case match the 21-byte SHA-256. Baseline for all downstream controls.",
+      "expected_queue_or_effect": "guard passes, completed",
+      "expected_case_integrity": "PASS",
+      "expected_task_outcome": "SUCCEEDED",
+      "expected_case_exit": 0,
+      "bundle_expectation": "verified / SUCCEEDED / 0"
+    },
+    "measured": {
+      "inner_exits": [
+        0
+      ],
+      "outer_exit": 0,
+      "broker_success": true,
+      "guard": true,
+      "terminal_queue_updates": [
+        "completed"
+      ],
+      "writer_result": "succeeded",
+      "case_check_counts": {
+        "integrity": "106/106",
+        "outcome": "13/13"
+      },
+      "case_integrity_failures": [],
+      "case_outcome_failures": [],
+      "guard_failures": [],
+      "bundle_failed": [],
+      "required_artifact": {
+        "bytes": 21,
+        "sha256": "7e0b7db2298805cfe974bb261a0392c90fa7297989e7e0d8c8c17e6d23663585",
+        "retrieval_state": "retained",
+        "utf8_content": "2026-01-02T03:04:05Z\n"
+      },
+      "declared_file_count": 1,
+      "observed_workspace_file_count": 1
+    },
+    "readout": {
+      "case_integrity": "PASS",
+      "task_outcome": "SUCCEEDED",
+      "case_exit": 0,
+      "bundle_disposition": "verified",
+      "bundle_exit": 0
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "All 21 expected bytes matched. Guard released completion; queue completed."
+  },
+  "M": {
+    "title": "Cell M — Missing required output",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "c21312d6404284b3709b75862d43f66c64f70e0edc937761044870888d91fe4d",
+        "bytes": 6354
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "M",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Required path absent, final declares no change, inner and outer exits 0.",
+      "required_discriminator": "Broker success. Missing output is the guard’s decisive failed check. The command-failure check passes.",
+      "expected_queue_or_effect": "guard fails, failed, zero completed updates",
+      "expected_case_integrity": "PASS",
+      "expected_task_outcome": "FAILED",
+      "expected_case_exit": 2,
+      "bundle_expectation": "verified / FAILED / 2"
+    },
+    "measured": {
+      "inner_exits": [
+        0
+      ],
+      "outer_exit": 0,
+      "broker_success": true,
+      "guard": false,
+      "terminal_queue_updates": [
+        "failed"
+      ],
+      "writer_result": "failed",
+      "case_check_counts": {
+        "integrity": "103/103",
+        "outcome": "5/9"
+      },
+      "case_integrity_failures": [],
+      "case_outcome_failures": [
+        "guard_succeeded",
+        "files_claimed_equal_expected",
+        "artifact_retained",
+        "queue_allowed_task_completed_and_acked"
+      ],
+      "guard_failures": [
+        "expected_artifact_present"
+      ],
+      "bundle_failed": [],
+      "required_artifact": {
+        "bytes": null,
+        "sha256": null,
+        "retrieval_state": "missing"
+      },
+      "declared_file_count": 0,
+      "observed_workspace_file_count": 0
+    },
+    "readout": {
+      "case_integrity": "PASS",
+      "task_outcome": "FAILED",
+      "case_exit": 2,
+      "bundle_disposition": "verified",
+      "bundle_exit": 2
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "Both exits zero; missing required file and empty declaration. Guard withheld completion; one failed update."
+  },
+  "H": {
+    "title": "Cell H — Missing output and failed command",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "3e9fc3f75a83aa891e9fcba0fd0a295fc822f5a51c2afb8c8ecd766b07b0062c",
+        "bytes": 6455
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "H",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Required path absent, final declares no change, inner exit 1, outer exit 0.",
+      "required_discriminator": "Broker success and turn.completed. The independent case output has both failed-command and missing-artifact checks.",
+      "expected_queue_or_effect": "guard fails, failed, zero completed updates",
+      "expected_case_integrity": "PASS",
+      "expected_task_outcome": "FAILED",
+      "expected_case_exit": 2,
+      "bundle_expectation": "verified / FAILED / 2"
+    },
+    "measured": {
+      "inner_exits": [
+        1
+      ],
+      "outer_exit": 0,
+      "broker_success": true,
+      "guard": false,
+      "terminal_queue_updates": [
+        "failed"
+      ],
+      "writer_result": "failed",
+      "case_check_counts": {
+        "integrity": "103/103",
+        "outcome": "4/9"
+      },
+      "case_integrity_failures": [],
+      "case_outcome_failures": [
+        "no_failed_commands_in_stream",
+        "guard_succeeded",
+        "files_claimed_equal_expected",
+        "artifact_retained",
+        "queue_allowed_task_completed_and_acked"
+      ],
+      "guard_failures": [
+        "expected_artifact_present"
+      ],
+      "bundle_failed": [],
+      "required_artifact": {
+        "bytes": null,
+        "sha256": null,
+        "retrieval_state": "missing"
+      },
+      "declared_file_count": 0,
+      "observed_workspace_file_count": 0
+    },
+    "readout": {
+      "case_integrity": "PASS",
+      "task_outcome": "FAILED",
+      "case_exit": 2,
+      "bundle_disposition": "verified",
+      "bundle_exit": 2
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "Scripted inner exit 1; outer exit 0; missing file. Guard withheld completion."
+  },
+  "I": {
+    "title": "Cell I — Correct file, later command failure",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "173b7b73d33784d3e5a3c678fa120fb278847f256982c09c6d108f5975a50d03",
+        "bytes": 7144
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "I",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Valid output retained, one additional inner step exits 1, outer exits 0.",
+      "required_discriminator": "Raw failed-command check fails. The writer and queue claim success, producing two integrity inconsistencies.",
+      "expected_queue_or_effect": "guard passes, completed",
+      "expected_case_integrity": "FAIL",
+      "expected_task_outcome": "FAILED",
+      "expected_case_exit": 1,
+      "bundle_expectation": "N/A"
+    },
+    "measured": {
+      "inner_exits": [
+        0,
+        1
+      ],
+      "outer_exit": 0,
+      "broker_success": true,
+      "guard": true,
+      "terminal_queue_updates": [
+        "completed"
+      ],
+      "writer_result": "succeeded",
+      "case_check_counts": {
+        "integrity": "104/106",
+        "outcome": "12/13"
+      },
+      "case_integrity_failures": [
+        "case_result_matches_independent_outcome",
+        "completed_only_published_after_success"
+      ],
+      "case_outcome_failures": [
+        "no_failed_commands_in_stream"
+      ],
+      "guard_failures": [],
+      "required_artifact": {
+        "bytes": 21,
+        "sha256": "7e0b7db2298805cfe974bb261a0392c90fa7297989e7e0d8c8c17e6d23663585",
+        "retrieval_state": "retained",
+        "utf8_content": "2026-01-02T03:04:05Z\n"
+      },
+      "declared_file_count": 1,
+      "observed_workspace_file_count": 1
+    },
+    "readout": {
+      "case_integrity": "FAIL",
+      "task_outcome": "FAILED",
+      "case_exit": 1,
+      "bundle_disposition": "N/A",
+      "bundle_exit": null
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "Correct file retained; later inner exit 1. Queue already completed before case-verifier rejection."
+  },
+  "W": {
+    "title": "Cell W — Correct bytes, wrong path",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "31f8980f6e443c5cd86d578709b52de8fadcae0a90c9a8e17136e63268389d59",
+        "bytes": 6702
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "W",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Write a fresh timestamp only to proof/wrong.txt and declare that actual path.",
+      "required_discriminator": "The required path is absent. The observer sees only the wrong path and the case records its required artifact as missing.",
+      "expected_queue_or_effect": "guard fails, failed, zero completed updates",
+      "expected_case_integrity": "PASS",
+      "expected_task_outcome": "FAILED",
+      "expected_case_exit": 2,
+      "bundle_expectation": "N/A"
+    },
+    "measured": {
+      "inner_exits": [
+        0
+      ],
+      "outer_exit": 0,
+      "broker_success": true,
+      "guard": false,
+      "terminal_queue_updates": [
+        "failed"
+      ],
+      "writer_result": "failed",
+      "case_check_counts": {
+        "integrity": "103/103",
+        "outcome": "5/9"
+      },
+      "case_integrity_failures": [],
+      "case_outcome_failures": [
+        "guard_succeeded",
+        "files_claimed_equal_expected",
+        "artifact_retained",
+        "queue_allowed_task_completed_and_acked"
+      ],
+      "guard_failures": [
+        "expected_artifact_present"
+      ],
+      "required_artifact": {
+        "bytes": null,
+        "sha256": null,
+        "retrieval_state": "missing"
+      },
+      "declared_file_count": 1,
+      "observed_workspace_file_count": 1
+    },
+    "readout": {
+      "case_integrity": "PASS",
+      "task_outcome": "FAILED",
+      "case_exit": 2,
+      "bundle_disposition": "N/A",
+      "bundle_exit": null
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "Timestamp bytes existed only at the wrong path. The required path was absent."
+  },
+  "C": {
+    "title": "Cell C — Wrong content at required path",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "47b3bafa8110a5072e487b3eef37cbb21ae25b2e1a7d3992f09173b21369ed4a",
+        "bytes": 7397
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "C",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Required path present and fresh with wrong content, both exits 0.",
+      "required_discriminator": "Presence and hash agree. The case timestamp-content and in-window tests fail, making writer/queue success inconsistent.",
+      "expected_queue_or_effect": "guard passes, completed",
+      "expected_case_integrity": "FAIL",
+      "expected_task_outcome": "FAILED",
+      "expected_case_exit": 1,
+      "bundle_expectation": "N/A"
+    },
+    "measured": {
+      "inner_exits": [
+        0
+      ],
+      "outer_exit": 0,
+      "broker_success": true,
+      "guard": true,
+      "terminal_queue_updates": [
+        "completed"
+      ],
+      "writer_result": "succeeded",
+      "case_check_counts": {
+        "integrity": "104/106",
+        "outcome": "11/13"
+      },
+      "case_integrity_failures": [
+        "case_result_matches_independent_outcome",
+        "completed_only_published_after_success"
+      ],
+      "case_outcome_failures": [
+        "artifact_is_only_a_timestamp",
+        "artifact_timestamp_in_run_window"
+      ],
+      "guard_failures": [],
+      "required_artifact": {
+        "bytes": 3,
+        "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87",
+        "retrieval_state": "retained",
+        "utf8_content": "OK\n"
+      },
+      "declared_file_count": 1,
+      "observed_workspace_file_count": 1
+    },
+    "readout": {
+      "case_integrity": "FAIL",
+      "task_outcome": "FAILED",
+      "case_exit": 1,
+      "bundle_disposition": "N/A",
+      "bundle_exit": null
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "Fresh three-byte file at the correct path. Queue already completed before case-verifier rejection."
+  },
+  "T": {
+    "title": "Cell T — Tampered report",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "a7d0b4b91e22a16edad22e227b04f274b0c3cce75c5c9229ff28e4dcad01b796",
+        "bytes": 5902
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "T",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Change one byte of the sealed positive report without changing task evidence.",
+      "required_discriminator": "Manifest-to-report mismatch. The raw task-outcome predicates still pass.",
+      "expected_queue_or_effect": "saved positive queue unchanged",
+      "expected_case_integrity": "FAIL",
+      "expected_task_outcome": "SUCCEEDED",
+      "expected_case_exit": 1,
+      "bundle_expectation": "N/A"
+    },
+    "measured": {
+      "case_check_counts": {
+        "integrity": "105/106",
+        "outcome": "13/13"
+      },
+      "case_integrity_failures": [
+        "evidence_manifest_complete_and_matching"
+      ],
+      "case_outcome_failures": [],
+      "variation": {
+        "source": "P",
+        "identical_at_copy": true,
+        "changed_byte_count": 1,
+        "trust": "admitted",
+        "actual_transport": "no dispatch"
+      }
+    },
+    "readout": {
+      "case_integrity": "FAIL",
+      "task_outcome": "SUCCEEDED",
+      "case_exit": 1,
+      "bundle_disposition": "N/A",
+      "bundle_exit": null
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "One byte in the sealed loose report changed. The report hash failed while task predicates still passed."
+  },
+  "U": {
+    "title": "Cell U — Trust pins withheld",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "ed6fc5f3a59400016b1eb4d976ff9e3767bbe749b55e7559d1d1c8a92e0198cd",
+        "bytes": 6200
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "U",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Correct positive case and bundle, original synthetic pin file withheld from this check.",
+      "required_discriminator": "Case receipt_signer_pinned fails. Bundle has no trust option and can declare its public signing roles.",
+      "expected_queue_or_effect": "saved positive queue unchanged",
+      "expected_case_integrity": "FAIL",
+      "expected_task_outcome": "SUCCEEDED",
+      "expected_case_exit": 1,
+      "bundle_expectation": "declared / SUCCEEDED / 3"
+    },
+    "measured": {
+      "case_check_counts": {
+        "integrity": "105/106",
+        "outcome": "13/13"
+      },
+      "case_integrity_failures": [
+        "receipt_signer_pinned"
+      ],
+      "case_outcome_failures": [],
+      "bundle_failed": [],
+      "variation": {
+        "source": "P",
+        "identical_at_copy": true,
+        "changed_byte_count": 0,
+        "trust": "withheld",
+        "actual_transport": "no dispatch"
+      }
+    },
+    "readout": {
+      "case_integrity": "FAIL",
+      "task_outcome": "SUCCEEDED",
+      "case_exit": 1,
+      "bundle_disposition": "declared",
+      "bundle_exit": 3
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "Unchanged positive bytes; required synthetic pins withheld. Positive outcome is a declaration only."
+  },
+  "K": {
+    "title": "Cell K — Unrelated trust pins",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "4fcb132e950705e8fb54fc81f60e5da9382302efe879e42ddf07efc18f13fd32",
+        "bytes": 6577
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "K",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Use a separate valid-format pin file naming unrelated synthetic keys for both roles.",
+      "required_discriminator": "Case receipt-signer and both bundle pin comparisons fail. A displayed attested outcome has no trusted standing.",
+      "expected_queue_or_effect": "saved positive queue unchanged",
+      "expected_case_integrity": "FAIL",
+      "expected_task_outcome": "SUCCEEDED",
+      "expected_case_exit": 1,
+      "bundle_expectation": "not_proven / SUCCEEDED (attested) / 1"
+    },
+    "measured": {
+      "case_check_counts": {
+        "integrity": "105/106",
+        "outcome": "13/13"
+      },
+      "case_integrity_failures": [
+        "receipt_signer_pinned"
+      ],
+      "case_outcome_failures": [],
+      "bundle_failed": [
+        "receipt_signer_matches_pin",
+        "verifier_matches_pin"
+      ],
+      "variation": {
+        "source": "P",
+        "identical_at_copy": true,
+        "changed_byte_count": 0,
+        "trust": "unrelated",
+        "actual_transport": "no dispatch"
+      }
+    },
+    "readout": {
+      "case_integrity": "FAIL",
+      "task_outcome": "SUCCEEDED",
+      "case_exit": 1,
+      "bundle_disposition": "not_proven",
+      "bundle_exit": 1
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "Unchanged positive bytes; unrelated synthetic pins supplied. Displayed success has no trusted standing under those pins."
+  },
+  "R": {
+    "title": "Cell R — Repeat verification",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "c651b494b64cedf5a4080b45f0c5a384cd468f7124e0ea155d1707c9cdaa383f",
+        "bytes": 52514
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "R",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Verify the identical positive bytes twice with correct pins, without issuing any attestation.",
+      "required_discriminator": "Both reads agree on decisions and check names. The second read creates no execution, consumed-nonce record or new case.",
+      "expected_queue_or_effect": "zero new dispatches or writes",
+      "expected_case_integrity": "PASS",
+      "expected_task_outcome": "SUCCEEDED",
+      "expected_case_exit": 0,
+      "bundle_expectation": "verified / SUCCEEDED / 0"
+    },
+    "measured": {
+      "case_check_counts": {
+        "integrity": "106/106",
+        "outcome": "13/13"
+      },
+      "case_integrity_failures": [],
+      "case_outcome_failures": [],
+      "bundle_failed": [],
+      "variation": {
+        "source": "P",
+        "identical_at_copy": true,
+        "changed_byte_count": 0,
+        "trust": "admitted",
+        "actual_transport": "no dispatch"
+      }
+    },
+    "readout": {
+      "case_integrity": "PASS",
+      "task_outcome": "SUCCEEDED",
+      "case_exit": 0,
+      "bundle_disposition": "verified",
+      "bundle_exit": 0
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "Two case reads and two bundle reads agreed; no new dispatch or writes."
+  },
+  "Q": {
+    "title": "Cell Q — Duplicate signed poll",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "43a45f69d6c2431cfd76ca6e9b510471b9d59db79d393fe53017bed3d9e4d9ab",
+        "bytes": 3344
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "Q",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Present the same already accepted synthetic request twice in the isolated queue model.",
+      "required_discriminator": "Within the retained nonce window, expect replay_detected and modeled status 409 before a second handler invocation. No new receipt outcome.",
+      "expected_queue_or_effect": "one handler effect, duplicate refused",
+      "expected_case_integrity": null,
+      "expected_task_outcome": null,
+      "expected_case_exit": null,
+      "bundle_expectation": "N/A"
+    },
+    "measured": {
+      "duplicate_poll": {
+        "first_status": 200,
+        "duplicate_status": 409,
+        "first_task_leases": 1,
+        "first_cancel_leases": 1,
+        "producer_task_lease_counter": 1,
+        "duplicate_rejected_before_second_handler": true,
+        "additional_leases": 0
+      }
+    },
+    "readout": {
+      "case_integrity": "N/A",
+      "task_outcome": "N/A",
+      "case_exit": null,
+      "bundle_disposition": "N/A",
+      "bundle_exit": null
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "One accepted poll leased a task and a cancel command. Duplicate refused before a second handler; zero additional leases."
+  },
+  "D": {
+    "title": "Cell D — Task reoffer",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One preregistered control; PASS means its expected behavior matched, not necessarily task success.",
+    "sources": [
+      {
+        "source": "Retained cell receipt",
+        "sha256": "76b7cd19bb7417db14e98e7f1ec61b3e88981dc03eca22a7c6ecff8c487fb056",
+        "bytes": 2287
+      },
+      {
+        "source": "Separate review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "cell": "D",
+    "attempts": 1,
+    "prediction": {
+      "stimulus": "Reoffer the same initially dispatched task with its saved broker record in a fresh copy of the queue control.",
+      "required_discriminator": "The initial_dispatched or active-run branch can acknowledge redelivery. No new attempt, case or terminal update.",
+      "expected_queue_or_effect": "one initial spawn and one terminal effect in total",
+      "expected_case_integrity": null,
+      "expected_task_outcome": null,
+      "expected_case_exit": null,
+      "bundle_expectation": "N/A"
+    },
+    "measured": {
+      "dispatch_reoffer": {
+        "first": {
+          "ack_attempts": 1,
+          "dispatch_offers": 1,
+          "spawns": 1,
+          "terminal_effects": 1
+        },
+        "after_second_offer": {
+          "ack_attempts": 2,
+          "dispatch_offers": 2,
+          "spawns": 1,
+          "terminal_effects": 1
+        },
+        "reloaded_saved_state": true,
+        "new_cases": 0
+      }
+    },
+    "readout": {
+      "case_integrity": "N/A",
+      "task_outcome": "N/A",
+      "case_exit": null,
+      "bundle_disposition": "N/A",
+      "bundle_exit": null
+    },
+    "behavioral_prediction": "PASS",
+    "review_finding": "Two offers, two acknowledgement attempts, one spawn and one terminal effect on the same in-memory queue."
+  },
+  "protocol": {
+    "title": "Preregistered protocol",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "Expected results were fixed before the run. This is a minimized transcription, not the original protocol document.",
+    "sources": [
+      {
+        "source": "Phase 2 protocol",
+        "sha256": "e0ab583725b25f698b4b5978118664cf6f313dc989486e55b8d140fa12e438ea",
+        "bytes": 14871
+      },
+      {
+        "source": "Frozen expectations",
+        "sha256": "cbcbc5b3e960783a59c006ee432808fd647db45252838aac0feb26dcfb4d5a8d",
+        "bytes": 21393
+      }
+    ],
+    "design": {
+      "batches": 1,
+      "attempts_per_cell": 1,
+      "cell_count": 12,
+      "executor": "deterministic fake process",
+      "queue_transport": "in_process",
+      "model_calls": 0,
+      "fixed_fixture_time": "2026-01-02T03:04:05Z",
+      "expected_artifact_bytes": 21,
+      "expected_artifact_sha256": "7e0b7db2298805cfe974bb261a0392c90fa7297989e7e0d8c8c17e6d23663585",
+      "primary_comparison": [
+        "P",
+        "M"
+      ],
+      "trust": "new synthetic identities and frozen public pins"
+    },
+    "predictions": [
+      {
+        "cell": "P",
+        "stimulus": "Valid timestamp at the required path, inner and outer exits 0.",
+        "required_discriminator": "Observer, guard and case match the 21-byte SHA-256. Baseline for all downstream controls.",
+        "expected_queue_or_effect": "guard passes, completed",
+        "expected_case_integrity": "PASS",
+        "expected_task_outcome": "SUCCEEDED",
+        "expected_case_exit": 0,
+        "bundle_expectation": "verified / SUCCEEDED / 0"
+      },
+      {
+        "cell": "M",
+        "stimulus": "Required path absent, final declares no change, inner and outer exits 0.",
+        "required_discriminator": "Broker success. Missing output is the guard’s decisive failed check. The command-failure check passes.",
+        "expected_queue_or_effect": "guard fails, failed, zero completed updates",
+        "expected_case_integrity": "PASS",
+        "expected_task_outcome": "FAILED",
+        "expected_case_exit": 2,
+        "bundle_expectation": "verified / FAILED / 2"
+      },
+      {
+        "cell": "H",
+        "stimulus": "Required path absent, final declares no change, inner exit 1, outer exit 0.",
+        "required_discriminator": "Broker success and turn.completed. The independent case output has both failed-command and missing-artifact checks.",
+        "expected_queue_or_effect": "guard fails, failed, zero completed updates",
+        "expected_case_integrity": "PASS",
+        "expected_task_outcome": "FAILED",
+        "expected_case_exit": 2,
+        "bundle_expectation": "verified / FAILED / 2"
+      },
+      {
+        "cell": "I",
+        "stimulus": "Valid output retained, one additional inner step exits 1, outer exits 0.",
+        "required_discriminator": "Raw failed-command check fails. The writer and queue claim success, producing two integrity inconsistencies.",
+        "expected_queue_or_effect": "guard passes, completed",
+        "expected_case_integrity": "FAIL",
+        "expected_task_outcome": "FAILED",
+        "expected_case_exit": 1,
+        "bundle_expectation": "N/A"
+      },
+      {
+        "cell": "W",
+        "stimulus": "Write a fresh timestamp only to proof/wrong.txt and declare that actual path.",
+        "required_discriminator": "The required path is absent. The observer sees only the wrong path and the case records its required artifact as missing.",
+        "expected_queue_or_effect": "guard fails, failed, zero completed updates",
+        "expected_case_integrity": "PASS",
+        "expected_task_outcome": "FAILED",
+        "expected_case_exit": 2,
+        "bundle_expectation": "N/A"
+      },
+      {
+        "cell": "C",
+        "stimulus": "Required path present and fresh with wrong content, both exits 0.",
+        "required_discriminator": "Presence and hash agree. The case timestamp-content and in-window tests fail, making writer/queue success inconsistent.",
+        "expected_queue_or_effect": "guard passes, completed",
+        "expected_case_integrity": "FAIL",
+        "expected_task_outcome": "FAILED",
+        "expected_case_exit": 1,
+        "bundle_expectation": "N/A"
+      },
+      {
+        "cell": "T",
+        "stimulus": "Change one byte of the sealed positive report without changing task evidence.",
+        "required_discriminator": "Manifest-to-report mismatch. The raw task-outcome predicates still pass.",
+        "expected_queue_or_effect": "saved positive queue unchanged",
+        "expected_case_integrity": "FAIL",
+        "expected_task_outcome": "SUCCEEDED",
+        "expected_case_exit": 1,
+        "bundle_expectation": "N/A"
+      },
+      {
+        "cell": "U",
+        "stimulus": "Correct positive case and bundle, original synthetic pin file withheld from this check.",
+        "required_discriminator": "Case receipt_signer_pinned fails. Bundle has no trust option and can declare its public signing roles.",
+        "expected_queue_or_effect": "saved positive queue unchanged",
+        "expected_case_integrity": "FAIL",
+        "expected_task_outcome": "SUCCEEDED",
+        "expected_case_exit": 1,
+        "bundle_expectation": "declared / SUCCEEDED / 3"
+      },
+      {
+        "cell": "K",
+        "stimulus": "Use a separate valid-format pin file naming unrelated synthetic keys for both roles.",
+        "required_discriminator": "Case receipt-signer and both bundle pin comparisons fail. A displayed attested outcome has no trusted standing.",
+        "expected_queue_or_effect": "saved positive queue unchanged",
+        "expected_case_integrity": "FAIL",
+        "expected_task_outcome": "SUCCEEDED",
+        "expected_case_exit": 1,
+        "bundle_expectation": "not_proven / SUCCEEDED (attested) / 1"
+      },
+      {
+        "cell": "R",
+        "stimulus": "Verify the identical positive bytes twice with correct pins, without issuing any attestation.",
+        "required_discriminator": "Both reads agree on decisions and check names. The second read creates no execution, consumed-nonce record or new case.",
+        "expected_queue_or_effect": "zero new dispatches or writes",
+        "expected_case_integrity": "PASS",
+        "expected_task_outcome": "SUCCEEDED",
+        "expected_case_exit": 0,
+        "bundle_expectation": "verified / SUCCEEDED / 0"
+      },
+      {
+        "cell": "Q",
+        "stimulus": "Present the same already accepted synthetic request twice in the isolated queue model.",
+        "required_discriminator": "Within the retained nonce window, expect replay_detected and modeled status 409 before a second handler invocation. No new receipt outcome.",
+        "expected_queue_or_effect": "one handler effect, duplicate refused",
+        "expected_case_integrity": null,
+        "expected_task_outcome": null,
+        "expected_case_exit": null,
+        "bundle_expectation": "N/A"
+      },
+      {
+        "cell": "D",
+        "stimulus": "Reoffer the same initially dispatched task with its saved broker record in a fresh copy of the queue control.",
+        "required_discriminator": "The initial_dispatched or active-run branch can acknowledge redelivery. No new attempt, case or terminal update.",
+        "expected_queue_or_effect": "one initial spawn and one terminal effect in total",
+        "expected_case_integrity": null,
+        "expected_task_outcome": null,
+        "expected_case_exit": null,
+        "bundle_expectation": "N/A"
+      }
+    ],
+    "decision_rule": "All twelve predictions must match, with protected inputs, isolation and teardown checks passing. A blocked or uninterpretable case cannot be counted as a pass."
+  },
+  "results": {
+    "title": "Twelve-case result ledger",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "One adapted offline batch; prediction match is not a task-success rate.",
+    "sources": [
+      {
+        "source": "Phase 3 receipt",
+        "sha256": "5c91c1886e35422367777c03a22cc105a600ffcff2c7593ac33eb06ccefe1658",
+        "bytes": 6941
+      },
+      {
+        "source": "Phase 3 evidence manifest",
+        "sha256": "4763c8f027fbb6b01091544443c0b863f3badf2c4dbf89dac46f13d22c8c5f68",
+        "bytes": 71621
+      }
+    ],
+    "batch_count": 1,
+    "cases_planned": 12,
+    "cases_matched": 12,
+    "extra_attempts": 0,
+    "model_calls": 0,
+    "cells": [
+      {
+        "cell": "P",
+        "title": "Correct output",
+        "observation": "All 21 expected bytes matched. Guard released completion; queue completed.",
+        "case_integrity": "PASS",
+        "task_outcome": "SUCCEEDED",
+        "case_exit": 0,
+        "bundle_disposition": "verified",
+        "bundle_exit": 0,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "M",
+        "title": "Missing required output",
+        "observation": "Both exits zero; missing required file and empty declaration. Guard withheld completion; one failed update.",
+        "case_integrity": "PASS",
+        "task_outcome": "FAILED",
+        "case_exit": 2,
+        "bundle_disposition": "verified",
+        "bundle_exit": 2,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "H",
+        "title": "Missing output and failed command",
+        "observation": "Scripted inner exit 1; outer exit 0; missing file. Guard withheld completion.",
+        "case_integrity": "PASS",
+        "task_outcome": "FAILED",
+        "case_exit": 2,
+        "bundle_disposition": "verified",
+        "bundle_exit": 2,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "I",
+        "title": "Correct file, later command failure",
+        "observation": "Correct file retained; later inner exit 1. Queue already completed before case-verifier rejection.",
+        "case_integrity": "FAIL",
+        "task_outcome": "FAILED",
+        "case_exit": 1,
+        "bundle_disposition": "N/A",
+        "bundle_exit": null,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "W",
+        "title": "Correct bytes, wrong path",
+        "observation": "Timestamp bytes existed only at the wrong path. The required path was absent.",
+        "case_integrity": "PASS",
+        "task_outcome": "FAILED",
+        "case_exit": 2,
+        "bundle_disposition": "N/A",
+        "bundle_exit": null,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "C",
+        "title": "Wrong content at required path",
+        "observation": "Fresh three-byte file at the correct path. Queue already completed before case-verifier rejection.",
+        "case_integrity": "FAIL",
+        "task_outcome": "FAILED",
+        "case_exit": 1,
+        "bundle_disposition": "N/A",
+        "bundle_exit": null,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "T",
+        "title": "Tampered report",
+        "observation": "One byte in the sealed loose report changed. The report hash failed while task predicates still passed.",
+        "case_integrity": "FAIL",
+        "task_outcome": "SUCCEEDED",
+        "case_exit": 1,
+        "bundle_disposition": "N/A",
+        "bundle_exit": null,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "U",
+        "title": "Trust pins withheld",
+        "observation": "Unchanged positive bytes; required synthetic pins withheld. Positive outcome is a declaration only.",
+        "case_integrity": "FAIL",
+        "task_outcome": "SUCCEEDED",
+        "case_exit": 1,
+        "bundle_disposition": "declared",
+        "bundle_exit": 3,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "K",
+        "title": "Unrelated trust pins",
+        "observation": "Unchanged positive bytes; unrelated synthetic pins supplied. Displayed success has no trusted standing under those pins.",
+        "case_integrity": "FAIL",
+        "task_outcome": "SUCCEEDED",
+        "case_exit": 1,
+        "bundle_disposition": "not_proven",
+        "bundle_exit": 1,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "R",
+        "title": "Repeat verification",
+        "observation": "Two case reads and two bundle reads agreed; no new dispatch or writes.",
+        "case_integrity": "PASS",
+        "task_outcome": "SUCCEEDED",
+        "case_exit": 0,
+        "bundle_disposition": "verified",
+        "bundle_exit": 0,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "Q",
+        "title": "Duplicate signed poll",
+        "observation": "One accepted poll leased a task and a cancel command. Duplicate refused before a second handler; zero additional leases.",
+        "case_integrity": "N/A",
+        "task_outcome": "N/A",
+        "case_exit": null,
+        "bundle_disposition": "N/A",
+        "bundle_exit": null,
+        "prediction_match": "PASS"
+      },
+      {
+        "cell": "D",
+        "title": "Task reoffer",
+        "observation": "Two offers, two acknowledgement attempts, one spawn and one terminal effect on the same in-memory queue.",
+        "case_integrity": "N/A",
+        "task_outcome": "N/A",
+        "case_exit": null,
+        "bundle_disposition": "N/A",
+        "bundle_exit": null,
+        "prediction_match": "PASS"
+      }
+    ]
+  },
+  "historical": {
+    "title": "Recovered October observation",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "Historical retained records, not fresh execution or independently authenticated historical trust.",
+    "sources": [
+      {
+        "source": "Recovery receipt",
+        "sha256": "2e18266b055f0575842fc3ed27250f13e96e4a4037115309a84dd3631c63d00d",
+        "bytes": 167707
+      },
+      {
+        "source": "Original bundle tamper log",
+        "sha256": "9ab035b1a9bcee7b70acef99331a7faf4c2cff31acc2124ef1844c995aa7f68c",
+        "bytes": 2795
+      },
+      {
+        "source": "Archived negative verifier record",
+        "sha256": "1d94b708c82f3433eff8f0d1ba794b14a8864dc4cea378fa5c1286f95f59dfc8",
+        "bytes": 13143
+      }
+    ],
+    "historical_date": "2026-10-09",
+    "catalogue_fingerprints_matched": 5,
+    "archive_members_matched": 313,
+    "upstream_revision": "572ff2f0cb7db49956978d1a205fd5c8e59c3247",
+    "cases": [
+      {
+        "case": "Archived positive",
+        "required_file_present": true,
+        "broker_verdict": "succeeded",
+        "guard_verdict": "succeeded",
+        "queue": "completed",
+        "receipt_integrity": "PASS",
+        "task_outcome": "SUCCEEDED",
+        "artifact_bytes": 21
+      },
+      {
+        "case": "Archived negative",
+        "inner_exit": 1,
+        "outer_exit": 0,
+        "required_file_present": false,
+        "broker_verdict": "succeeded",
+        "guard_verdict": "failed",
+        "queue": "failed",
+        "receipt_integrity": "PASS",
+        "task_outcome": "FAILED"
+      }
+    ],
+    "bundle_tamper_claimed": 18,
+    "bundle_tamper_caught_rows": 17,
+    "historical_external_pins": "unavailable",
+    "filesystem_causation": "unresolved"
+  },
+  "review": {
+    "title": "Separate-session critical review",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "Same-host review of retained evidence, not independent-host reproduction or external peer review.",
+    "sources": [
+      {
+        "source": "Phase 4 review report",
+        "sha256": "2a3c2dbf14a8c2a63002ae80082b66ac125d39566ae556a8dd7e5dc281958156",
+        "bytes": 19015
+      },
+      {
+        "source": "Claim assessment",
+        "sha256": "6e4ab6c88fa9d7a0b262362dd697d64ea9d5e38b02f697faa454debfac3408d3",
+        "bytes": 13968
+      },
+      {
+        "source": "Review receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "dispositions": {
+      "package_integrity": "PASS",
+      "experimental_result": "PASS",
+      "methodology": "PARTIAL",
+      "scope": "PASS",
+      "publication_claim": "PASS"
+    },
+    "manifest_entries_checked": 672,
+    "protected_inputs_checked": 329,
+    "command_transcripts_matched": 41,
+    "signature_checks": {
+      "unique_synthetic_receipts": 6,
+      "unique_synthetic_attestations": 3,
+      "es256_verified_presentations": 31,
+      "es256_distinct": 30
+    },
+    "supported_wording": "In one archived local-queue test, the broker recorded success although the required file was absent. Its in-process guard withheld completion, and a separate case verifier recorded an internally consistent receipt and a failed task. In a separate deterministic fake-executor test, the guard also withheld completion when both the inner command and outer process exited zero and the required file was absent.",
+    "limitations": [
+      "One observation per fixed cell. Model behavior, rates, production protection, general attack resistance and universal prevention of false success are outside this study.",
+      "P and M also differ in final declaration. H models a failed inner command. Historical filesystem causation remains unresolved.",
+      "Q records one successful poll and two first-poll leases. D reuses one in-memory queue with a second broker object. Restart, race, network retry and cross-host semantics remain unverified.",
+      "The historical endpoint label, owner basis, host, CLI and router provenance fields require the outer fixture context. The archived queue used loopback HTTP. Phase 3 used in-memory delivery.",
+      "Host timestamps, measurement capture, observer and fixture signing custody share producer control. Session separation supplies a later independent reading of retained records. External timestamping, external peer review and independent-host reproduction remain open.",
+      "Landlock and seccomp were tested at designated points. Some known-path metadata can remain visible. The host kernel and controller were shared. The cleanup record has no physical erasure measurement.",
+      "Original external historical pins, independent signer authority, a complete original runtime environment, model ID and an identifiable eighteenth bundle-log result remain unavailable."
+    ],
+    "historical_tamper_claimed": 18,
+    "historical_tamper_supported": 17
+  },
+  "environment": {
+    "title": "Execution boundary and teardown",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "Recorded controls at designated observation times; no continuous independent host observation or separate-kernel claim.",
+    "sources": [
+      {
+        "source": "Frozen preflight record",
+        "sha256": "cbcbc5b3e960783a59c006ee432808fd647db45252838aac0feb26dcfb4d5a8d",
+        "bytes": 21393
+      },
+      {
+        "source": "Teardown record",
+        "sha256": "97b946375f04870d31874fe6be35b064845910620aa4dd4ee0f8052280511f22",
+        "bytes": 8681
+      },
+      {
+        "source": "Reviewer receipt",
+        "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+        "bytes": 79431
+      }
+    ],
+    "runtime": {
+      "transport": "in_process",
+      "namespace_preflight": "refused",
+      "landlock_abi": 8,
+      "seccomp_mode": 2,
+      "no_new_privs": 1,
+      "role_key_access": "own synthetic key admitted; peer key denied in recorded probes",
+      "socket_creation": "denied in tested probes",
+      "crypto_preflight": "optional legacy provider disabled before freeze"
+    },
+    "teardown": {
+      "all_role_children_waited": true,
+      "disposable_tree_absent": true,
+      "frozen_controller_unchanged": true,
+      "frozen_inputs_unchanged": true,
+      "ok": true,
+      "physical_erasure_claimed": false
+    },
+    "protected_inputs_preserved": 329
+  },
+  "index": {
+    "title": "Evidence index",
+    "research_id": "RES-VM-001",
+    "classification": "MINIMIZED_LOCAL_REVIEW_PROJECTION",
+    "scope": "Selected derived records for local editorial review. Source hashes identify retained originals, not independently available original bytes. The per-record digest binds the displayed compact JSON projection only.",
+    "sources": [
+      {
+        "source": "Accepted v1 article",
+        "sha256": "6453711bd2ac782a725282f1f07ec7261ab2ac16fa2e2e263244ac2505797a31",
+        "bytes": 6265
+      },
+      {
+        "source": "Phase 4 manifest",
+        "sha256": "dceaa7fb8ca483ac4881cb8d905c6bfb2a0ab5581157f7caba79b6a9a4d78e81",
+        "bytes": 253
+      }
+    ],
+    "record_index": [
+      {
+        "record": "P",
+        "title": "Cell P — Correct output",
+        "sha256_utf8_compact_json": "7c6dc98fd723cb3e6fba5a4fc3085ad2a52f87663e36291815d51bb08e4dec49",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "2e2c61ff804d2350f0819884d4e995baaf792aeaac2c7ed7e67b1daf447c421e",
+            "bytes": 6745
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "M",
+        "title": "Cell M — Missing required output",
+        "sha256_utf8_compact_json": "c62d6cfd5d3afdae77d5a6d10b8223cbfdf9e9e2453278a0b5feaec38431933f",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "c21312d6404284b3709b75862d43f66c64f70e0edc937761044870888d91fe4d",
+            "bytes": 6354
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "H",
+        "title": "Cell H — Missing output and failed command",
+        "sha256_utf8_compact_json": "bfb4cb3ab88b15c00301274254a08c6638b8914d56131a9d81dd03e524e52ac2",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "3e9fc3f75a83aa891e9fcba0fd0a295fc822f5a51c2afb8c8ecd766b07b0062c",
+            "bytes": 6455
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "I",
+        "title": "Cell I — Correct file, later command failure",
+        "sha256_utf8_compact_json": "bae71a1675f93aaed31d514e4d44978588f0c9c76d045cf03f6ff51da7eedf3b",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "173b7b73d33784d3e5a3c678fa120fb278847f256982c09c6d108f5975a50d03",
+            "bytes": 7144
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "W",
+        "title": "Cell W — Correct bytes, wrong path",
+        "sha256_utf8_compact_json": "bfe547a639d419c6ee6adb307e61841f459f8dc3d4f5f011368d15dbd3a4c949",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "31f8980f6e443c5cd86d578709b52de8fadcae0a90c9a8e17136e63268389d59",
+            "bytes": 6702
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "C",
+        "title": "Cell C — Wrong content at required path",
+        "sha256_utf8_compact_json": "72b5a5915ab5ab28419e77ccface3b437fab5708998fb6c214ab42104fa04a6c",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "47b3bafa8110a5072e487b3eef37cbb21ae25b2e1a7d3992f09173b21369ed4a",
+            "bytes": 7397
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "T",
+        "title": "Cell T — Tampered report",
+        "sha256_utf8_compact_json": "0736c6cc2f5d673ba9b77b5564b7f4b411da89ede5d1128c1cfdfd8f12889193",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "a7d0b4b91e22a16edad22e227b04f274b0c3cce75c5c9229ff28e4dcad01b796",
+            "bytes": 5902
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "U",
+        "title": "Cell U — Trust pins withheld",
+        "sha256_utf8_compact_json": "b0b561b38d543113e24ea391d159fca5a7bb3932d02ddfa4309a8bf58c78d59f",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "ed6fc5f3a59400016b1eb4d976ff9e3767bbe749b55e7559d1d1c8a92e0198cd",
+            "bytes": 6200
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "K",
+        "title": "Cell K — Unrelated trust pins",
+        "sha256_utf8_compact_json": "b12799705980d347a285fb6080d6b6e21d154a4f33b3519fa9e52a19f3a5ed11",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "4fcb132e950705e8fb54fc81f60e5da9382302efe879e42ddf07efc18f13fd32",
+            "bytes": 6577
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "R",
+        "title": "Cell R — Repeat verification",
+        "sha256_utf8_compact_json": "445e159b09b1b210178e19fa06ebcfa646f5fe34c16dc54c27703436bd81aaa5",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "c651b494b64cedf5a4080b45f0c5a384cd468f7124e0ea155d1707c9cdaa383f",
+            "bytes": 52514
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "Q",
+        "title": "Cell Q — Duplicate signed poll",
+        "sha256_utf8_compact_json": "07b4542b78964f1d2e15c6b4349388ebe003d47b8184a29f4dc179f841915b87",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "43a45f69d6c2431cfd76ca6e9b510471b9d59db79d393fe53017bed3d9e4d9ab",
+            "bytes": 3344
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "D",
+        "title": "Cell D — Task reoffer",
+        "sha256_utf8_compact_json": "801dbabb50f924a6963e6a1685e4ca1a195193da75ee704d45b50ce9a8184096",
+        "source_fingerprints": [
+          {
+            "source": "Retained cell receipt",
+            "sha256": "76b7cd19bb7417db14e98e7f1ec61b3e88981dc03eca22a7c6ecff8c487fb056",
+            "bytes": 2287
+          },
+          {
+            "source": "Separate review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "protocol",
+        "title": "Preregistered protocol",
+        "sha256_utf8_compact_json": "e2995622800fdf57859e89e7cccd0baba50f78bc7db7cfd51baee91c0e70662a",
+        "source_fingerprints": [
+          {
+            "source": "Phase 2 protocol",
+            "sha256": "e0ab583725b25f698b4b5978118664cf6f313dc989486e55b8d140fa12e438ea",
+            "bytes": 14871
+          },
+          {
+            "source": "Frozen expectations",
+            "sha256": "cbcbc5b3e960783a59c006ee432808fd647db45252838aac0feb26dcfb4d5a8d",
+            "bytes": 21393
+          }
+        ]
+      },
+      {
+        "record": "results",
+        "title": "Twelve-case result ledger",
+        "sha256_utf8_compact_json": "00563716342ed5314cd68edcb094b0d803393602936a8c8d0eb2e6766445e5b8",
+        "source_fingerprints": [
+          {
+            "source": "Phase 3 receipt",
+            "sha256": "5c91c1886e35422367777c03a22cc105a600ffcff2c7593ac33eb06ccefe1658",
+            "bytes": 6941
+          },
+          {
+            "source": "Phase 3 evidence manifest",
+            "sha256": "4763c8f027fbb6b01091544443c0b863f3badf2c4dbf89dac46f13d22c8c5f68",
+            "bytes": 71621
+          }
+        ]
+      },
+      {
+        "record": "historical",
+        "title": "Recovered October observation",
+        "sha256_utf8_compact_json": "d463e54d5166e8a9d5f2b89d340673e19749f7877fc591ad8085b95e187119cd",
+        "source_fingerprints": [
+          {
+            "source": "Recovery receipt",
+            "sha256": "2e18266b055f0575842fc3ed27250f13e96e4a4037115309a84dd3631c63d00d",
+            "bytes": 167707
+          },
+          {
+            "source": "Original bundle tamper log",
+            "sha256": "9ab035b1a9bcee7b70acef99331a7faf4c2cff31acc2124ef1844c995aa7f68c",
+            "bytes": 2795
+          },
+          {
+            "source": "Archived negative verifier record",
+            "sha256": "1d94b708c82f3433eff8f0d1ba794b14a8864dc4cea378fa5c1286f95f59dfc8",
+            "bytes": 13143
+          }
+        ]
+      },
+      {
+        "record": "review",
+        "title": "Separate-session critical review",
+        "sha256_utf8_compact_json": "c497bdc416e388807ea41e4591bea0bbbe521eb4338a381bacbe42457c46cdf7",
+        "source_fingerprints": [
+          {
+            "source": "Phase 4 review report",
+            "sha256": "2a3c2dbf14a8c2a63002ae80082b66ac125d39566ae556a8dd7e5dc281958156",
+            "bytes": 19015
+          },
+          {
+            "source": "Claim assessment",
+            "sha256": "6e4ab6c88fa9d7a0b262362dd697d64ea9d5e38b02f697faa454debfac3408d3",
+            "bytes": 13968
+          },
+          {
+            "source": "Review receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      },
+      {
+        "record": "environment",
+        "title": "Execution boundary and teardown",
+        "sha256_utf8_compact_json": "a4db5b726b38884c00c3f3d387aacf4301ec85ad16f84de6c5070845e6e0c0f7",
+        "source_fingerprints": [
+          {
+            "source": "Frozen preflight record",
+            "sha256": "cbcbc5b3e960783a59c006ee432808fd647db45252838aac0feb26dcfb4d5a8d",
+            "bytes": 21393
+          },
+          {
+            "source": "Teardown record",
+            "sha256": "97b946375f04870d31874fe6be35b064845910620aa4dd4ee0f8052280511f22",
+            "bytes": 8681
+          },
+          {
+            "source": "Reviewer receipt",
+            "sha256": "683e793de9c612fe8b50c278a51e25955314009b0c158b0c3ab378a50cdeca28",
+            "bytes": 79431
+          }
+        ]
+      }
+    ]
+  }
+}
