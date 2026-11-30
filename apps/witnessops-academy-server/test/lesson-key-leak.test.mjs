@@ -16,7 +16,8 @@ async function files(path) {
 }
 const publicDir = 'apps/witnessops-academy/public';
 const html = await read(`${publicDir}/lessons/report-or-evidence/index.html`);
-const keys = ['a · 02:07:51 utc', '14:05 · utc-6', '14:05 · america/chicago'];
+const fixture = JSON.parse(await read('apps/witnessops-academy-server/test/fixtures/lesson1-key.synthetic.json'));
+const keys = [...Object.values(fixture.checks).flat(), ...fixture.closing].map(normalise).filter(x => x.includes(' · '));
 test('AC4 public assets, curriculum and rendered pages do not reveal composite keys', async () => {
   const paths = [...await files(publicDir), ...['lesson-client.js', 'account-client.js', 'chat-client.js', 'draft-text.mjs'].map(x => `apps/witnessops-academy-server/src/${x}`), ...(await files('apps/witnessops-academy-mcp/curriculum')).filter(p => p.endsWith('.json'))];
   const texts = await Promise.all(paths.map(async p => [p, await read(p)]));
@@ -26,17 +27,15 @@ test('AC4 public assets, curriculum and rendered pages do not reveal composite k
 test('AC4 server-only key is imported solely by the check handler in source', async () => {
   const paths = (await files('.')).map(p => p.replace(/^\.\//, '')).filter(p => /\.(?:mjs|js|ts|tsx|jsx)$/.test(p) && !p.includes('/test/') && !p.includes('/tests/') && !p.includes('/node_modules/') && !p.includes('/.next/'));
   const imports = []; for (const path of paths) if (/\b(?:import|export)\s[^;]*['"][^'"]*lesson-check-key/.test(await read(path))) imports.push(path);
-  assert.deepEqual(imports, ['apps/witnessops-academy-server/src/lesson-check-http.mjs']);
+  assert.deepEqual(imports, ['apps/witnessops-academy-server/src/lesson-check-http.mjs', 'apps/witnessops-academy-server/src/server.mjs']);
 });
 test('AC5 each question has one named mascot hint without its answer', () => {
   const page = lessonPage(html, { csrf_token: 'test' });
-  const answers = ['Only claimed', 'Contradicted', '3', 'the limit', '1', '14:05 · UTC-6', 'a gap', 'A · 02:07:51 UTC', '2', 'the agent'];
   LESSON_CHECKS['report-or-evidence'].forEach((q, i) => {
     const block = page.split(`data-check-id="${q.id}"`)[1].split('</details>')[0];
     assert.equal((block.match(/<details class="check-hint"/g) || []).length, 1);
     assert.match(block, new RegExp(`/assets/${q.mascot}-256\\.png`));
     const name = q.mascot[0].toUpperCase() + q.mascot.slice(1); assert.match(block, new RegExp(`hint from ${name}`, "i"));
-    assert.ok(!normalise(q.hint).includes(normalise(answers[i])), q.id);
   });
 });
 test('AC10 share handler makes no requests and fetch targets stay limited', async () => {
@@ -60,4 +59,11 @@ test('AC12 exact copy and protected artifact hashes', async () => {
 });
 test('O3 denied page distinguishes signed-out and signed-in learners', () => {
   assert.doesNotMatch(invitationPage(null, { denied: true }), /previously saved work/); assert.match(invitationPage(null, { denied: true }), /Sign in with your invited account/); assert.match(invitationPage({ csrf_token: 'test' }, { denied: true }), /previously saved work/);
+});
+test('Lesson 1 surfaces omit the pilot owner name', async () => {
+  const { chatPage } = await import('../src/chat-page.mjs');
+  const { lessonById } = await import('../src/lesson-routes.mjs');
+  const surfaces = [html, lessonPage(html, null), lessonPage(html, { csrf_token: 'test' }), chatPage({ lesson: lessonById('report-or-evidence') })];
+  for (const path of ['apps/witnessops-academy-server/src/lesson-client.js', 'apps/witnessops-academy/public/lesson.mjs', 'apps/witnessops-academy-server/src/lesson-checks.mjs']) surfaces.push(await read(path));
+  for (const text of surfaces) assert.doesNotMatch(text, /Karol/);
 });

@@ -1,4 +1,4 @@
-import { matchCheck, checkClosing } from './lesson-check-key.mjs';
+import { matchCheck, matchClosing, limitPresent } from './lesson-check-key.mjs';
 import { CHECK_IDS, LESSON_CHECK_VERSION } from './lesson-checks.mjs';
 import { parseProgress } from '../../witnessops-academy/public/lesson-progress.mjs';
 
@@ -8,7 +8,7 @@ export async function lessonSubmissionStatus(db, owner) {
   const result = await db.query("SELECT submitted_at, closing_satisfied, completed_at, lesson_version FROM academy_lesson_submissions WHERE owner_id=$1 AND lesson_id='report-or-evidence'", [owner]);
   return status(result.rows[0]);
 }
-export function createLessonCheckHandler({ db, getSession, hasAccess, csrfCheck, send, readBody, discardAfterResponse, log, limiter }) {
+export function createLessonCheckHandler({ db, getSession, hasAccess, csrfCheck, send, readBody, discardAfterResponse, log, limiter, lessonKey }) {
   return async (req, res, route) => {
     const session = await getSession(req);
     if (!session) return send(res, 401, { error: 'unauthenticated' });
@@ -30,13 +30,14 @@ export function createLessonCheckHandler({ db, getSession, hasAccess, csrfCheck,
       if (route !== 'submission' && (typeof body.answer !== 'string' || body.answer.length > 120 || /[\r\n\0]/.test(body.answer))) return send(res, 400, { error: 'invalid_fields' });
       if (route === 'checks' && !CHECK_IDS.includes(body.question_id)) return send(res, 400, { error: 'unknown_question' });
       if (route === 'submission' && (!Number.isSafeInteger(body.draft_version) || body.draft_version < 1)) return send(res, 400, { error: 'invalid_fields' });
+      if (route !== 'submission' && !lessonKey) return send(res, 503, { error: 'checks_unavailable' });
       if (route !== 'submission') {
         const decision = limiter(session.token_hash, route === 'checks' ? body.question_id : 're-closing');
         if (!decision.allowed) return send(res, 429, { error: 'rate_limited' }, { 'Retry-After': String(decision.retryAfter) });
       }
       const owner = session.identity_id;
       if (route === 'checks') {
-        const matched = matchCheck(body.question_id, body.answer);
+        const matched = matchCheck(lessonKey, body.question_id, body.answer);
         log({ ev: 'lesson_check', identity: owner, question: body.question_id, matched });
         return send(res, 200, { question_id: body.question_id, matched });
       }
@@ -61,7 +62,7 @@ export function createLessonCheckHandler({ db, getSession, hasAccess, csrfCheck,
       const row = (await db.query("SELECT submission, draft_version, completed_at FROM academy_lesson_submissions WHERE owner_id=$1 AND lesson_id='report-or-evidence'", [owner])).rows[0];
       if (!row) return send(res, 409, { error: 'submission_required' });
       if (row.completed_at) return send(res, 409, { error: 'already_completed' });
-      const satisfied = checkClosing(body.answer, JSON.parse(row.submission));
+      const satisfied = matchClosing(lessonKey, body.answer) && limitPresent(JSON.parse(row.submission));
       const result = await db.query(`UPDATE academy_lesson_submissions SET closing_answer=$2, closing_attempts=closing_attempts+1, closing_satisfied=closing_satisfied OR $3, closing_satisfied_at=COALESCE(closing_satisfied_at, CASE WHEN $3 THEN now() END), completed_at=COALESCE(completed_at, CASE WHEN $3 THEN now() END), completed_lesson_version=COALESCE(completed_lesson_version, CASE WHEN $3 THEN $4 END) WHERE owner_id=$1 AND lesson_id='report-or-evidence' AND draft_version=$5 AND completed_at IS NULL RETURNING submitted_at, closing_satisfied, completed_at, lesson_version`, [owner, body.answer, satisfied, LESSON_CHECK_VERSION, row.draft_version]);
       if (!result.rows.length) { log({ ev: 'lesson_closing_conflict', identity: owner }); return send(res, 409, { error: 'submission_changed' }); }
       log({ ev: 'lesson_closing_check', identity: owner, satisfied });

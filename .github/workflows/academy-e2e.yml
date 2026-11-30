@@ -35,6 +35,7 @@ jobs:
     permissions:
       contents: read
     env:
+      ACADEMY_LESSON1_KEY_PATH: ${{ github.workspace }}/apps/witnessops-academy-server/test/fixtures/lesson1-key.synthetic.json
       POSTGRES_IMAGE: postgres:17@sha256:846a7ddaa67a4b354ae1d21087b683901aa6113a4ed626d3787cfbf6c85e3e07
       KEYCLOAK_IMAGE: quay.io/keycloak/keycloak:26.8.2@sha256:c68e286cacd87b942ac1939a0a1481461109d6acd3a57dc496969a319a76bbf0
       KC_ADMIN_BASE_URL: http://127.0.0.1:8080

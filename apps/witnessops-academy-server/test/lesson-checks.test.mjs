@@ -1,3 +1,5 @@
+import { loadLessonKey } from '../src/lesson-check-key.mjs';
+const lessonKey = loadLessonKey(new URL('./fixtures/lesson1-key.synthetic.json', import.meta.url));
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -18,9 +20,9 @@ test('AC1 AC2 AC5 worksheet renders checks with formats and one hint', () => {
 });
 test('AC3 AC4 checks return booleans and rate-limit without logging answers', async () => {
   const logs = []; let answer = '';
-  const handler = createLessonCheckHandler({ db: {}, getSession: async () => ({ identity_id: 'id', token_hash: 'token' }), hasAccess: async () => true, csrfCheck: () => false, send: (_r, code, body) => ({ code, body }), readBody: async () => JSON.stringify({ question_id: 're-i-1', answer }), discardAfterResponse: () => {}, log: x => logs.push(x), limiter: createCheckRateLimit() });
+  const handler = createLessonCheckHandler({ lessonKey, db: {}, getSession: async () => ({ identity_id: 'id', token_hash: 'token' }), hasAccess: async () => true, csrfCheck: () => false, send: (_r, code, body) => ({ code, body }), readBody: async () => JSON.stringify({ question_id: 're-i-1', answer }), discardAfterResponse: () => {}, log: x => logs.push(x), limiter: createCheckRateLimit() });
   const req = { method: 'POST', headers: { 'content-type': 'application/json' } };
-  answer = '  ONLY CLAIMED  '; assert.deepEqual((await handler(req, {}, 'checks')).body, { question_id: 're-i-1', matched: true });
+  answer = '  EVIDENCED  '; assert.deepEqual((await handler(req, {}, 'checks')).body, { question_id: 're-i-1', matched: true });
   answer = 'wrong'; assert.equal((await handler(req, {}, 'checks')).body.matched, false);
   for (let i = 2; i < 30; i++) await handler(req, {}, 'checks');
   assert.equal((await handler(req, {}, 'checks')).code, 429);
@@ -35,21 +37,15 @@ test('AC11 migration grants only the application role and operator query is read
   assert.match(operator, /READ ONLY/i); assert.doesNotMatch(operator, /\b(?:INSERT|UPDATE|DELETE|GRANT)\b/i);
 });
 
-test('AC2 matcher preserves tokens and accepts separator variants', async () => {
-  const { matchCheck } = await import('../src/lesson-check-key.mjs');
-  assert.equal(matchCheck('re-i-1', '  ONLY   CLAIMED '), true);
-  assert.equal(matchCheck('re-iii-1', 'a | 02:07:51 utc'), true);
-  assert.equal(matchCheck('re-iii-1', 'A · 02:07:51'), false);
-  for (const value of ['14:05 · UTC-6', '14:05 | America/Chicago']) assert.equal(matchCheck('re-ii-2', value), true);
-  for (const value of ['14:05', '14:05 UTC-6']) assert.equal(matchCheck('re-ii-2', value), false);
-  assert.equal(matchCheck('toString', 'anything'), false);
-});
-
-test('AC8 closing matcher requires artifact A and a non-report field and limit', async () => {
-  const { checkClosing } = await import('../src/lesson-check-key.mjs');
-  assert.equal(checkClosing('A · done 02:07:51 UTC', { limit: 'scope' }), true);
-  for (const answer of ['C · none provided', 'report · done', 'B · status', 'A · report']) assert.equal(checkClosing(answer, { limit: 'scope' }), false);
-  assert.equal(checkClosing('A · done', { limit: ' ' }), false);
+test('synthetic key exact matching and normalisation', async () => {
+  const { matchCheck, matchClosing, limitPresent } = await import('../src/lesson-check-key.mjs');
+  const fixture = JSON.parse(await readFile(new URL('./fixtures/lesson1-key.synthetic.json', import.meta.url), 'utf8'));
+  for (const [id, values] of Object.entries(fixture.checks)) for (const value of values) { assert.ok(matchCheck(lessonKey, id, value)); assert.ok(!matchCheck(lessonKey, id, value + ' extra')); }
+  for (const value of fixture.closing) assert.ok(matchClosing(lessonKey, value));
+  for (const [id, values] of Object.entries(fixture.not_yet)) for (const value of values) assert.ok(!(id === 'closing' ? matchClosing(lessonKey, value) : matchCheck(lessonKey, id, value)));
+  assert.ok(matchCheck(lessonKey, 're-ii-2', '09:30 | utc+3'));
+  assert.ok(matchCheck(lessonKey, 're-iii-1', 'c|04:44:44   utc'));
+  assert.ok(!limitPresent({ limit: ' ' }));
 });
 
 test('AC12 protected artifacts retain baseline hashes and copy', async () => {
@@ -65,7 +61,7 @@ test('AC12 protected artifacts retain baseline hashes and copy', async () => {
 
 test('AC4 rejects missing authority, invalid requests and rate excess', async () => {
   let session = null, access = true, body = {}, now = 0;
-  const handler = createLessonCheckHandler({ db: {}, getSession: async () => session, hasAccess: async () => access, csrfCheck: () => false, send: (_r, code, data) => ({ code, data }), readBody: async () => JSON.stringify(body), discardAfterResponse: () => {}, log: () => {}, limiter: createCheckRateLimit({ now: () => now }) });
+  const handler = createLessonCheckHandler({ lessonKey, db: {}, getSession: async () => session, hasAccess: async () => access, csrfCheck: () => false, send: (_r, code, data) => ({ code, data }), readBody: async () => JSON.stringify(body), discardAfterResponse: () => {}, log: () => {}, limiter: createCheckRateLimit({ now: () => now }) });
   const req = { method: 'POST', headers: { 'content-type': 'application/json' } };
   assert.equal((await handler(req, {}, 'checks')).code, 401);
   session = { identity_id: 'id', token_hash: 't' }; access = false;
@@ -87,9 +83,9 @@ test('AC1 Lesson 2 has no checks or submission', async () => {
 });
 test('AC3 twenty responses and logs do not disclose submitted text', async () => {
   const logs = []; let answer = '';
-  const handler = createLessonCheckHandler({ db: {}, getSession: async () => ({ identity_id: 'id', token_hash: 'token' }), hasAccess: async () => true, csrfCheck: () => false, send: (_r, code, body) => ({ code, body }), readBody: async () => JSON.stringify({ question_id: 're-iii-1', answer }), discardAfterResponse: () => {}, log: x => logs.push(x), limiter: createCheckRateLimit() });
+  const handler = createLessonCheckHandler({ lessonKey, db: {}, getSession: async () => ({ identity_id: 'id', token_hash: 'token' }), hasAccess: async () => true, csrfCheck: () => false, send: (_r, code, body) => ({ code, body }), readBody: async () => JSON.stringify({ question_id: 're-iii-1', answer }), discardAfterResponse: () => {}, log: x => logs.push(x), limiter: createCheckRateLimit() });
   const req = { method: 'POST', headers: { 'content-type': 'application/json' } };
-  for (let i = 0; i < 20; i++) { answer = i === 0 ? 'a | 02:07:51 utc' : `wrong-private-${i}`; const r = await handler(req, {}, 'checks'); assert.deepEqual(Object.keys(r.body).sort(), ['matched', 'question_id']); assert.equal(r.body.matched, i === 0); assert.ok(!JSON.stringify(r.body).includes(answer)); assert.ok(!JSON.stringify(logs.at(-1)).includes(answer)); }
+  for (let i = 0; i < 20; i++) { answer = i === 0 ? 'c | 04:44:44 utc' : `wrong-private-${i}`; const r = await handler(req, {}, 'checks'); assert.deepEqual(Object.keys(r.body).sort(), ['matched', 'question_id']); assert.equal(r.body.matched, i === 0); assert.ok(!JSON.stringify(r.body).includes(answer)); assert.ok(!JSON.stringify(logs.at(-1)).includes(answer)); }
   assert.equal(logs.length, 20);
 });
 test('AC4 rate limiter expires windows and bounds stored entries', () => {
@@ -97,4 +93,18 @@ test('AC4 rate limiter expires windows and bounds stored entries', () => {
   for (let i = 0; i < 30; i++) assert.equal(limit('a', 'q').allowed, true);
   assert.equal(limit('a', 'q').allowed, false); now = 60000; assert.equal(limit('a', 'q').allowed, true);
   limit('b', 'q'); limit('c', 'q'); for (let i = 0; i < 30; i++) assert.equal(limit('a', 'q').allowed, true); assert.equal(limit('a', 'q').allowed, false);
+});
+
+test('invalid or missing key fails closed without database writes', async () => {
+  const { parseLessonKey, normalise } = await import('../src/lesson-check-key.mjs');
+  const raw = JSON.parse(await readFile(new URL('./fixtures/lesson1-key.synthetic.json', import.meta.url), 'utf8'));
+  assert.equal(loadLessonKey(), null); assert.equal(loadLessonKey('/nonexistent/lesson-key'), null);
+  for (const bad of ['{', JSON.stringify({ ...raw, lesson_version: 'wrong' }), JSON.stringify({ ...raw, extra: true }), JSON.stringify({ ...raw, checks: {} })]) assert.equal(parseLessonKey(bad), null);
+  const minus = structuredClone(raw); minus.checks['re-ii-2'] = ['09:30 · UTC-6'];
+  const key = parseLessonKey(minus); assert.ok(key.checks.get('re-ii-2').has(normalise('09:30 | UTC−6'))); assert.ok(!key.checks.get('re-ii-2').has(normalise('09:30 | UTC+6')));
+  let body; let writes = 0;
+  const handler = createLessonCheckHandler({ lessonKey: null, db: { query: async () => { writes++; throw Error(); } }, getSession: async () => ({ identity_id: 'id', token_hash: 'token' }), hasAccess: async () => true, csrfCheck: () => false, send: (_r, code, data) => ({ code, data }), readBody: async () => JSON.stringify(body), discardAfterResponse: () => {}, log: () => {}, limiter: () => ({ allowed: true }) });
+  const req = { method: 'POST', headers: { 'content-type': 'application/json' } };
+  for (const [route, value] of [['checks', { question_id: 're-i-1', answer: 'x' }], ['closing-check', { answer: 'x' }]]) { body = value; assert.deepEqual(await handler(req, {}, route), { code: 503, data: { error: 'checks_unavailable' } }); }
+  assert.equal(writes, 0);
 });

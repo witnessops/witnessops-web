@@ -1,3 +1,4 @@
+import { loadLessonKey } from './lesson-check-key.mjs';
 // WitnessOps Academy lesson server: Keycloak OIDC sign-in and owner-scoped drafts.
 // The owner always comes from the server-side session, which is bound to the validated
 // ID token (iss, sub). Request bodies, queries, and headers never choose it.
@@ -267,7 +268,9 @@ const handleChat = createChatHandler({
   hasAccess: owner => REQUIRES_GRANT ? hasApprovedFreeGrant(pool, { identityId: owner }) : Promise.resolve(true),
 });
 
-const handleLessonCheck = createLessonCheckHandler({ db: pool, getSession, hasAccess: owner => REQUIRES_GRANT ? hasApprovedFreeGrant(pool, { identityId: owner }) : Promise.resolve(true), csrfCheck: csrfOk, send, readBody, discardAfterResponse, log, limiter: createCheckRateLimit() });
+const LESSON_KEY = loadLessonKey(process.env.ACADEMY_LESSON1_KEY_PATH);
+log({ ev: 'lesson_key', available: Boolean(LESSON_KEY), kind: LESSON_KEY?.kind ?? null });
+const handleLessonCheck = createLessonCheckHandler({ lessonKey: LESSON_KEY, db: pool, getSession, hasAccess: owner => REQUIRES_GRANT ? hasApprovedFreeGrant(pool, { identityId: owner }) : Promise.resolve(true), csrfCheck: csrfOk, send, readBody, discardAfterResponse, log, limiter: createCheckRateLimit() });
 
 async function handle(req, res) {
   const url = new URL(req.url, ORIGIN);

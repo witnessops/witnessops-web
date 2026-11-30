@@ -30,6 +30,7 @@ function lock(locked) {
 function ended(message) {
   generation += 1;
   lessonCompleted = false;
+  const submit = document.querySelector('#submit-lesson'); if (submit) { submit.removeAttribute('aria-disabled'); submit.textContent = 'Submit Lesson 1 for completion'; }
   ready = false;
   signedIn = false;
   dirty = false;
@@ -213,11 +214,14 @@ if (submissionSection) {
   renderLessonSubmission = body => {
     lessonCompleted = Boolean(body.completed_at);
     document.querySelector('#closing-check').hidden = !body.submitted || lessonCompleted;
-    document.querySelector('#submit-lesson').disabled = Boolean(body.completed_at);
+    const submit = document.querySelector('#submit-lesson'); submit.disabled = lessonCompleted;
+    if (lessonCompleted) submit.setAttribute('aria-disabled', 'true'); else submit.removeAttribute('aria-disabled');
+    submit.textContent = lessonCompleted ? 'Lesson 1 submitted' : 'Submit Lesson 1 for completion';
     if (body.completed_at) submissionStatus.textContent = 'Lesson 1 is already complete. Your completed submission is kept.';
     document.querySelector('#community-share').hidden = !body.submitted;
     completion.hidden = !body.completed_at;
-    completion.textContent = body.completed_at ? `Lesson 1 complete · ${new Date(body.completed_at).toISOString().slice(0, 10) + ' UTC'}` : '';
+    completion.replaceChildren();
+    if (body.completed_at) { const date = document.createElement('span'); date.className = 'mono-date'; date.textContent = new Date(body.completed_at).toISOString().slice(0, 10) + ' UTC'; completion.append('Lesson 1 complete · ', date); }
   };
   async function request(path, body, result) {
     const current = generation;
@@ -227,6 +231,7 @@ if (submissionSection) {
       if (!signedIn || current !== generation) return null;
       if (response.status === 401) { ended('Your session ended. Sign in again to recover your saved work.'); return null; }
       if (response.status === 403) { result.textContent = 'Your Academy access is unavailable. Your saved work is retained; contact the owner.'; return null; }
+      if (response.status === 503) { const data = await response.json(); if (data.error === 'checks_unavailable') { result.textContent = 'Checks are unavailable right now. Your saved work is kept.'; return null; } throw new Error('request'); }
       if (response.status === 429) { result.textContent = 'Slow down, try again in a minute'; return null; }
       if (response.status === 409) { const data = await response.json(); result.textContent = data.error === 'already_completed' ? 'Lesson 1 is already complete. Your completed submission is kept.' : data.error === 'submission_changed' ? 'Your submission changed. Reload, then try the closing check again.' : 'Saved elsewhere. Reload to load the saved version before submitting.'; return null; }
       if (response.status === 400) { const data = await response.json(); result.textContent = data.error === 'submission_incomplete' ? 'Not submitted: complete all three labels, reasons, the limit and both reflections.' : 'Not checked: this answer is too long or invalid.'; return null; }
@@ -251,7 +256,7 @@ if (submissionSection) {
     if (dirty || pending) { submissionStatus.textContent = 'Save work first, then submit.'; return; }
     const d = collectProgress();
     if (d.claims.some(c => !c.label || !c.reason.trim()) || !d.limit.trim() || !d.demonstrated.trim() || !d.revision.trim()) { submissionStatus.textContent = 'Not submitted: complete all three labels, reasons, the limit and both reflections.'; return; }
-    if (!confirm("Submitting keeps a frozen copy of this attempt and your two reflections with your account. Only the pilot owner (Karol) can read it. Docs and other agents can't. It is not shared with Community unless you choose to below.")) return;
+    if (!confirm("Submitting keeps a frozen copy of this attempt and your two reflections with your account. Only the pilot owner can read it. Docs and other agents can't. It is not shared with Community unless you choose to below.")) return;
     const data = await request('submission', { draft_version: version }, submissionStatus);
     if (data) { renderLessonSubmission(data); submissionStatus.textContent = 'Submitted. Now answer the closing evidence check.'; }
   });

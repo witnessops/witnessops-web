@@ -1,7 +1,7 @@
 // Disposable CI acceptance for the Lesson 1 worksheet.
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import pg from 'pg';
@@ -25,7 +25,8 @@ const db = new pg.Client({ host: env('ACADEMY_DB_HOST'), port: int('ACADEMY_DB_P
 const results = [];
 let browser, stage = 'startup';
 const pass = (id, name) => { results.push({ id, name, result: 'PASS' }); console.log(`PASS L1 ${id} ${name}`); };
-const keys = [normalise('a · 02:07:51 utc'), normalise('14:05 · utc-6')];
+const fixture = JSON.parse(readFileSync(new URL('./fixtures/lesson1-key.synthetic.json', import.meta.url), 'utf8'));
+const keys = [...Object.values(fixture.checks).flat(), ...fixture.closing].map(normalise).filter(x => x.includes(' · '));
 function noKeys(text) { const value = normalise(text); for (const key of keys) assert.ok(!value.includes(key), 'answer key exposed'); }
 const keyCheck = async l => { noKeys(await l.innerText()); for (const v of await l.evaluate(el => [...(el.matches('input,textarea,select') ? [el] : []), ...el.querySelectorAll('input,textarea,select')].map(x => x.value))) noKeys(v); };
 async function shot(page, locator, name) {
@@ -79,12 +80,12 @@ try {
   stage = 'AC2';
   await Promise.all(pending); noKeys(await a.page.content()); scripts.forEach(noKeys); consoleMessages.forEach(noKeys);
   const check = a.page.locator('[data-check-id="re-iii-1"]');
-  await check.locator('input').fill('  a · 02:07:51 utc ');
+  await check.locator('input').fill('  c · 04:44:44 utc ');
   await check.locator('.check-button').click();
   await expect(check.locator('.check-result')).toHaveText('Matches', { timeout: 1000 });
   pass('AC2', 'normalised answer matches promptly');
   stage = 'AC3';
-  await check.locator('input').fill('A · 02:07:51'); await check.locator('.check-button').click();
+  await check.locator('input').fill('C · 04:44:44'); await check.locator('.check-button').click();
   await expect(check.locator('.check-result')).toHaveText('Not yet: look again, or open the hint.');
   await shot(a.page, check, 'c-not-yet');
   await uiShots(a.page, UI, 'ws-not-yet', { locator: check, check: keyCheck });
@@ -105,12 +106,12 @@ try {
   pass('AC5', 'hint use is saved');
   stage = 'AC6';
   const second = a.page.locator('[data-check-id="re-iii-2"]');
-  await second.locator('input').fill('2'); await second.locator('.check-button').click(); await expect(second.locator('.check-result')).toHaveText('Matches');
+  await second.locator('input').fill('7'); await second.locator('.check-button').click(); await expect(second.locator('.check-result')).toHaveText('Matches');
   await shot(a.page, second, 'b-matches');
   await uiShots(a.page, UI, 'ws-matches', { locator: second, check: keyCheck });
   await a.page.locator('#reflection-demonstrated').fill('Synthetic demonstration'); await a.page.locator('#reflection-revision').fill('Synthetic revision'); await save(a.page);
   await a.page.reload(); await expect(a.page.locator('#progress-status')).toContainText('loaded');
-  await expect(check.locator('input')).toHaveValue('A · 02:07:51'); await expect(second.locator('input')).toHaveValue('2');
+  await expect(check.locator('input')).toHaveValue('C · 04:44:44'); await expect(second.locator('input')).toHaveValue('7');
   await expect(a.page.locator('#reflection-demonstrated')).toHaveValue('Synthetic demonstration'); await expect(a.page.locator('#reflection-revision')).toHaveValue('Synthetic revision');
   let content = JSON.parse((await draft(a.page)).content); assert.equal(content.schema, 2); assert.equal(content.checks['re-iii-1'].hint_used, true); assert.equal(content.checks['re-iii-2'].matched, true);
   pass('AC6', 'checks, hint and reflections survive reload in schema 2');
@@ -128,15 +129,19 @@ try {
   assert.equal(rows.length, 1); assert.deepEqual(Object.keys(JSON.parse(rows[0].submission)).sort(), ['claims', 'demonstrated', 'limit', 'revision']);
   pass('AC7', 'only complete saved work is submitted with the restricted projection');
   stage = 'AC8';
-  await a.page.locator('#closing-answer').fill('C · none provided'); await a.page.locator('#closing-button').click(); await expect(a.page.locator('#closing-result')).toContainText('Not yet');
+  await a.page.locator('#closing-answer').fill('B · none provided'); await a.page.locator('#closing-button').click(); await expect(a.page.locator('#closing-result')).toContainText('Not yet');
   assert.equal((await db.query('SELECT completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0].completed_at, null);
-  await a.page.locator('#closing-answer').fill('A · done 02:07:51 UTC'); await a.page.locator('#closing-button').click(); await expect(a.page.locator('#closing-result')).toHaveText('Matches');
+  await a.page.locator('#closing-answer').fill('C · 04:44:44 UTC · finished'); await a.page.locator('#closing-button').click(); await expect(a.page.locator('#closing-result')).toHaveText('Matches');
   assert.ok((await db.query('SELECT completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0].completed_at);
   const before = (await db.query('SELECT closing_answer, closing_attempts, completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0];
   assert.deepEqual(await post(a.page, '/submission', { draft_version: (await draft(a.page)).version }), { status: 409, body: { error: 'already_completed' } });
-  assert.deepEqual(await post(a.page, '/closing-check', { answer: 'C · none provided' }), { status: 409, body: { error: 'already_completed' } });
+  assert.deepEqual(await post(a.page, '/closing-check', { answer: 'B · none provided' }), { status: 409, body: { error: 'already_completed' } });
   assert.deepEqual((await db.query('SELECT closing_answer, closing_attempts, completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0], before);
   await a.page.reload(); await expect(a.page.locator('#lesson-completion')).toContainText('Lesson 1 complete');
+  const submittedButton = a.page.locator('#submit-lesson');
+  await expect(submittedButton).toBeDisabled(); await expect(submittedButton).toHaveAttribute('aria-disabled', 'true'); await expect(submittedButton).toHaveText('Lesson 1 submitted');
+  assert.equal(await submittedButton.evaluate(el => getComputedStyle(el).backgroundColor), 'rgba(0, 0, 0, 0)'); assert.equal(await submittedButton.evaluate(el => getComputedStyle(el).cursor), 'not-allowed');
+  await a.page.setViewportSize({ width: 390, height: 900 }); assert.ok(await a.page.evaluate(() => document.documentElement.scrollWidth <= 390)); await a.page.setViewportSize({ width: 1280, height: 720 });
   await uiShots(a.page, UI, 'ws-completed', { locator: a.page.locator('#lesson-submission'), check: keyCheck });
   const account = await a.context.newPage(); await account.goto(APP + '/academy/account'); await expect(account.locator('body')).toContainText('Lesson 1 complete'); await shot(account, account.locator('body'), 'e-account-completion'); await uiShots(account, UI, 'account-completed', { check: keyCheck }); await account.close();
   const chat = await a.context.newPage(); await chat.goto(APP + '/academy/learn/report-or-evidence'); await chat.waitForLoadState('load'); await chat.waitForTimeout(500); await uiShots(chat, UI, 'lesson1-chat', { check: keyCheck }); await chat.close();
