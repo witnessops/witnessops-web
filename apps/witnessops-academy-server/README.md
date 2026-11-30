@@ -297,3 +297,7 @@ ACADEMY_INVITATION_BROWSER=1 node apps/witnessops-academy-server/test/invitation
 This regression uses actual HTML/controller/header policy and a synthetic loopback
 receiver. It proves native form/header behavior, not external identity integration.
 The separate two-learner Keycloak/PostgreSQL journey still verifies the full flow.
+
+### Lesson 1 checks and submissions
+
+The worksheet uses grant-gated checks and an explicit submission followed by a closing evidence check. The server stores a frozen exercise and reflections in `academy_lesson_submissions`; completion is decided by the closing check, not by draft content. Only the learner's status is returned to the learner. The pilot owner can inspect submissions through the read-only `db/operator-lesson-submissions.sql` listing, mapping identity UUIDs through their own invitation records. No agent role is granted access (D3). OQ4 decision (relayed by Sovereign, 2026-11-30): the learner's own ChatGPT/MCP connector keeps read/write access to that learner's own draft only (including checks and reflections); it never reads or writes this submission/completion store, which has no `academy_mcp`/`academy_mcp_business` grant and is stripped again by the reconcile scripts. Migration 006 awaits security review and separate production authorization.
