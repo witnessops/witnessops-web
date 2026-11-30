@@ -171,6 +171,9 @@ class ProxyCandidateTests(unittest.TestCase):
                    "/academy/static/chat.css": ["GET", "HEAD"],
                    "/academy/connect/chatgpt": ["GET", "HEAD"],
                    "/academy/api/lessons/report-or-evidence/chat": ["GET", "POST"],
+                   "/academy/api/lessons/report-or-evidence/checks": ["POST"],
+                   "/academy/api/lessons/report-or-evidence/submission": ["GET", "POST"],
+                   "/academy/api/lessons/report-or-evidence/closing-check": ["POST"],
                    "/academy/api/lessons/same-scope/chat": ["GET", "POST"],
                    "/academy/invitation": ["GET", "HEAD"],
                    "/academy/static/invitation.js": ["GET", "HEAD"],
@@ -203,7 +206,12 @@ class ProxyCandidateTests(unittest.TestCase):
             self.assertEqual(len(self.app.seen), before)
 
     def test_chat_rejects_unlisted_methods_lessons_and_subpaths(self):
-        for method, path in [("PUT", "/academy/api/lessons/report-or-evidence/chat"),
+        for method, path in [("PUT", "/academy/api/lessons/report-or-evidence/checks"),
+                             ("DELETE", "/academy/api/lessons/report-or-evidence/submission"),
+                             ("PUT", "/academy/api/lessons/report-or-evidence/closing-check"),
+                             ("POST", "/academy/api/lessons/same-scope/checks"),
+                             ("POST", "/academy/api/lessons/report-or-evidence/checks/extra"),
+                             ("PUT", "/academy/api/lessons/report-or-evidence/chat"),
                              ("DELETE", "/academy/api/lessons/same-scope/chat"),
                              ("POST", "/academy/api/lessons/unknown/chat"),
                              ("POST", "/academy/api/lessons/report-or-evidence/chat/reset"),
