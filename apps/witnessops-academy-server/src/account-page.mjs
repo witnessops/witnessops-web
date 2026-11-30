@@ -26,7 +26,7 @@ ${registration ? '<p><a class="btn" id="create-account" href="/academy/auth/regi
     : '<p id="lesson-access">The saved pilot lessons need an owner-approved place. Creating an account does not enrol you in the pilot. If you received a private invitation, open its original link to accept it with the invited account.</p><p><a href="/academy/invitation">Invitation help</a></p>';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your account · WitnessOps Academy</title><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
-<body><header class="site"><a href="/">WitnessOps Academy</a></header><main class="col" id="main-content">
+<body><header class="site"><a href="/">WitnessOps Academy</a></header><main class="col academy-page" id="main-content">
 <h1>Your WitnessOps account</h1><p id="account-status" role="status" aria-live="polite"></p>
 <div id="account-actions">${entry}${community}<section><h2>Academy lessons</h2>${lessons}${completion?.completed_at ? `<p id="lesson-completion">Lesson 1 complete · <time datetime="${escape(new Date(completion.completed_at).toISOString())}">${escape(new Date(completion.completed_at).toISOString().slice(0, 10))} UTC</time></p>` : ''}
 <p>You can explore <a href="/lessons/reported-versus-saved/">Prepared Lesson 1</a> and the <a href="/workbook/">workbook</a> without an account. These previews do not save your work.</p></section></div>
