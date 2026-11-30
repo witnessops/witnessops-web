@@ -61,8 +61,8 @@
       "All 3 databases saved.",
       "Restore tested."
     ],
-    "instructions": "Choose a label for each claim, name the artifact and explain your reason. Then add one honest limit. This page does not mark your answers.",
+    "instructions": "Choose a label for each claim, name the artifact and explain your reason. Then add one honest limit. Quick checks in each section tell you straight away whether an answer matches. Your exercise here is coaching: it is not marked or scored.",
     "answer_format": "Free text, or JSON {\"claims\":[{\"label\",\"reason\"} x3],\"limit\"}. Max 32768 UTF-8 bytes."
   },
-  "coaching_rule": "Coaching is not assessment. Docs coaches; nothing in this lesson is graded or recorded as a result. No formal award is issued in this pilot."
+  "coaching_rule": "Coaching, not assessment. Quick checks show whether an answer matches; nothing is scored or graded. Your submission and completion date are kept with your account, and only the pilot owner can read them. No formal award is issued in this pilot."
 }

@@ -5,6 +5,7 @@ const output = document.querySelector('#answer-text');
 const status = document.querySelector('#lesson-status');
 const teacherReply = document.querySelector('#teacher-reply');
 const history = document.querySelector('#attempt-history');
+let checks = {};
 let attempt = 1;
 let earlierAttempts = [];
 const authenticated = document.documentElement.hasAttribute('data-academy-authenticated');
@@ -84,6 +85,10 @@ document.querySelector('#start-retry').addEventListener('click', () => {
 // A restored tab must not silently restore an earlier learner's answers.
 function clearPageState() {
   form.reset();
+  checks = {};
+  document.querySelectorAll('.check input, .check select, #reflection-demonstrated, #reflection-revision').forEach(el => { el.value = ''; });
+  document.querySelectorAll('.check-result').forEach(el => { el.textContent = ''; });
+  document.querySelectorAll('.check-hint').forEach(el => { el.open = false; });
   teacherReply.value = '';
   history.replaceChildren();
   earlierAttempts = [];
@@ -118,13 +123,25 @@ function renderEarlier(previous) {
 
 export function collectProgress() {
   const get = (name) => form.elements.namedItem(name)?.value ?? null;
-  return { schema: 1, attempt,
+  const extra = document.querySelector('[data-check-id]') ? { schema: 2, checks, demonstrated: document.querySelector('#reflection-demonstrated').value, revision: document.querySelector('#reflection-revision').value } : { schema: 1 };
+  return { ...extra, attempt,
     claims: [1, 2, 3].map(i => ({ label: get(`claim-${i}`) || null, reason: get(`reason-${i}`) || '' })),
     limit: get('honest-limit') || '', teacherReply: teacherReply.value, history: earlierAttempts };
 }
 
 export function restoreProgress(d) {
   clearPageState();
+  if (d.schema === 2) {
+    checks = structuredClone(d.checks);
+    for (const [id, value] of Object.entries(checks)) {
+      const block = document.querySelector(`[data-check-id="${id}"]`);
+      if (!block) continue;
+      block.querySelector('input, select').value = value.answer_text;
+      if (value.attempts) block.querySelector('.check-result').textContent = value.matched ? 'Matches' : 'Not yet: look again, or open the hint.';
+    }
+    document.querySelector('#reflection-demonstrated').value = d.demonstrated;
+    document.querySelector('#reflection-revision').value = d.revision;
+  }
   attempt = d.attempt;
   d.claims.forEach((claim, i) => {
     const radio = [...form.querySelectorAll(`input[name="claim-${i + 1}"]`)].find(el => el.value === claim.label);
@@ -140,3 +157,13 @@ export function restoreProgress(d) {
 }
 
 export { clearPageState };
+
+export function recordCheck(id, answerText, matched) {
+  const old = checks[id];
+  checks[id] = { answer_text: answerText, matched, attempts: (old?.attempts || 0) + 1, hint_used: old?.hint_used || false, last_checked_at: new Date().toISOString() };
+  window.dispatchEvent(new Event('academy-progress-changed'));
+}
+export function recordHint(id) {
+  const old = checks[id] || { answer_text: '', matched: false, attempts: 0, hint_used: false, last_checked_at: null };
+  if (!old.hint_used) { checks[id] = { ...old, hint_used: true }; window.dispatchEvent(new Event('academy-progress-changed')); }
+}

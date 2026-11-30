@@ -1,4 +1,4 @@
-import { collectProgress, restoreProgress, clearPageState } from '/lesson.mjs';
+import { collectProgress, restoreProgress, clearPageState, recordCheck, recordHint } from '/lesson.mjs';
 import { parseProgress } from '/lesson-progress.mjs';
 
 const form = document.querySelector('#lesson-form');
@@ -22,6 +22,7 @@ let generation = 0;
 
 function lock(locked) {
   document.querySelectorAll('#lesson-form input, #lesson-form textarea, #lesson-form button, #teacher-reply, #start-retry').forEach(el => { el.disabled = locked; });
+  document.querySelectorAll('.check input, .check select, .check button, #lesson-submission textarea, #lesson-submission input, #lesson-submission button').forEach(el => { el.disabled = locked; });
   save.disabled = locked || (!dirty && !pending);
 }
 function ended(message) {
@@ -31,6 +32,9 @@ function ended(message) {
   dirty = false;
   pending = null;
   clearPageState();
+  document.querySelectorAll('#closing-check, #community-share, #lesson-completion').forEach(el => { el.hidden = true; });
+  for (const id of ['share-text', 'closing-answer']) { const el = document.querySelector(`#${id}`); if (el) el.value = ''; }
+  const submissionStatus = document.querySelector('#submission-status'); if (submissionStatus) submissionStatus.textContent = '';
   savedText.value = '';
   other.hidden = true;
   save.hidden = logout.hidden = retry.hidden = true;
@@ -91,6 +95,7 @@ async function load() {
     ready = true;
     dirty = false;
     lock(differentFormat);
+    if (document.querySelector('#lesson-submission')) await loadSubmission();
   } catch {
     if (!signedIn || current !== generation) return;
     status.textContent = 'Your saved work could not be loaded. Retry loading before editing.';
@@ -188,4 +193,75 @@ logout.addEventListener('click', async () => {
   } finally { if (signedIn && current === generation) logout.disabled = false; }
 });
 lock(true);
+
+
+const submissionSection = document.querySelector('#lesson-submission');
+let renderLessonSubmission;
+if (submissionSection) {
+  const base = '/academy/api/lessons/report-or-evidence/';
+  const submissionStatus = document.querySelector('#submission-status');
+  const completion = document.querySelector('#lesson-completion');
+  renderLessonSubmission = body => {
+    document.querySelector('#closing-check').hidden = !body.submitted;
+    document.querySelector('#community-share').hidden = !body.submitted;
+    completion.hidden = !body.completed_at;
+    completion.textContent = body.completed_at ? `Lesson 1 complete · ${new Date(body.completed_at).toLocaleDateString()}` : '';
+  };
+  async function request(path, body, result) {
+    const current = generation;
+    try {
+      const response = await fetch(base + path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) });
+      if (!signedIn || current !== generation) return null;
+      if (response.status === 401) { ended('Your session ended. Sign in again to recover your saved work.'); return null; }
+      if (response.status === 403) { result.textContent = 'Your Academy access is unavailable. Your saved work is retained; contact the owner.'; return null; }
+      if (response.status === 429) { result.textContent = 'Slow down, try again in a minute'; return null; }
+      if (response.status === 409) { result.textContent = 'Saved elsewhere. Reload to load the saved version before submitting.'; return null; }
+      if (response.status === 400) { const data = await response.json(); result.textContent = data.error === 'submission_incomplete' ? 'Not submitted: complete all three labels, reasons, the limit and both reflections.' : 'Not checked: this answer is too long or invalid.'; return null; }
+      if (!response.ok) throw new Error('request');
+      const data = await response.json();
+      return signedIn && current === generation ? data : null;
+    } catch { if (signedIn && current === generation) result.textContent = 'Not checked: try again'; return null; }
+  }
+  document.querySelectorAll('[data-check-id]').forEach(block => {
+    const id = block.dataset.checkId; const input = block.querySelector('input, select'); const result = block.querySelector('.check-result');
+    block.querySelector('details').addEventListener('toggle', e => { if (e.target.open && ready) recordHint(id); });
+    block.querySelector('.check-button').addEventListener('click', async () => {
+      if (!ready || !signedIn) return;
+      if (!input.value.trim()) { result.textContent = 'Not checked: enter an answer first.'; return; }
+      const data = await request('checks', { question_id: id, answer: input.value }, result);
+      if (data) { result.textContent = data.matched ? 'Matches' : 'Not yet: look again, or open the hint.'; recordCheck(id, input.value, data.matched); }
+    });
+  });
+  submissionSection.querySelectorAll('textarea:not([readonly])').forEach(el => el.addEventListener('input', changed));
+  document.querySelector('#submit-lesson').addEventListener('click', async () => {
+    if (!ready || !signedIn) return;
+    if (dirty || pending) { submissionStatus.textContent = 'Save work first, then submit.'; return; }
+    const d = collectProgress();
+    if (d.claims.some(c => !c.label || !c.reason.trim()) || !d.limit.trim() || !d.demonstrated.trim() || !d.revision.trim()) { submissionStatus.textContent = 'Not submitted: complete all three labels, reasons, the limit and both reflections.'; return; }
+    if (!confirm("Submitting keeps a frozen copy of this attempt and your two reflections with your account. Only the pilot owner (Karol) can read it. Docs and other agents can't. It is not shared with Community unless you choose to below.")) return;
+    const data = await request('submission', { draft_version: version }, submissionStatus);
+    if (data) { renderLessonSubmission(data); submissionStatus.textContent = 'Submitted. Now answer the closing evidence check.'; }
+  });
+  document.querySelector('#closing-button').addEventListener('click', async () => {
+    const input = document.querySelector('#closing-answer'); const result = document.querySelector('#closing-result');
+    if (!input.value.trim()) { result.textContent = 'Not checked: enter an answer first.'; return; }
+    const data = await request('closing-check', { answer: input.value }, result);
+    if (data) { result.textContent = data.satisfied ? 'Matches' : 'Not yet: look again, or open the hint.'; renderLessonSubmission(data); }
+  });
+  document.querySelector('#share-community').addEventListener('change', e => {
+    const text = document.querySelector('#share-text'); text.hidden = !e.target.checked;
+    text.value = e.target.checked ? `${document.querySelector('#answer-text').value}\nWhat I can now show: ${document.querySelector('#reflection-demonstrated').value}\nWhat I changed after feedback: ${document.querySelector('#reflection-revision').value}` : '';
+  });
+}
+async function loadSubmission() {
+  const current = generation;
+  try {
+    const response = await fetch('/academy/api/lessons/report-or-evidence/submission', { credentials: 'same-origin', cache: 'no-store' });
+    if (!signedIn || current !== generation) return;
+    if (response.status === 401) return ended('Your session ended. Sign in again to recover your saved work.');
+    if (response.status === 403) { document.querySelector('#submission-status').textContent = 'Your Academy access is unavailable. Your saved work is retained; contact the owner.'; return; }
+    if (response.ok) { const data = await response.json(); if (signedIn && current === generation) renderLessonSubmission(data); }
+  } catch { /* The draft remains available; retry after reload. */ }
+}
+
 if (signedIn) await load();
