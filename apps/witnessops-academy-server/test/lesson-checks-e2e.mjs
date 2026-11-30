@@ -27,7 +27,7 @@ let browser, stage = 'startup';
 const pass = (id, name) => { results.push({ id, name, result: 'PASS' }); console.log(`PASS L1 ${id} ${name}`); };
 const keys = [normalise('a · 02:07:51 utc'), normalise('14:05 · utc-6')];
 function noKeys(text) { const value = normalise(text); for (const key of keys) assert.ok(!value.includes(key), 'answer key exposed'); }
-const keyCheck = async l => noKeys(await l.innerText());
+const keyCheck = async l => { noKeys(await l.innerText()); for (const v of await l.evaluate(el => [...(el.matches('input,textarea,select') ? [el] : []), ...el.querySelectorAll('input,textarea,select')].map(x => x.value))) noKeys(v); };
 async function shot(page, locator, name) {
   for (const [label, width] of [['desktop', 1280], ['mobile', 390]]) {
     await page.setViewportSize({ width, height: 900 });
