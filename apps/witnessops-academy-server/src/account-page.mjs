@@ -12,7 +12,7 @@ export function registrationEnabled(value = 'false') {
 }
 
 // No name, email, subject, invitation bearer or lesson draft enters this shell.
-export function accountPage(session, { registration = false, admitted = false, communityUrl = null } = {}) {
+export function accountPage(session, { registration = false, admitted = false, communityUrl = null, completion = null } = {}) {
   const signIn = '/academy/auth/login?return=account';
   const entry = session
     ? '<p>Your WitnessOps account is ready. Choose where you want to go next.</p>'
@@ -28,7 +28,7 @@ ${registration ? '<p><a class="btn" id="create-account" href="/academy/auth/regi
 <title>Your account · WitnessOps Academy</title><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
 <body><header class="site"><a href="/">WitnessOps Academy</a></header><main class="col" id="main-content">
 <h1>Your WitnessOps account</h1><p id="account-status" role="status" aria-live="polite"></p>
-<div id="account-actions">${entry}${community}<section><h2>Academy lessons</h2>${lessons}
+<div id="account-actions">${entry}${community}<section><h2>Academy lessons</h2>${lessons}${completion?.completed_at ? `<p id="lesson-completion">Lesson 1 complete · <time datetime="${escape(new Date(completion.completed_at).toISOString())}">${escape(new Date(completion.completed_at).toISOString().slice(0, 10))} UTC</time></p>` : ''}
 <p>You can explore <a href="/lessons/reported-versus-saved/">Prepared Lesson 1</a> and the <a href="/workbook/">workbook</a> without an account. These previews do not save your work.</p></section></div>
 ${session ? `<p><button class="btn ghost" type="button" id="sign-out">Sign out</button></p><p id="signed-out-entry" hidden><a href="${signIn}">Sign in again</a></p>` : ''}
 <section><h2>Need help?</h2><p>Tell support which step you need help with. Choose what you share; never send passwords, verification links or recovery codes.</p>${supportLinks()}</section>

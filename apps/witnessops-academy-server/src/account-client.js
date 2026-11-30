@@ -1,3 +1,5 @@
+const completionTime = document.querySelector('#lesson-completion time');
+if (completionTime) completionTime.textContent = new Date(completionTime.dateTime).toLocaleDateString();
 const logout = document.querySelector('#sign-out');
 const status = document.querySelector('#account-status');
 const actions = document.querySelector('#account-actions');

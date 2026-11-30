@@ -30,6 +30,8 @@ import { env, list, secret, int, requireHttpsOrLoopback } from './env.mjs';
 import { chatPage, chatConnectionPage } from './chat-page.mjs';
 import { createChatStore } from './chat-store.mjs';
 import { chatLessonFromPath, createChatHandler } from './chat-http.mjs';
+import { lessonCheckRoute, createLessonCheckHandler, lessonSubmissionStatus } from './lesson-check-http.mjs';
+import { createCheckRateLimit } from './check-rate-limit.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const LESSON_JS = readFileSync(join(HERE, 'lesson-client.js'));
@@ -265,6 +267,8 @@ const handleChat = createChatHandler({
   hasAccess: owner => REQUIRES_GRANT ? hasApprovedFreeGrant(pool, { identityId: owner }) : Promise.resolve(true),
 });
 
+const handleLessonCheck = createLessonCheckHandler({ db: pool, getSession, hasAccess: owner => REQUIRES_GRANT ? hasApprovedFreeGrant(pool, { identityId: owner }) : Promise.resolve(true), csrfCheck: csrfOk, send, readBody, discardAfterResponse, log, limiter: createCheckRateLimit() });
+
 async function handle(req, res) {
   const url = new URL(req.url, ORIGIN);
   const p = url.pathname;
@@ -278,7 +282,12 @@ async function handle(req, res) {
   if (p === ACCOUNT_ROUTE && read) {
     const s = await getSession(req);
     const admitted = s && (!REQUIRES_GRANT || await hasApprovedFreeGrant(pool, { identityId: s.identity_id }));
-    return send(res, 200, accountPage(s, { registration: SELF_SERVICE_REGISTRATION, admitted, communityUrl: COMMUNITY_URL }));
+    let completion = null;
+    if (admitted) {
+      try { completion = await lessonSubmissionStatus(pool, s.identity_id); }
+      catch { log({ ev: 'lesson_status_unavailable' }); }
+    }
+    return send(res, 200, accountPage(s, { registration: SELF_SERVICE_REGISTRATION, admitted, communityUrl: COMMUNITY_URL, completion }));
   }
   if (p === '/academy/static/account.js' && read) {
     return send(res, 200, ACCOUNT_JS, { 'Content-Type': 'text/javascript; charset=utf-8' });
@@ -300,6 +309,8 @@ async function handle(req, res) {
     return send(res, 200, CHAT_CSS, { 'Content-Type': 'text/css; charset=utf-8' });
   }
   if (p === '/academy/connect/chatgpt' && read) return send(res, 200, chatConnectionPage());
+  const checkRoute = lessonCheckRoute(p);
+  if (checkRoute) return handleLessonCheck(req, res, checkRoute);
   const chatLesson = chatLessonFromPath(p);
   if (chatLesson) return handleChat(req, res, chatLesson);
 
