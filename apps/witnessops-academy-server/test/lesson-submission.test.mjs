@@ -12,7 +12,7 @@ function fixture() {
     state.sql.push(sql);
     if (sql.startsWith('SELECT content')) return { rows: state.draft ? [state.draft] : [] };
     if (sql.startsWith('SELECT submission')) return { rows: state.row ? [state.row] : [] };
-    if (sql.startsWith('SELECT completed_at, draft_version')) return { rows: state.row ? [state.row] : [] };
+    if (sql.startsWith('SELECT completed_at')) return { rows: state.row ? [state.row] : [] };
     if (sql.startsWith('SELECT submitted_at')) return { rows: state.row ? [state.row] : [] };
     if (sql.startsWith('INSERT INTO academy_lesson_submissions')) {
       state.inserts.push(params);

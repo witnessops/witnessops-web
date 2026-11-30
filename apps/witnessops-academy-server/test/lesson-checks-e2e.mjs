@@ -17,6 +17,7 @@ const BASE = '/academy/api/lessons/report-or-evidence';
 const WORKSHEET = '/academy/learn/report-or-evidence?format=worksheet';
 const EV = env('ACADEMY_TEST_EVIDENCE_DIR');
 mkdirSync(EV, { recursive: true });
+mkdirSync(join(EV, 'screens'), { recursive: true });
 const users = [[env('TEST_LEARNER_A_USERNAME'), secret('TEST_LEARNER_A_PASSWORD')], [env('TEST_LEARNER_B_USERNAME'), secret('TEST_LEARNER_B_PASSWORD')]];
 const db = new pg.Client({ host: env('ACADEMY_DB_HOST'), port: int('ACADEMY_DB_PORT', 5432), database: env('ACADEMY_DB_NAME'), user: env('ACADEMY_TEST_PGADMIN_USER', 'postgres'), password: secret('ACADEMY_TEST_PGADMIN_PASSWORD') });
 const results = [];
@@ -24,6 +25,15 @@ let browser, stage = 'startup';
 const pass = (id, name) => { results.push({ id, name, result: 'PASS' }); console.log(`PASS L1 ${id} ${name}`); };
 const keys = [normalise('a · 02:07:51 utc'), normalise('14:05 · utc-6')];
 function noKeys(text) { const value = normalise(text); for (const key of keys) assert.ok(!value.includes(key), 'answer key exposed'); }
+async function shot(page, locator, name) {
+  for (const [label, width] of [['desktop', 1280], ['mobile', 390]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await locator.scrollIntoViewIfNeeded();
+    noKeys(await locator.innerText());
+    await locator.screenshot({ path: join(EV, 'screens', `${name}-${label}-${width}.png`) });
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
 async function login(index, observe) {
   const context = await browser.newContext();
   const page = await context.newPage();
@@ -73,6 +83,7 @@ try {
   stage = 'AC3';
   await check.locator('input').fill('A · 02:07:51'); await check.locator('.check-button').click();
   await expect(check.locator('.check-result')).toHaveText('Not yet: look again, or open the hint.');
+  await shot(a.page, check, 'c-not-yet');
   pass('AC3', 'missing zone does not match');
   stage = 'AC4';
   const anonymous = await browser.newContext();
@@ -82,12 +93,13 @@ try {
   assert.equal((await anonymous.request.post(APP + BASE + '/checks', { data: { question_id: 're-i-1', answer: 'x' } })).status(), 401);
   pass('AC4', 'signed-out surfaces do not expose keys and checks require a session');
   stage = 'AC5';
-  await check.locator('details.check-hint summary').click(); await save(a.page);
+  await check.locator('details.check-hint summary').click(); await shot(a.page, a.page.locator('[data-check-section="III"]'), 'a-section-hint'); await save(a.page);
   assert.equal(JSON.parse((await draft(a.page)).content).checks['re-iii-1'].hint_used, true);
   pass('AC5', 'hint use is saved');
   stage = 'AC6';
   const second = a.page.locator('[data-check-id="re-iii-2"]');
   await second.locator('input').fill('2'); await second.locator('.check-button').click(); await expect(second.locator('.check-result')).toHaveText('Matches');
+  await shot(a.page, second, 'b-matches');
   await a.page.locator('#reflection-demonstrated').fill('Synthetic demonstration'); await a.page.locator('#reflection-revision').fill('Synthetic revision'); await save(a.page);
   await a.page.reload(); await expect(a.page.locator('#progress-status')).toContainText('loaded');
   await expect(check.locator('input')).toHaveValue('A · 02:07:51'); await expect(second.locator('input')).toHaveValue('2');
@@ -101,6 +113,7 @@ try {
   await a.page.locator('#honest-limit').fill('Synthetic limit'); await a.page.locator('#reflection-revision').fill(''); await save(a.page);
   await a.page.locator('#submit-lesson').click(); await expect(a.page.locator('#submission-status')).toContainText('Not submitted:');
   await a.page.locator('#reflection-revision').fill('Synthetic revision'); await save(a.page);
+  await shot(a.page, a.page.locator('#lesson-submission'), 'd-reflections-submit');
   a.page.once('dialog', d => d.accept()); await a.page.locator('#submit-lesson').click(); await expect(a.page.locator('#submission-status')).toContainText('Submitted.');
   let rows = (await db.query('SELECT submission, completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows;
   assert.equal(rows.length, 1); assert.deepEqual(Object.keys(JSON.parse(rows[0].submission)).sort(), ['claims', 'demonstrated', 'limit', 'revision']);
@@ -111,11 +124,11 @@ try {
   await a.page.locator('#closing-answer').fill('A · done 02:07:51 UTC'); await a.page.locator('#closing-button').click(); await expect(a.page.locator('#closing-result')).toHaveText('Matches');
   assert.ok((await db.query('SELECT completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0].completed_at);
   const before = (await db.query('SELECT closing_answer, closing_attempts, completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0];
-  assert.deepEqual(await post(a.page, BASE + '/submission', { draft_version: (await draft(a.page)).version }), { status: 409, body: { error: 'already_completed' } });
-  assert.deepEqual(await post(a.page, BASE + '/closing-check', { answer: 'C · none provided' }), { status: 409, body: { error: 'already_completed' } });
+  assert.deepEqual(await post(a.page, '/submission', { draft_version: (await draft(a.page)).version }), { status: 409, body: { error: 'already_completed' } });
+  assert.deepEqual(await post(a.page, '/closing-check', { answer: 'C · none provided' }), { status: 409, body: { error: 'already_completed' } });
   assert.deepEqual((await db.query('SELECT closing_answer, closing_attempts, completed_at FROM academy_lesson_submissions WHERE owner_id=$1', [a.owner])).rows[0], before);
   await a.page.reload(); await expect(a.page.locator('#lesson-completion')).toContainText('Lesson 1 complete');
-  const account = await a.context.newPage(); await account.goto(APP + '/academy/account'); await expect(account.locator('body')).toContainText('Lesson 1 complete'); await account.close();
+  const account = await a.context.newPage(); await account.goto(APP + '/academy/account'); await expect(account.locator('body')).toContainText('Lesson 1 complete'); await shot(account, account.locator('body'), 'e-account-completion'); await account.close();
   pass('AC8', 'closing check establishes completion on worksheet and account');
   stage = 'AC9';
   const b = await login(1); const bDraft = await draft(b.page); content = JSON.parse(bDraft.content); content.completed = true; content.satisfied = true; content.matched = true;

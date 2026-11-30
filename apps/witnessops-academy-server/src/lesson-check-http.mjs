@@ -52,7 +52,7 @@ export function createLessonCheckHandler({ db, getSession, hasAccess, csrfCheck,
         const result = await db.query(`INSERT INTO academy_lesson_submissions (owner_id, lesson_id, lesson_version, submission, draft_version) VALUES ($1,'report-or-evidence',$2,$3,$4)
           ON CONFLICT (owner_id, lesson_id) DO UPDATE SET lesson_version=EXCLUDED.lesson_version, submission=EXCLUDED.submission, draft_version=EXCLUDED.draft_version, submitted_at=now(), closing_answer=NULL, closing_satisfied=false, closing_attempts=0, closing_satisfied_at=NULL WHERE academy_lesson_submissions.draft_version <= EXCLUDED.draft_version AND academy_lesson_submissions.completed_at IS NULL RETURNING submitted_at, closing_satisfied, completed_at, lesson_version`, [owner, LESSON_CHECK_VERSION, frozen, body.draft_version]);
         if (!result.rows.length) {
-          const existing = (await db.query("SELECT completed_at, draft_version FROM academy_lesson_submissions WHERE owner_id=$1 AND lesson_id='report-or-evidence'", [owner])).rows[0];
+          const existing = (await db.query("SELECT completed_at FROM academy_lesson_submissions WHERE owner_id=$1 AND lesson_id='report-or-evidence'", [owner])).rows[0];
           return send(res, 409, { error: existing?.completed_at ? 'already_completed' : 'submission_newer' });
         }
         log({ ev: 'lesson_submitted', identity: owner });
