@@ -62,7 +62,7 @@ export function invitationPage(session, { denied = false, failed = false, lesson
   const community = session && communityUrl
     ? `<p><a id="community-link" class="btn ghost" href="${communityUrl.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')}" target="_blank" rel="noopener noreferrer">Community (opens in a new tab)</a></p>` : '';
   const status = failed ? 'Invitation not accepted. Sign in with the invited account and reopen the original link. Expired, revoked or used invitations need a new invitation from the owner.'
-    : denied ? 'You need an owner-approved pilot place to use saved lessons. Sign-in alone does not grant access. Your previously saved work is retained.'
+    : denied ? `You need an owner-approved pilot place to use saved lessons. Sign-in alone does not grant access. ${session ? 'Your previously saved work is retained.' : 'Sign in with your invited account to see your saved work.'}`
       : 'Open your invitation link to accept your free pilot place.';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your Academy invitation · WitnessOps Academy</title><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
