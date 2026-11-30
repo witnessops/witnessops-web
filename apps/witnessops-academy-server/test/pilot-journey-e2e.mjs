@@ -9,11 +9,13 @@ import pg from 'pg';
 import { chromium, expect } from '@playwright/test';
 import { env, secret, int } from '../src/env.mjs';
 import { createInvitationBatch, revokeInvitation, revokeFreeGrant, renderCapturedInvitationEmail } from '../src/pilot-invitations.mjs';
+import { uiShots } from './ui-shots.mjs';
 
 if (process.env.ACADEMY_E2E !== '1' || process.env.ACADEMY_INVITATIONS_DISPOSABLE !== '1') throw new Error('Explicit disposable invitation journey required');
 const APP = env('ACADEMY_TEST_APP_URL');
 if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(APP).hostname)) throw new Error('Loopback synthetic journey only');
 const EV = env('ACADEMY_TEST_EVIDENCE_DIR');
+const UI = join(EV, 'ui');
 mkdirSync(EV, { recursive: true });
 const users = [
   [env('TEST_LEARNER_A_USERNAME'), secret('TEST_LEARNER_A_PASSWORD')],
@@ -102,6 +104,8 @@ try {
   }
   const original = (await db.query('SELECT owner_id, lesson_id, content, version FROM academy_lesson_drafts WHERE owner_id=ANY($1::uuid[]) ORDER BY owner_id,lesson_id', [[a.identity.id, b.identity.id]])).rows;
   pass('sign-in without a grant denies both protected lessons and draft endpoints');
+  await a.page.goto(APP + '/academy/learn/report-or-evidence'); await expect(a.page.locator('#invitation-status')).toContainText('Sign-in alone does not grant access'); await uiShots(a.page, UI, '403-signed-in');
+  { const anon = await browser.newContext(); const p = await anon.newPage(); const r = await p.goto(APP + '/academy/learn/report-or-evidence'); assert.equal(r.status(), 403); await expect(p.locator('#invitation-status')).toBeVisible(); await uiShots(p, UI, '403-signed-out'); await anon.close(); }
 
   const revoked = await invite(a.identity);
   await revokeInvitation(db, { invitationId: revoked.invitationId, administratorReference: refs.administratorReference });
