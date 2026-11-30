@@ -72,8 +72,14 @@ function assertTruthfulSitemap(xml, label) {
     xml,
     /<loc>https:\/\/witnessops\.com\/reviews\/external-attack-surface-review<\/loc>/,
   );
+  for (const route of ["/catalog", "/pl/catalog"]) {
+    assert.match(
+      xml,
+      new RegExp(`<loc>https://witnessops\\.com${route}</loc>`),
+      `${label} must include the approved service catalogue ${route}`,
+    );
+  }
   for (const route of [
-    "/catalog",
     "/catalog/offsec-external-exposure",
     "/catalog/workflows",
     "/catalog/professional-public-footprint-audit",

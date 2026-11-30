@@ -1,4 +1,5 @@
 import { EXTERNAL_ATTACK_SURFACE_OFFER, PUBLIC_AGENT_ACTION_OFFER } from "../apps/witnessops-web/src/lib/commercial-truth";
+import { productContactSubject, publicContactMailto } from "../apps/witnessops-web/src/lib/public-contact";
 
 type FetchLike = (
   input: string,
@@ -67,6 +68,56 @@ const serviceMarkers = (locale: "en" | "pl") => [
   "offerId=agent-action-security-review",
 ];
 
+const catalogueMarkers = (locale: "en" | "pl") => [
+  "WitnessOps Agent Engineering",
+  "AI Agent Architecture Review",
+  "AI Agent Implementation Sprint",
+  "AI Agent Infrastructure",
+  "€750",
+  "€1,500",
+  "€5,000+",
+  'data-engineering-offer="ai-agent-architecture-review"',
+  'data-engineering-offer="ai-agent-implementation-sprint"',
+  'data-engineering-offer="ai-agent-infrastructure"',
+  ...["AI Agent Architecture Review", "AI Agent Implementation Sprint", "AI Agent Infrastructure"].map(
+    name => `href="${publicContactMailto(productContactSubject(name))}"`,
+  ),
+  ...(locale === "en" ? [
+    "AI agent services",
+    "Architecture, implementation and infrastructure for business automation. Security testing for an agent action.",
+    "Assess an existing agent or planned automation. Deliver architecture, security boundaries and an implementation roadmap.",
+    "Build one working business automation with integrations, approval controls, execution evidence and documentation.",
+    "Implement bounded agent execution infrastructure, MCP integrations, identity, permissions and operational monitoring.",
+    "1–2 working days",
+    "5 working days · proposed scope",
+    "Individually scoped",
+    "All prices are proposed, excluding VAT.",
+    "Email about this service",
+    "Test one consequential action before launch or handover.",
+    "Request a security assessment",
+    'href="/reviews/agent-action-security-review"',
+  ] : [
+    "Usługi dla agentów AI",
+    "Architektura, wdrożenia i infrastruktura automatyzacji biznesowej. Testy bezpieczeństwa działania agenta.",
+    "Ocena istniejącego agenta lub planowanej automatyzacji. Otrzymasz architekturę, granice bezpieczeństwa i plan wdrożenia.",
+    "Budowa jednej działającej automatyzacji biznesowej z integracjami, kontrolą zatwierdzeń, dowodami wykonania i dokumentacją.",
+    "Wdrożenie infrastruktury wykonawczej agentów z określonymi granicami działania, integracji MCP, tożsamości, uprawnień i monitoringu operacyjnego.",
+    "1–2 dni robocze",
+    "5 dni roboczych · proponowany zakres",
+    "Zakres ustalany indywidualnie",
+    "Wszystkie ceny są proponowane, bez VAT.",
+    "Zapytaj e-mailem",
+    "Sprawdź jedno istotne działanie przed uruchomieniem lub przekazaniem agenta.",
+    "Zapytaj o ocenę bezpieczeństwa",
+    'href="/pl/reviews/agent-action-security-review"',
+  ]),
+  'data-buyer-service="agent-action-security-review"',
+  PUBLIC_AGENT_ACTION_OFFER.name[locale],
+  PUBLIC_AGENT_ACTION_OFFER.price[locale],
+  PUBLIC_AGENT_ACTION_OFFER.timing[locale],
+  "offerId=agent-action-security-review",
+];
+
 export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
   {
     path: "/",
@@ -132,14 +183,13 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
   },
   {
     path: "/catalog",
-    requiredMarkers: serviceMarkers("en"),
+    requiredMarkers: catalogueMarkers("en"),
     prohibitedMarkers: ["€2,500 fixed", "Read, inspect, reconstruct and report only",
       "Agent Risk &amp; Control Review",
       "Agent Risk & Control Review",
       "From €1,500",
       "from €1,500",
-      "€1,500",
-      "€1 500",
+      'data-buyer-service="agent-tools-access-review"',
       "Pilot (entry)",
       "Access Removal Proof",
       "10-Server Security Pilot",
@@ -448,19 +498,15 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
   },
   {
     path: "/pl/catalog",
-    requiredMarkers: [
-      PUBLIC_AGENT_ACTION_OFFER.name.pl,
-      PUBLIC_AGENT_ACTION_OFFER.price.pl,
-      PUBLIC_AGENT_ACTION_OFFER.timing.pl,
-      "Zapytaj o ocenę bezpieczeństwa",
-      "offerId=agent-action-security-review",
-    ],
+    requiredMarkers: catalogueMarkers("pl"),
     prohibitedMarkers: ["€2,500 fixed", "Read, inspect, reconstruct and report only",
       "Co się wydarzyło?",
       "Agent Risk &amp; Control Review",
       "Agent Risk & Control Review",
       "Od 6 500 zł",
-      "€1 500",
+      "Od €1 500",
+      "Od €1,500",
+      'data-buyer-service="agent-tools-access-review"',
       "engage@witnessops.com",
       "gwarantujemy zatwierdzenie",
       "certyfikujemy zgodność",

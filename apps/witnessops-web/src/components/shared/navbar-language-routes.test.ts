@@ -10,7 +10,7 @@ import {
 } from "./public-nav-groups";
 
 const navbar = readFileSync(resolve(__dirname, "navbar.tsx"), "utf-8");
-test("primary navigation exposes the current review and exploration groups with direct Docs", () => {
+test("primary navigation exposes the service catalogue and exploration groups with direct Docs", () => {
   assert.equal(PUBLIC_SERVICE_DISCOVERY_ENABLED, true);
   for (const groups of [PUBLIC_NAV_GROUPS, POLISH_NAV_GROUPS]) {
     const destinations = groups.flatMap((group) => group.links.map((link) => link.href));
@@ -19,7 +19,7 @@ test("primary navigation exposes the current review and exploration groups with 
   }
   assert.deepEqual(PUBLIC_NAV_LINKS.map((link) => [link.label, link.href]), [["Docs", "/docs"]]);
   assert.deepEqual(PUBLIC_NAV_GROUPS.map((group) => [group.label, group.links.map((link) => link.href)]), [
-    ["The review", ["/reviews/agent-action-security-review", "/how-it-works", "/review/sample-cases", "/review/request"]],
+    ["Services", ["/catalog", "/reviews/agent-action-security-review", "/how-it-works", "/review/sample-cases", "/review/request"]],
     ["Explore", [ACADEMY_PUBLIC_HREF, COMMUNITY_PUBLIC_HREF, "/chronicles", "/research", "/company", "/security"]],
   ]);
   const destinations = PUBLIC_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href));
@@ -52,7 +52,7 @@ test("shared navigation preserves Polish destinations and labels English-only co
   assert.match(navbar, /href: POLISH_PUBLIC_NAV\.cta\.href/);
   assert.deepEqual(POLISH_NAV_LINKS.map((link) => link.href), ["/pl/docs"]);
   assert.deepEqual(POLISH_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href)), [
-    "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases", "/pl/review/request",
+    "/pl/catalog", "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases", "/pl/review/request",
     ACADEMY_PUBLIC_HREF, COMMUNITY_PUBLIC_HREF, "/chronicles", "/research", "/pl/company", "/pl/security",
   ]);
   for (const group of POLISH_NAV_GROUPS) {

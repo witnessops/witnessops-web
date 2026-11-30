@@ -39,8 +39,8 @@ type FooterLink = { label: string; href: string };
 type FooterGroup = { id: string; label: string; links: FooterLink[] };
 
 /**
- * Footer after the 2026-11-13 cleanup and footer bundle B: one review, one request
- * action, company links (About became Docs), a "Tested on agents built with" strip
+ * Service discovery, the security-review request action, company links,
+ * a "Tested on agents built with" strip
  * and a legal line. Dark only, so there is no theme control. Press material lives
  * on the Company details page.
  */
@@ -50,7 +50,8 @@ const FOOTER_COPY = {
     cta: "Request a security assessment",
     emailLead: "or email",
     groups: [
-      { id: "footer-review-heading", label: "The review", links: [
+      { id: "footer-review-heading", label: "Services", links: [
+        { label: "Service catalogue", href: "/catalog" },
         { label: PUBLIC_AGENT_ACTION_OFFER.name.en, href: "/reviews/agent-action-security-review" },
         { label: "How it works", href: "/how-it-works" },
         { label: "Examples", href: "/review/sample-cases" },
@@ -79,7 +80,8 @@ const FOOTER_COPY = {
     cta: "Zapytaj o ocenę bezpieczeństwa",
     emailLead: "Lub napisz:",
     groups: [
-      { id: "footer-review-heading", label: "Przegląd", links: [
+      { id: "footer-review-heading", label: "Usługi", links: [
+        { label: "Katalog usług", href: "/pl/catalog" },
         { label: PUBLIC_AGENT_ACTION_OFFER.name.pl, href: "/pl/reviews/agent-action-security-review" },
         { label: "Podejście", href: "/pl/why-witnessops" },
         { label: "Przykłady (EN)", href: "/review/sample-cases" },

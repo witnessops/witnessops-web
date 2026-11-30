@@ -6,6 +6,8 @@ import { canonicalUrl } from "@/lib/public-seo";
 import { WITHDRAWN_OFFER_PATHS, WITHDRAWN_SAMPLE_PATHS } from "@/lib/withdrawn-offer-routes";
 
 const REQUIRED_PUBLIC_SITEMAP_ROUTES = [
+  "/catalog",
+  "/pl/catalog",
   "/pl/reviews",
   "/pl/reviews/agent-action-security-review",
   "/reviews/agent-action-security-review",
@@ -38,8 +40,6 @@ const EXCLUDED_SITEMAP_ROUTES = [
   "/pricing",
   "/review/withdrawn-sample",
   "/pl/review/withdrawn-sample",
-  "/catalog",
-  "/pl/catalog",
   "/pl/catalog/offsec-external-exposure",
   "/catalog/offsec-external-exposure",
   "/reviews/external-attack-surface-review",

@@ -30,9 +30,10 @@ export function publicServiceLinks(locale: "en" | "pl", enabled: boolean = PUBLI
 export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [
   {
     id: "review",
-    label: "The review",
-    description: "One action. Clear findings.",
+    label: "Services",
+    description: "Agent engineering and security testing.",
     links: [
+      { label: "Service catalogue", href: "/catalog", description: "Architecture, implementation, infrastructure and security testing." },
       { label: "AI Agent Red Teaming", href: "/reviews/agent-action-security-review", description: "What the review covers and delivers." },
       { label: "How it works", href: "/how-it-works", description: "From the first conversation to the findings." },
       { label: "Examples", href: "/review/sample-cases", description: "Published samples and their evidence." },
@@ -59,9 +60,10 @@ export const PUBLIC_NAV_LINKS = [{ label: "Docs", href: "/docs" }] as const;
 export const POLISH_NAV_GROUPS: readonly PublicNavGroup[] = [
   {
     id: "review",
-    label: "Przegląd",
-    description: "Jedno działanie. Jasne ustalenia.",
+    label: "Usługi",
+    description: "Wdrożenia agentów i testy bezpieczeństwa.",
     links: [
+      { label: "Katalog usług", href: "/pl/catalog", description: "Architektura, wdrożenia, infrastruktura i testy bezpieczeństwa." },
       { label: "Red teaming agentów AI", href: "/pl/reviews/agent-action-security-review", description: "Zakres przeglądu i materiały, które otrzymasz." },
       { label: "Podejście", href: "/pl/why-witnessops", description: "Od pierwszej rozmowy do ustaleń." },
       { label: "Przykłady (EN)", href: "/review/sample-cases", description: "Opublikowane przykłady i materiały do sprawdzenia." },

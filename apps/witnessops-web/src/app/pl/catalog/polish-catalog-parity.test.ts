@@ -25,9 +25,9 @@ const expectedOrder = [
   "professional-public-footprint-audit",
 ];
 
-test("English and Polish catalogue pages render one shared offer contract", () => {
-  assert.match(englishPage, /BuyerCatalogue locale="en"/);
-  assert.match(polishPage, /<BuyerCatalogue locale="pl" \/>/);
+test("English and Polish catalogue pages share the service presentation while preserving historical review records", () => {
+  assert.match(englishPage, /ServiceCatalogue locale="en"/);
+  assert.match(polishPage, /<ServiceCatalogue locale="pl" \/>/);
   assert.equal(BUYER_SERVICES.length, 10);
   assert.deepEqual(BUYER_SERVICES.map((service) => service.id), expectedOrder);
   assert.ok(!BUYER_SERVICES.some((service) => service.productId === "OFFSEC-PILOT"));
