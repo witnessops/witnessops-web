@@ -36,6 +36,14 @@ decisions, the learner is offered one supported final choice with explicit
 coaching; choosing it completes the exercise with `coached: true`. This is
 practice completion, not a certification or a report about real infrastructure.
 
+Completed Lesson 1 chat practice leads to the worksheet's own exercise at
+`/academy/learn/report-or-evidence?format=worksheet#exercise`. The chat case and
+worksheet example are separate. Chat completion saves the practice decisions;
+it does not mark Lesson 1 complete on the account. That status still requires
+the worksheet submission and a matching closing evidence check. The shared
+web/MCP transcript describes practice completion, while the existing chat API
+states, draft keys and `next_lesson_id` remain compatible.
+
 `/academy/connect/chatgpt` provides setup instructions for the existing `/mcp`
 resource. It does not claim an installed plugin or a live accepted connection.
 For ChatGPT Business, a workspace owner or administrator must add the custom MCP
@@ -303,6 +311,13 @@ The separate two-learner Keycloak/PostgreSQL journey still verifies the full flo
 The worksheet uses grant-gated checks and an explicit submission followed by a closing evidence check. The server stores a frozen exercise and reflections in `academy_lesson_submissions`; completion is decided by the closing check, not by draft content. Only the learner's status is returned to the learner. The pilot owner can inspect submissions through the read-only `db/operator-lesson-submissions.sql` listing, mapping identity UUIDs through their own invitation records. No agent role is granted access (D3). OQ4 decision (relayed by Sovereign, 2026-11-30): the learner's own ChatGPT/MCP connector keeps read/write access to that learner's own draft only (including checks and reflections); it never reads or writes this submission/completion store, which has no `academy_mcp`/`academy_mcp_business` grant and is stripped again by the reconcile scripts. Migration 006 awaits security review and separate production authorization.
 
 After completion the submission and closing evidence are frozen; further submit or closing-check requests get 409 already_completed (deviation from SPEC A6 resubmission, per Security L-1).
+
+Check feedback belongs to the exact submitted answer. Editing a quick-check
+answer clears its displayed and saved result, retaining attempt and hint history;
+its existing nullable `last_checked_at` stays null until that answer is checked.
+Late or out-of-order feedback cannot label a newer answer. Closing checks run one
+at a time: their server completion remains authoritative, while answer feedback
+is shown only beside the answer that was checked.
 
 
 Lesson 1 checks read `ACADEMY_LESSON1_KEY_PATH` at server startup. JSON keys contain `schema: 1`, `kind` (`real` or `synthetic`), `lesson_version`, `checks` mapping every ID to accepted whole-answer strings, and `closing` accepted strings. Optional `not_yet` maps IDs or `closing` to rejected examples; optional `source` is text. Each check has 1–20 forms, closing 1–40, each single-line form 1–120 characters. Missing, unreadable or invalid keys make checks unavailable while saving and submission remain available. Keep the real key only on the server with `chmod 600`, never in the repository, CI, or artifacts. CI uses the synthetic fixture.

@@ -97,8 +97,8 @@ test("English and Polish footers list the agent review and the footer-linked pag
   assert.equal(enHrefs.includes("/reviews/external-attack-surface-review"), false);
   assert.equal(plHrefs.includes("/pl/reviews/external-attack-surface-review"), false);
   assert.equal(enHrefs.includes(EXTERNAL_ATTACK_SURFACE_OFFER.route.en), false);
-  assert.equal(enHrefs.includes("/research"), false);
-  assert.equal(plHrefs.includes("/research"), false);
+  assert.equal(enHrefs.filter(href => href === "/research").length, 1);
+  assert.equal(plHrefs.filter(href => href === "/research").length, 1);
   assert.ok(enHrefs.includes("/review/sample-cases"));
   assert.ok(plHrefs.includes("/review/sample-cases"));
   for (const retired of ["/verify", "/pl/verify", "/pricing", "/reviews", "/about", "/docs/assistant", "/media-kit", "/pl/media-kit", "/check", "/early-access"]) {

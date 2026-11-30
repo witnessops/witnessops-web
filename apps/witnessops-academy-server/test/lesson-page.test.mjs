@@ -60,8 +60,8 @@ test('public onboarding separates invitation access, saved lessons and unsaved p
   assert.match(home, /href="\/#support">Help/);
   assert.match(home, /id="support"/);
   assert.match(home, /Creating an account or signing in does not grant lesson access/);
-  assert.match(home, /prepared lesson and workbook do not save your work/);
-  assert.match(home, /Saving work does not send it to support/);
+  assert.match(home, /href="\/lessons\/reported-versus-saved\/">Prepared Lesson 1: cases A–D<\/a> or the <a href="\/workbook\/">printable workbook<\/a>\. These are separate, unsaved previews/);
+  assert.match(home, /Saving work does not send it for review or to support/);
   assert.match(home, /href="https:\/\/witnessops\.com\/support#support-request" target="_blank" rel="noopener noreferrer"/);
   assert.doesNotMatch(home, /There are no accounts|existing conversation|then reads your attempt/);
 });

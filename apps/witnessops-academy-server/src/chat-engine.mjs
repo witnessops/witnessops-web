@@ -336,8 +336,10 @@ function reconstruct(state) {
       if (selected.id === boundary.correct) {
         record = boundary.record;
         const coachingNote = coached ? 'Completed with coaching: you reviewed the supported boundary and chose the guided decision.\n\n' : '';
-        messages.push(say(`${coachingNote}${boundary.explanation}\n\nDone is a claim. Evidence sets the limit. Acceptance is your decision.\n\nSimulated exercise completed; no real infrastructure was tested and no certification was awarded.`,
-          { heading: `Lesson ${lesson(state.lesson_id).position} completed${coached ? ' with coaching' : ''}`, record }));
+        const worksheetNext = state.lesson_id === 'report-or-evidence'
+          ? '\n\nTo complete Lesson 1 on your account, work through the worksheet’s separate example, submit it and pass the closing evidence check.' : '';
+        messages.push(say(`${coachingNote}${boundary.explanation}\n\nDone is a claim. Evidence sets the limit. Acceptance is your decision.\n\nSimulated exercise completed; no real infrastructure was tested and no certification was awarded.${worksheetNext}`,
+          { heading: `Practice exercise complete${coached ? ' with coaching' : ''}`, record }));
         stage = 'complete';
       } else {
         const nextStep = index + 1 < CHAT_COACHING_THRESHOLD

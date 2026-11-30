@@ -53,6 +53,7 @@ function clearConversation() {
   byId('decision-prompt').textContent = '';
   conversation.hidden = decision.hidden = complete.hidden = true;
   byId('next-lesson').hidden = true;
+  if (byId('worksheet-entry')) byId('worksheet-entry').hidden = false;
   byId('lesson-progress').value = 0;
   byId('step-label').textContent = '3 decisions';
 }
@@ -165,7 +166,7 @@ function render(value, focus = false) {
   progress.max = value.progress.total;
   progress.value = value.progress.current;
   progress.textContent = `${value.progress.current} of ${value.progress.total} decisions`;
-  byId('step-label').textContent = value.status === 'completed' ? 'Complete'
+  byId('step-label').textContent = value.status === 'completed' ? 'Practice complete'
     : `Decision ${value.progress.current} of ${value.progress.total}`;
   choices.replaceChildren(node('legend', 'visually-hidden', 'Choose your judgment'));
   byId('decision-prompt').textContent = value.prompt;
@@ -188,12 +189,17 @@ function render(value, focus = false) {
   const finished = value.status === 'completed';
   decision.hidden = finished || value.choices.length === 0;
   complete.hidden = !finished;
+  if (byId('worksheet-entry')) byId('worksheet-entry').hidden = finished;
   byId('final-record').replaceChildren();
   const recordAlreadyShown = JSON.stringify(value.messages.at(-1)?.record) === JSON.stringify(value.decision_record);
   if (finished && value.decision_record?.length && !recordAlreadyShown) byId('final-record').append(recordTable(value.decision_record));
   const next = byId('next-lesson');
   next.hidden = true;
-  if (finished && lessonIds.includes(value.next_lesson_id) && value.next_lesson_id !== lessonId) {
+  if (finished && lessonId === 'report-or-evidence') {
+    next.href = '/academy/learn/report-or-evidence?format=worksheet#exercise';
+    next.replaceChildren(document.createTextNode('Continue to worksheet '), node('span', '', '→'));
+    next.hidden = false;
+  } else if (finished && lessonIds.includes(value.next_lesson_id) && value.next_lesson_id !== lessonId) {
     next.href = `/academy/learn/${value.next_lesson_id}`;
     next.replaceChildren(document.createTextNode(value.next_lesson_id === 'same-scope' ? 'Continue to Lesson 2 ' : 'Continue to Lesson 1 '), node('span', '', '→'));
     next.hidden = false;
@@ -244,7 +250,7 @@ async function load() {
     pending = null;
     ready = true;
     render(value);
-    status.textContent = value.status === 'completed' ? 'Your completed exercise is saved to your Academy account.'
+    status.textContent = value.status === 'completed' ? 'Your completed practice is saved to your Academy account.'
       : value.status === 'review_required' ? 'Your attempt is saved. Review the feedback before continuing your learning.'
         : 'Your saved lesson is ready. Continue with the next decision.';
   } catch {
@@ -300,7 +306,7 @@ async function write() {
     pending = null;
     ready = true;
     render(value, true);
-    status.textContent = value.status === 'completed' ? 'Exercise complete. Your decision record is saved.'
+    status.textContent = value.status === 'completed' ? 'Practice complete. Your decision record is saved.'
       : value.status === 'review_required' ? 'Your attempt is saved. Review the feedback before continuing your learning.'
         : 'Saved to your Academy account. You can leave and return.';
   } catch {

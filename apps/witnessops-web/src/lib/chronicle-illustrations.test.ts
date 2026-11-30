@@ -10,9 +10,10 @@ import { ChronicleBody } from "@/components/marketing/chronicle-body";
 import { getChronicleArtwork } from "@/lib/chronicle-illustrations";
 import { ALL_CHAPTERS, chronicleBodySource } from "@/lib/chronicles";
 
-const illustratedChapters = ALL_CHAPTERS.filter((chapter) => chapter.id !== "007");
+const illustratedChapters = ALL_CHAPTERS;
 
 function bodyIllustrationCount(id: string): number {
+  if (id === "007") return 3;
   return id === "006" ? 5 : 4;
 }
 
@@ -45,7 +46,7 @@ test("supplied Chronicle artwork preserves its image bytes, dimensions and illus
       assert.equal(size.width, image.width);
       assert.equal(size.height, image.height);
       assert.match(image.alt, /^Illustrative artwork:/);
-      assert.ok(image.caption.length > 0);
+      assert.ok(image === artwork.hero || image.caption.length > 0);
     }
   }
 });

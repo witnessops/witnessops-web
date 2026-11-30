@@ -1,4 +1,4 @@
-import { collectProgress, restoreProgress, clearPageState, recordCheck, recordHint } from '/lesson.mjs';
+import { collectProgress, restoreProgress, clearPageState, recordCheck, recordCheckEdit, recordHint } from '/lesson.mjs';
 import { parseProgress } from '/lesson-progress.mjs';
 
 const form = document.querySelector('#lesson-form');
@@ -223,31 +223,43 @@ if (submissionSection) {
     completion.replaceChildren();
     if (body.completed_at) { const date = document.createElement('span'); date.className = 'mono-date'; date.textContent = new Date(body.completed_at).toISOString().slice(0, 10) + ' UTC'; completion.append('Lesson 1 complete · ', date); }
   };
-  async function request(path, body, result) {
+  async function request(path, body, result, isCurrent = () => true) {
     const current = generation;
+    const active = () => signedIn && current === generation && isCurrent();
     delete result.dataset.result;
     try {
       const response = await fetch(base + path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) });
       if (!signedIn || current !== generation) return null;
       if (response.status === 401) { ended('Your session ended. Sign in again to recover your saved work.'); return null; }
+      if (!isCurrent()) return null;
       if (response.status === 403) { result.textContent = 'Your Academy access is unavailable. Your saved work is retained; contact the owner.'; return null; }
-      if (response.status === 503) { const data = await response.json(); if (data.error === 'checks_unavailable') { result.textContent = 'Checks are unavailable right now. Your saved work is kept.'; return null; } throw new Error('request'); }
+      if (response.status === 503) { const data = await response.json(); if (!active()) return null; if (data.error === 'checks_unavailable') { result.textContent = 'Checks are unavailable right now. Your saved work is kept.'; return null; } throw new Error('request'); }
       if (response.status === 429) { result.textContent = 'Slow down, try again in a minute'; return null; }
-      if (response.status === 409) { const data = await response.json(); result.textContent = data.error === 'already_completed' ? 'Lesson 1 is already complete. Your completed submission is kept.' : data.error === 'submission_changed' ? 'Your submission changed. Reload, then try the closing check again.' : 'Saved elsewhere. Reload to load the saved version before submitting.'; return null; }
-      if (response.status === 400) { const data = await response.json(); result.textContent = data.error === 'submission_incomplete' ? 'Not submitted: complete all three labels, reasons, the limit and both reflections.' : 'Not checked: this answer is too long or invalid.'; return null; }
+      if (response.status === 409) { const data = await response.json(); if (!active()) return null; result.textContent = data.error === 'already_completed' ? 'Lesson 1 is already complete. Your completed submission is kept.' : data.error === 'submission_changed' ? 'Your submission changed. Reload, then try the closing check again.' : 'Saved elsewhere. Reload to load the saved version before submitting.'; return null; }
+      if (response.status === 400) { const data = await response.json(); if (!active()) return null; result.textContent = data.error === 'submission_incomplete' ? 'Not submitted: complete all three labels, reasons, the limit and both reflections.' : 'Not checked: this answer is too long or invalid.'; return null; }
       if (!response.ok) throw new Error('request');
       const data = await response.json();
-      return signedIn && current === generation ? data : null;
-    } catch { if (signedIn && current === generation) result.textContent = 'Not checked: try again'; return null; }
+      return active() ? data : null;
+    } catch { if (active()) result.textContent = 'Not checked: try again'; return null; }
   }
   document.querySelectorAll('[data-check-id]').forEach(block => {
     const id = block.dataset.checkId; const input = block.querySelector('input, select'); const result = block.querySelector('.check-result');
+    let revision = 0;
+    input.addEventListener('input', () => {
+      revision += 1;
+      delete result.dataset.result;
+      result.textContent = '';
+      if (ready && signedIn && !differentFormat) recordCheckEdit(id, input.value);
+    });
     block.querySelector('details').addEventListener('toggle', e => { if (e.target.open && ready) recordHint(id); });
     block.querySelector('.check-button').addEventListener('click', async () => {
       if (!ready || !signedIn) return;
-      if (!input.value.trim()) { delete result.dataset.result; result.textContent = 'Not checked: enter an answer first.'; return; }
-      const data = await request('checks', { question_id: id, answer: input.value }, result);
-      if (data) { result.dataset.result = data.matched ? 'match' : 'miss'; result.textContent = data.matched ? 'Matches' : 'Not yet: look again, or open the hint.'; recordCheck(id, input.value, data.matched); }
+      const answer = input.value; const current = ++revision; const currentGeneration = generation;
+      const isCurrent = () => current === revision && currentGeneration === generation && input.value === answer;
+      if (!answer.trim()) { delete result.dataset.result; result.textContent = 'Not checked: enter an answer first.'; return; }
+      result.textContent = 'Checking…';
+      const data = await request('checks', { question_id: id, answer }, result, isCurrent);
+      if (data && isCurrent()) { result.dataset.result = data.matched ? 'match' : 'miss'; result.textContent = data.matched ? 'Matches' : 'Not yet: look again, or open the hint.'; recordCheck(id, answer, data.matched); }
     });
   });
   submissionSection.querySelectorAll('textarea:not([readonly])').forEach(el => el.addEventListener('input', changed));
@@ -256,15 +268,34 @@ if (submissionSection) {
     if (dirty || pending) { submissionStatus.textContent = 'Save work first, then submit.'; return; }
     const d = collectProgress();
     if (d.claims.some(c => !c.label || !c.reason.trim()) || !d.limit.trim() || !d.demonstrated.trim() || !d.revision.trim()) { submissionStatus.textContent = 'Not submitted: complete all three labels, reasons, the limit and both reflections.'; return; }
-    if (!confirm("Submitting keeps a frozen copy of this attempt and your two reflections with your account. Only the pilot owner can read it. Docs and other agents can't. It is not shared with Community unless you choose to below.")) return;
+    if (!confirm("Submitting keeps a frozen copy of this attempt and your two reflections with your account. Only the pilot owner can read it. Docs and other agents can't. Nothing is sent to Community; after submission you can prepare text to copy there yourself.")) return;
     const data = await request('submission', { draft_version: version }, submissionStatus);
     if (data) { renderLessonSubmission(data); submissionStatus.textContent = 'Submitted. Now answer the closing evidence check.'; }
   });
-  document.querySelector('#closing-button').addEventListener('click', async () => {
-    const input = document.querySelector('#closing-answer'); const result = document.querySelector('#closing-result');
-    if (!input.value.trim()) { delete result.dataset.result; result.textContent = 'Not checked: enter an answer first.'; return; }
-    const data = await request('closing-check', { answer: input.value }, result);
-    if (data) { result.dataset.result = data.satisfied ? 'match' : 'miss'; result.textContent = data.satisfied ? 'Matches' : 'Not yet: look again, or open the hint.'; renderLessonSubmission(data); }
+  const closingInput = document.querySelector('#closing-answer'); const closingResult = document.querySelector('#closing-result'); const closingButton = document.querySelector('#closing-button');
+  let closingRevision = 0; let closingPending = false;
+  closingInput.addEventListener('input', () => { closingRevision += 1; delete closingResult.dataset.result; closingResult.textContent = ''; });
+  closingButton.addEventListener('click', async () => {
+    if (!ready || !signedIn || closingPending) return;
+    const answer = closingInput.value; const current = ++closingRevision; const currentGeneration = generation;
+    delete closingResult.dataset.result;
+    if (!answer.trim()) { closingResult.textContent = 'Not checked: enter an answer first.'; return; }
+    closingPending = true; closingButton.disabled = true; closingResult.textContent = 'Checking…';
+    // Completion belongs to the submitted answer even if the learner edits while waiting.
+    // Keep its authoritative response, but paint feedback only beside that exact answer.
+    const feedback = { dataset: {}, textContent: '' };
+    try {
+      const data = await request('closing-check', { answer }, feedback);
+      if (!signedIn || currentGeneration !== generation) return;
+      if (data) renderLessonSubmission(data);
+      if (current === closingRevision && closingInput.value === answer) {
+        if (data) closingResult.dataset.result = data.satisfied ? 'match' : 'miss';
+        closingResult.textContent = data ? (data.satisfied ? 'Matches' : 'Not yet: look again, or open the hint.') : feedback.textContent;
+      }
+    } finally {
+      closingPending = false;
+      if (signedIn && currentGeneration === generation) closingButton.disabled = !ready || differentFormat || lessonCompleted;
+    }
   });
   document.querySelector('#share-community').addEventListener('change', e => {
     const text = document.querySelector('#share-text'); text.hidden = !e.target.checked;

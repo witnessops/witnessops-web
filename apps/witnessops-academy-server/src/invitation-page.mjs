@@ -50,32 +50,32 @@ export function browserErrorBody(req, code) {
   if (req.headers?.['sec-fetch-mode'] !== 'navigate' && !acceptsHtml) return json;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Academy sign-in help · WitnessOps Academy</title><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
-<body><header class="site"><a href="/">WitnessOps Academy</a></header><main class="col" id="main-content">
+<body><header class="site"><a href="/">WitnessOps Academy</a></header><main class="col academy-page" id="main-content">
 <h1>Need help getting in?</h1><p role="status">${BROWSER_ERRORS[code]}</p>
 <p><a class="btn" href="/academy/auth/login">Start sign-in again</a> <a href="/academy/account">Your account</a> <a href="/">Academy home</a></p>
-<h2>Help without signing in</h2><p>Tell support which step failed and what you need help with. Choose what you share.</p>
-${supportLinks()}</main></body></html>`;
+<section class="academy-help"><h2>Help without signing in</h2><p>Tell support which step failed and what you need help with. Choose what you share.</p>
+${supportLinks()}</section></main></body></html>`;
 }
 
 // Only fixed text, the validated Community URL and an existing random CSRF token enter this page.
 export function invitationPage(session, { denied = false, failed = false, lesson = DEFAULT_LESSON, communityUrl = null } = {}) {
   const community = session && communityUrl
-    ? `<p><a id="community-link" class="btn ghost" href="${communityUrl.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')}" target="_blank" rel="noopener noreferrer">Community (opens in a new tab)</a></p>` : '';
+    ? `<p><a id="community-link" href="${communityUrl.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')}" target="_blank" rel="noopener noreferrer">Community (opens in a new tab)</a></p>` : '';
   const status = failed ? 'Invitation not accepted. Sign in with the invited account and reopen the original link. Expired, revoked or used invitations need a new invitation from the owner.'
     : denied ? `You need an owner-approved pilot place to use saved lessons. Sign-in alone does not grant access. ${session ? 'Your previously saved work is retained.' : 'Sign in with your invited account to continue.'}`
       : 'Open your invitation link to accept your free pilot place.';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your Academy invitation · WitnessOps Academy</title><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
 <body><header class="site"><a href="/">WitnessOps Academy</a></header><main class="col academy-page" id="main-content">
-<h1>Your Academy place</h1><section><p id="invitation-status" role="status" aria-live="polite">${status}</p></section>
-<section><h2>How the invitation works</h2><p>This invitation gives one named learner free access to the two Verify results pilot lessons. It does not grant administrative rights or community membership.</p>
-<p>Open the private invitation link you received, then sign in with the invited WitnessOps account through Keycloak. Creating an account does not give you a pilot place. If you already accepted your invitation, sign in to return to your lessons.</p>
-<p>Need an account? <a href="/academy/account">Open your account page</a> for account creation, sign-in and help.</p>
-</section><section class="academy-actions"><form id="invitation-form" method="post" action="/academy/auth/invitation" autocomplete="off">
+<h1>Your Academy place</h1><section class="academy-entry"><p id="invitation-status" role="status" aria-live="polite">${status}</p>
+<div class="academy-actions"><form id="invitation-form" method="post" action="/academy/auth/invitation" autocomplete="off">
 <input type="hidden" id="invitation-token" name="token"><button class="btn" id="accept-invitation" type="${session ? 'button' : 'submit'}" disabled>${session ? 'Accept invitation' : 'Accept invitation and sign in'}</button></form>
 <p><a id="sign-in" href="/academy/auth/login?lesson=${lesson.id}"${session ? ' hidden' : ''}>Sign in</a>
-<button class="btn ghost" type="button" id="sign-out"${session ? '' : ' hidden'}>Sign out</button></p>
-${community}</section><section><h2>Need help with access?</h2><p>You can ask for help without signing in. Tell support which step failed; choose what you share. An access request does not create a pilot place.</p>
+<button class="btn ghost" type="button" id="sign-out"${session ? '' : ' hidden'}>Sign out</button></p></div>
+<p><a href="/academy/account">Your account</a> · <a href="/lessons/reported-versus-saved/">Try a public preview</a></p></section>
+<details class="academy-details"><summary>About your pilot place</summary><div class="in"><p>This invitation gives one named learner free access to the two Verify results pilot lessons. It does not grant administrative rights or community membership.</p>
+<p>Creating an account does not give you a pilot place. Open your original invitation link with the invited account. If you already accepted, sign in to return to your lessons.</p>
+</div></details>${community}<section class="academy-help"><h2>Need help with access?</h2><p>You can ask for help without signing in. Tell support where you got stuck. An access request does not create a pilot place.</p>
 ${supportLinks()}<noscript>JavaScript is required to accept this private invitation. Use the support links above if you cannot use it.</noscript></section>
 </main>${session ? `<script type="application/json" id="academy-csrf">${jsonText(session.csrf_token)}</script>` : ''}
 <script type="module" src="/academy/static/invitation.js"></script></body></html>`;

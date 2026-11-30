@@ -126,14 +126,14 @@ async function login(index, lessonId = lessons[0]) {
   await page.locator('#kc-login').click();
   await expect(page).toHaveURL(APP + routeFor(lessonId));
   await expect(page.locator('html[data-academy-authenticated]')).toBeVisible();
-  await expect(page.locator('#chat-status')).toContainText(/Ready when you are|Your saved lesson is ready|Your completed exercise/);
+  await expect(page.locator('#chat-status')).toContainText(/Ready when you are|Your saved lesson is ready|Your completed practice/);
   assert.equal(new URL(page.url()).search, '', 'The canonical lesson must open the chat, not the worksheet');
   return { index, context, page, owner: await owner(context) };
 }
 async function openLesson(learner, lessonId) {
   await learner.page.goto(APP + routeFor(lessonId));
   await expect(learner.page.locator('[data-chat-api]')).toHaveAttribute('data-chat-api', apiFor(lessonId));
-  await expect(learner.page.locator('#chat-status')).toContainText(/Ready when you are|Your saved lesson is ready|Your completed exercise/);
+  await expect(learner.page.locator('#chat-status')).toContainText(/Ready when you are|Your saved lesson is ready|Your completed practice/);
 }
 async function start(learner, lessonId) {
   const page = learner.page;
@@ -337,9 +337,22 @@ try {
     assert.equal(result.version, 4);
     assert.equal(result.coached, false);
     await expect(learner.page.locator('#lesson-complete')).toContainText('No formal award');
-    if (lessonId === 'report-or-evidence') await expect(learner.page.locator('#next-lesson')).toHaveAttribute('href', routeFor('same-scope'));
+    await expect(learner.page.locator('#complete-title')).toHaveText('Practice exercise complete');
+    if (lessonId === 'report-or-evidence') {
+      await expect(learner.page.locator('#next-lesson')).toHaveAttribute('href', `${routeFor(lessonId)}?format=worksheet#exercise`);
+      await expect(learner.page.locator('#next-lesson')).toContainText('Continue to worksheet');
+      await expect(learner.page.locator('#lesson-complete')).toContainText('worksheet’s separate example');
+      await expect(learner.page.locator('#worksheet-entry')).toBeHidden();
+    }
     await learner.page.reload();
     await expect(learner.page.locator('#lesson-complete')).toBeVisible();
+    if (lessonId === 'report-or-evidence') {
+      await learner.page.locator('#next-lesson').click();
+      await expect(learner.page).toHaveURL(new RegExp(`/academy/learn/${lessonId}\\?format=worksheet#exercise$`));
+      await expect(learner.page.locator('#exercise')).toBeVisible();
+      await openLesson(learner, lessonId);
+      await expect(learner.page.locator('#lesson-complete')).toBeVisible();
+    }
     assert.deepEqual(stable(await view(learner.page, lessonId)), stable(result));
     const persisted = (await db.query('SELECT content, version FROM academy_lesson_drafts WHERE owner_id=$1 AND lesson_id=$2', [learner.owner, `chat-${lessonId}`])).rows[0];
     assert.equal(persisted.version, 4);

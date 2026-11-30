@@ -47,14 +47,13 @@ export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [
     links: [
       ...publicServiceLinks("en"),
       { label: "The Sovereign Chronicles", href: "/chronicles", description: "Stories from the WitnessOps desk. Read or listen." },
-      { label: "Research & articles", href: "/research", description: "Ideas, observations and longer reads." },
       { label: "Company details", href: "/company", description: "Who we are and how to reach us." },
       { label: "Security", href: "/security", description: "Security practices and disclosure." },
     ],
   },
 ];
 
-export const PUBLIC_NAV_LINKS = [{ label: "Docs", href: "/docs" }] as const;
+export const PUBLIC_NAV_LINKS = [{ label: "Research", href: "/research" }, { label: "Docs", href: "/docs" }] as const;
 
 /** New Polish group copy retains the existing native-review boundary. */
 export const POLISH_NAV_GROUPS: readonly PublicNavGroup[] = [
@@ -77,11 +76,10 @@ export const POLISH_NAV_GROUPS: readonly PublicNavGroup[] = [
     links: [
       ...publicServiceLinks("pl"),
       { label: "The Sovereign Chronicles (EN)", href: "/chronicles", description: "Historie z biurka WitnessOps. Czytaj lub słuchaj." },
-      { label: "Artykuły i analizy (EN)", href: "/research", description: "Pomysły, obserwacje i dłuższe teksty." },
       { label: "Dane firmy", href: "/pl/company", description: "Kim jesteśmy i jak się z nami skontaktować." },
       { label: "Bezpieczeństwo", href: "/pl/security", description: "Zasady bezpieczeństwa i zgłaszanie podatności." },
     ],
   },
 ];
 
-export const POLISH_NAV_LINKS = [{ label: "Dokumentacja", href: "/pl/docs" }] as const;
+export const POLISH_NAV_LINKS = [{ label: "Badania (EN)", href: "/research" }, { label: "Dokumentacja", href: "/pl/docs" }] as const;

@@ -80,6 +80,8 @@ test('the conversation path teaches excessive skepticism, confirmation and limit
   assert.deepEqual(result.decision_record.find(item => item.claim === 'Recovery'), { claim: 'Recovery', status: 'UNVERIFIED' });
   assert.deepEqual(result.decision_record.find(item => item.claim === 'Task closure'), { claim: 'Task closure', status: 'BLOCKED' });
   assert.match(result.messages.at(-1).text, /no real infrastructure was tested/);
+  assert.equal(result.messages.at(-1).heading, 'Practice exercise complete');
+  assert.match(result.messages.at(-1).text, /To complete Lesson 1 on your account, work through the worksheet’s separate example, submit it and pass the closing evidence check/);
 });
 
 test('a simulated successful restore changes the supported final decision', () => {
@@ -249,7 +251,7 @@ test('guided recovery preserves twelve decisions and offers one supported thirte
   assert.equal(final.status, 'completed');
   assert.equal(final.coached, true);
   assert.deepEqual(final.choices, []);
-  assert.match(final.messages.at(-1).heading, /completed with coaching/);
+  assert.equal(final.messages.at(-1).heading, 'Practice exercise complete with coaching');
   assert.match(final.messages.at(-1).text, /Completed with coaching/);
   assert.equal(final.messages.filter(message => message.heading === 'Review the evidence with guidance').length, 1);
   assert.deepEqual(final.messages.slice(0, result.messages.length), result.messages);

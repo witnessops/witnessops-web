@@ -87,7 +87,7 @@ function clearPageState() {
   form.reset();
   checks = {};
   document.querySelectorAll('.check input, .check select, #reflection-demonstrated, #reflection-revision').forEach(el => { el.value = ''; });
-  document.querySelectorAll('.check-result').forEach(el => { el.textContent = ''; });
+  document.querySelectorAll('.check-result').forEach(el => { el.textContent = ''; delete el.dataset.result; });
   document.querySelectorAll('.check-hint').forEach(el => { el.open = false; });
   teacherReply.value = '';
   history.replaceChildren();
@@ -137,7 +137,7 @@ export function restoreProgress(d) {
       const block = document.querySelector(`[data-check-id="${id}"]`);
       if (!block) continue;
       block.querySelector('input, select').value = value.answer_text;
-      if (value.attempts) block.querySelector('.check-result').textContent = value.matched ? 'Matches' : 'Not yet: look again, or open the hint.';
+      if (value.last_checked_at) block.querySelector('.check-result').textContent = value.matched ? 'Matches' : 'Not yet: look again, or open the hint.';
     }
     document.querySelector('#reflection-demonstrated').value = d.demonstrated;
     document.querySelector('#reflection-revision').value = d.revision;
@@ -161,6 +161,11 @@ export { clearPageState };
 export function recordCheck(id, answerText, matched) {
   const old = checks[id];
   checks[id] = { answer_text: answerText, matched, attempts: (old?.attempts || 0) + 1, hint_used: old?.hint_used || false, last_checked_at: new Date().toISOString() };
+  window.dispatchEvent(new Event('academy-progress-changed'));
+}
+export function recordCheckEdit(id, answerText) {
+  const old = checks[id];
+  checks[id] = { answer_text: answerText, matched: false, attempts: old?.attempts || 0, hint_used: old?.hint_used || false, last_checked_at: null };
   window.dispatchEvent(new Event('academy-progress-changed'));
 }
 export function recordHint(id) {
