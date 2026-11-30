@@ -266,7 +266,9 @@ jobs:
           restart=${PIPESTATUS[0]}
           node apps/witnessops-academy-server/test/browser-e2e.mjs 2>&1 | tee "$ACADEMY_CI_LOG_DIR/a4-browser.log"
           browser=${PIPESTATUS[0]}
-          if [[ "$browser" -ne 0 || "$restart" -ne 0 || "$cutover" -ne 0 ]]; then
+          node apps/witnessops-academy-server/test/lesson-checks-e2e.mjs 2>&1 | tee "$ACADEMY_CI_LOG_DIR/lesson-checks.log"
+          lessonchecks=${PIPESTATUS[0]}
+          if [[ "$lessonchecks" -ne 0 || "$browser" -ne 0 || "$restart" -ne 0 || "$cutover" -ne 0 ]]; then
             code=1
           fi
           if [[ -f apps/witnessops-academy-mcp/test/e2e.mjs ]]; then

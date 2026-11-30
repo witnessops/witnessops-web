@@ -71,6 +71,13 @@ async function post(page, action, body) {
     return { status: response.status, body: await response.json() };
   }, { action, body });
 }
+async function checkStatus(page) {
+  return page.evaluate(async () => {
+    const csrf = JSON.parse(document.querySelector('#academy-csrf').textContent);
+    const response = await fetch('/academy/api/lessons/report-or-evidence/checks', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({ question_id: 're-i-1', answer: 'synthetic' }) });
+    return response.status;
+  });
+}
 async function exportCommunityState(filename) {
   const rows = (await db.query(`SELECT i.id AS "identityId", i.issuer, i.subject,
     g.course_id AS "courseId", g.access_kind AS "accessKind", g.role,
@@ -89,6 +96,8 @@ try {
   for (const learner of [a, b]) {
     assert.equal((await api(learner.page, 'report-or-evidence')).status, 403);
     assert.equal((await api(learner.page, 'same-scope')).status, 403);
+    assert.equal((await learner.page.request.get(APP + '/academy/api/lessons/report-or-evidence/submission')).status(), 403);
+    assert.equal(await checkStatus(learner.page), 403);
     await expect(learner.page.locator('#invitation-status')).toContainText('Sign-in alone does not grant access');
   }
   const original = (await db.query('SELECT owner_id, lesson_id, content, version FROM academy_lesson_drafts WHERE owner_id=ANY($1::uuid[]) ORDER BY owner_id,lesson_id', [[a.identity.id, b.identity.id]])).rows;
@@ -178,6 +187,7 @@ try {
 
   await revokeFreeGrant(db, { identityId: b.identity.id, administratorReference: refs.administratorReference });
   assert.equal((await api(b.page, 'same-scope')).status, 403);
+  assert.equal(await checkStatus(b.page), 403);
   assert.equal((await b.page.request.put(APP + '/academy/api/lessons/same-scope/draft', { data: { content: 'forged', expected_version: 1 } })).status(), 403);
   assert.equal((await b.page.request.get(APP + '/academy/learn/same-scope')).status(), 403);
   assert.equal((await api(a.page, 'same-scope')).status, 200);
