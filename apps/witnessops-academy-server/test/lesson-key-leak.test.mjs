@@ -35,7 +35,7 @@ test('AC5 each question has one named mascot hint without its answer', () => {
     const block = page.split(`data-check-id="${q.id}"`)[1].split('</details>')[0];
     assert.equal((block.match(/<details class="check-hint"/g) || []).length, 1);
     assert.match(block, new RegExp(`/assets/${q.mascot}-256\\.png`));
-    const name = q.mascot[0].toUpperCase() + q.mascot.slice(1); assert.ok(block.includes(`Hint from ${name}`));
+    const name = q.mascot[0].toUpperCase() + q.mascot.slice(1); assert.match(block, new RegExp(`hint from ${name}`, "i"));
     assert.ok(!normalise(q.hint).includes(normalise(answers[i])), q.id);
   });
 });

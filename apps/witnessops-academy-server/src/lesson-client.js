@@ -35,6 +35,7 @@ function ended(message) {
   dirty = false;
   pending = null;
   clearPageState();
+  document.querySelectorAll('.check-result, #closing-result').forEach(el => { delete el.dataset.result; });
   document.querySelectorAll('#closing-check, #community-share, #lesson-completion').forEach(el => { el.hidden = true; });
   for (const id of ['share-text', 'closing-answer']) { const el = document.querySelector(`#${id}`); if (el) el.value = ''; }
   const submissionStatus = document.querySelector('#submission-status'); if (submissionStatus) submissionStatus.textContent = '';
@@ -47,6 +48,7 @@ function ended(message) {
 }
 function changed() {
   if (!ready || differentFormat) return;
+  const submissionStatus = document.querySelector('#submission-status'); if (submissionStatus) submissionStatus.textContent = '';
   dirty = true;
   save.disabled = false;
   status.textContent = pending ? 'The previous save is unconfirmed. Save work retries it first.' : 'Unsaved changes. Choose Save work to keep them.';
@@ -91,7 +93,10 @@ async function load() {
       version = body.version;
       const progress = parseProgress(body.content);
       differentFormat = !progress;
-      if (progress) restoreProgress(progress);
+      if (progress) {
+        restoreProgress(progress);
+        document.querySelectorAll('.check-result').forEach(el => { if (el.textContent === 'Matches') el.dataset.result = 'match'; else if (el.textContent === 'Not yet: look again, or open the hint.') el.dataset.result = 'miss'; else delete el.dataset.result; });
+      }
       else { savedText.value = body.content; other.hidden = false; }
       status.textContent = `Your saved work is loaded (v${version}).`;
     }
@@ -158,6 +163,7 @@ save.addEventListener('click', async () => {
     if (!signedIn || currentGeneration !== generation) return;
     if (!Number.isSafeInteger(body.version) || body.version !== request.expected_version + 1) throw new Error('save');
     version = body.version;
+    const submissionStatus = document.querySelector('#submission-status'); if (submissionStatus) submissionStatus.textContent = '';
     pending = null;
     dirty = current !== request.content;
     status.textContent = dirty ? `Earlier save confirmed (v${version}). Your newer edits still need saving.` : `Saved (v${version}). You can close this page and return.`;
@@ -211,10 +217,11 @@ if (submissionSection) {
     if (body.completed_at) submissionStatus.textContent = 'Lesson 1 is already complete. Your completed submission is kept.';
     document.querySelector('#community-share').hidden = !body.submitted;
     completion.hidden = !body.completed_at;
-    completion.textContent = body.completed_at ? `Lesson 1 complete · ${new Date(body.completed_at).toLocaleDateString()}` : '';
+    completion.textContent = body.completed_at ? `Lesson 1 complete · ${new Date(body.completed_at).toISOString().slice(0, 10) + ' UTC'}` : '';
   };
   async function request(path, body, result) {
     const current = generation;
+    delete result.dataset.result;
     try {
       const response = await fetch(base + path, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body) });
       if (!signedIn || current !== generation) return null;
@@ -233,9 +240,9 @@ if (submissionSection) {
     block.querySelector('details').addEventListener('toggle', e => { if (e.target.open && ready) recordHint(id); });
     block.querySelector('.check-button').addEventListener('click', async () => {
       if (!ready || !signedIn) return;
-      if (!input.value.trim()) { result.textContent = 'Not checked: enter an answer first.'; return; }
+      if (!input.value.trim()) { delete result.dataset.result; result.textContent = 'Not checked: enter an answer first.'; return; }
       const data = await request('checks', { question_id: id, answer: input.value }, result);
-      if (data) { result.textContent = data.matched ? 'Matches' : 'Not yet: look again, or open the hint.'; recordCheck(id, input.value, data.matched); }
+      if (data) { result.dataset.result = data.matched ? 'match' : 'miss'; result.textContent = data.matched ? 'Matches' : 'Not yet: look again, or open the hint.'; recordCheck(id, input.value, data.matched); }
     });
   });
   submissionSection.querySelectorAll('textarea:not([readonly])').forEach(el => el.addEventListener('input', changed));
@@ -250,9 +257,9 @@ if (submissionSection) {
   });
   document.querySelector('#closing-button').addEventListener('click', async () => {
     const input = document.querySelector('#closing-answer'); const result = document.querySelector('#closing-result');
-    if (!input.value.trim()) { result.textContent = 'Not checked: enter an answer first.'; return; }
+    if (!input.value.trim()) { delete result.dataset.result; result.textContent = 'Not checked: enter an answer first.'; return; }
     const data = await request('closing-check', { answer: input.value }, result);
-    if (data) { result.textContent = data.satisfied ? 'Matches' : 'Not yet: look again, or open the hint.'; renderLessonSubmission(data); }
+    if (data) { result.dataset.result = data.satisfied ? 'match' : 'miss'; result.textContent = data.satisfied ? 'Matches' : 'Not yet: look again, or open the hint.'; renderLessonSubmission(data); }
   });
   document.querySelector('#share-community').addEventListener('change', e => {
     const text = document.querySelector('#share-text'); text.hidden = !e.target.checked;

@@ -191,3 +191,17 @@ footer.site{font:400 13px/21px Inter,sans-serif;letter-spacing:0;padding:24px ma
 .lesson-divider { display: block; }
 .lesson-limit { color: var(--t1); }
 .lesson-report { margin-top: 0; }
+
+/* Worksheet quick checks. */
+.lesson-checks{margin:28px 0;padding:20px;border:1px solid var(--border);border-radius:8px;background:var(--card)}
+.lesson-checks>p{margin:8px 0;color:var(--t2)}
+.check{padding:20px 0;border-top:1px solid var(--border)}.check:last-child{padding-bottom:0}
+.check-prompt{font:500 16px/24px Inter,sans-serif;color:var(--t1)}.check-format{font:400 12px/19px "IBM Plex Mono",monospace;color:var(--mute);margin:6px 0 10px}
+.check input,.check select{display:block;width:100%;min-height:44px;background:#0b0c0b;border:1px solid var(--border);border-radius:6px;padding:10px 12px;color:var(--t1);font:400 16px/24px Inter,sans-serif}
+.check select:focus-visible{outline:2px solid var(--brass-h);outline-offset:4px}.check-button{margin-top:12px}
+.check-result[data-result],#closing-result[data-result]{margin:12px 0;padding:6px 10px;border-left:3px solid currentColor;font:400 14px/21px Inter,sans-serif}
+.check-result[data-result=match],#closing-result[data-result=match]{color:var(--green)}.check-result[data-result=match]::before,#closing-result[data-result=match]::before{content:"✓ "}
+.check-result[data-result=miss],#closing-result[data-result=miss]{color:var(--amber)}.check-result[data-result=miss]::before,#closing-result[data-result=miss]::before{content:"↻ "}
+.check-hint{margin-top:12px}.check-hint summary{display:inline-block;cursor:pointer;color:var(--brass);font:400 13px/20px Inter,sans-serif;list-style:none}.check-hint summary::-webkit-details-marker{display:none}.check-hint summary::before{content:"▸ ";color:var(--brass)}.check-hint[open] summary::before{content:"▾ "}
+.check-hint .say{display:flex;align-items:flex-start;gap:12px;margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--inset);color:var(--t2)}.check-hint .say img{width:48px;height:48px;flex:none;border-radius:6px;image-rendering:pixelated}
+@media(max-width:600px){.lesson-checks{padding:16px}}

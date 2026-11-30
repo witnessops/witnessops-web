@@ -24,7 +24,7 @@ function lesson({ lessonId = 'report-or-evidence', draft = () => response(200, {
   put = () => response(200, { version: 2 }) } = {}) {
   const nodes = new Map(['lesson-form', 'progress-status', 'save-progress', 'sign-out', 'sign-in',
     'retry-load', 'other-draft', 'saved-text', 'academy-csrf', 'teacher-reply', 'start-retry',
-    'replace-draft', 'reason-1'].map(id => ['#' + id, element()]));
+    'replace-draft', 'reason-1', 'submission-status'].map(id => ['#' + id, element()]));
   const get = id => nodes.get('#' + id);
   get('lesson-form').dataset.draftApi = `/academy/api/lessons/${lessonId}/draft`;
   const calls = [];
@@ -129,4 +129,14 @@ test('an unrecognized lesson fails before loading a draft', async () => {
   const page = lesson({ lessonId: '../../someone-else' });
   await assert.rejects(page.boot, /Unsupported lesson/);
   assert.equal(page.calls.length, 0);
+});
+
+test('editing or saving clears stale submission status', async () => {
+  const page = lesson(); await page.boot;
+  page.get('submission-status').textContent = 'Not submitted: incomplete';
+  page.get('lesson-form').fire('input');
+  assert.equal(page.get('submission-status').textContent, '');
+  page.get('submission-status').textContent = 'Save work first, then submit.';
+  await page.get('save-progress').fire('click');
+  assert.equal(page.get('submission-status').textContent, '');
 });
