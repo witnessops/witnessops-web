@@ -74,8 +74,14 @@ class PreparationModeExecutionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="academy-mode-test-") as temporary:
             directory = Path(temporary)
             output = directory / "output"
+            exported_environment = directory / "environment"
             evidence = directory / "evidence"
             marker = directory / "downstream"
+            runtime_paths = {
+                "CANDIDATE_DIR": str(directory / "candidate"),
+                "EVIDENCE_DIR": str(evidence),
+                "EXTRACTED_DIR": str(directory / "extracted"),
+            }
             env = {
                 "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
                 "LC_ALL": "C",
@@ -86,8 +92,9 @@ class PreparationModeExecutionTests(unittest.TestCase):
                 "GITHUB_WORKFLOW_SHA": "a" * 40,
                 "EVENT_SHA": "a" * 40,
                 "GITHUB_OUTPUT": str(output),
-                "EVIDENCE_DIR": str(evidence),
+                "GITHUB_ENV": str(exported_environment),
                 "TEST_DOWNSTREAM_MARKER": str(marker),
+                **runtime_paths,
             }
             for key, changed in changes.items():
                 if changed is None:
@@ -102,11 +109,15 @@ class PreparationModeExecutionTests(unittest.TestCase):
             if expected is None:
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertFalse(output.exists(), "rejected context emitted a preparation mode")
+                self.assertFalse(exported_environment.exists(), "rejected context exported runtime paths")
                 self.assertFalse(evidence.exists(), "rejected context created evidence")
                 self.assertFalse(marker.exists(), "rejected context reached downstream work")
             else:
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertEqual(output.read_text(), f"mode={expected}\n")
+                exports = exported_environment.read_text().splitlines()
+                self.assertEqual(len(exports), len(runtime_paths), "runtime exports must be unique and bounded")
+                self.assertEqual(dict(line.split("=", 1) for line in exports), runtime_paths)
                 self.assertTrue(evidence.is_dir())
                 self.assertEqual(marker.read_text(), "reached\n")
 
@@ -161,6 +172,21 @@ class PreparationWorkflowContractTests(unittest.TestCase):
         self.workflow = WORKFLOW.read_text()
         self.prepare = block(self.workflow, "  prepare:")
         self.steps = steps(self.prepare)
+
+    def test_runner_paths_use_step_env_and_job_env_uses_supported_contexts(self) -> None:
+        job_env = block(self.prepare, "    env:")
+        for expression in re.findall(r"\$\{\{(.*?)\}\}", job_env, re.DOTALL):
+            self.assertNotRegex(expression, r"\b(?:runner|job|steps|env)\b",
+                                "job env cannot reference step/runtime contexts")
+        binding_env = block(self.steps[MODE_STEP], "        env:")
+        for name, suffix in {
+            "CANDIDATE_DIR": "academy-source-candidate",
+            "EVIDENCE_DIR": "academy-source-evidence",
+            "EXTRACTED_DIR": "academy-runtime-source",
+        }.items():
+            with self.subTest(path=name):
+                self.assertNotRegex(job_env, rf"(?m)^\s*{name}:")
+                self.assertEqual(value(binding_env, name, 10), "${{ runner.temp }}/" + suffix)
 
     def test_only_read_permissions_and_no_host_or_secret_authority(self) -> None:
         declarations = re.findall(r"(?m)^( *)permissions: *(.*)$", self.workflow)

@@ -44,9 +44,6 @@ jobs:
       contents: read
     env:
       EVENT_SHA: ${{ github.sha }}
-      CANDIDATE_DIR: ${{ runner.temp }}/academy-source-candidate
-      EVIDENCE_DIR: ${{ runner.temp }}/academy-source-evidence
-      EXTRACTED_DIR: ${{ runner.temp }}/academy-runtime-source
       ADMITTED_LOCK_SHA256: ${{ needs.supply-chain.outputs.lockfile_sha256 }}
     steps:
       - name: Check out the exact admitted event
@@ -65,6 +62,10 @@ jobs:
 
       - name: Bind preparation mode to the event
         id: context
+        env:
+          CANDIDATE_DIR: ${{ runner.temp }}/academy-source-candidate
+          EVIDENCE_DIR: ${{ runner.temp }}/academy-source-evidence
+          EXTRACTED_DIR: ${{ runner.temp }}/academy-runtime-source
         run: |
           set -euo pipefail
           [[ "$GITHUB_REPOSITORY" == witnessops/witnessops-web ]]
@@ -79,6 +80,9 @@ jobs:
             *) exit 1 ;;
           esac
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          for name in CANDIDATE_DIR EVIDENCE_DIR EXTRACTED_DIR; do
+            printf '%s=%s\n' "$name" "${!name}" >> "$GITHUB_ENV"
+          done
           mkdir "$EVIDENCE_DIR"
 
       - name: Set up pnpm
