@@ -71,6 +71,26 @@ academy.witnessops.com {
 				header_up X-Forwarded-For {http.request.remote.host}
 			}
 		}
+		@academyLessonSubmission {
+			method GET POST
+			path /academy/api/lessons/report-or-evidence/submission
+		}
+		handle @academyLessonSubmission {
+			reverse_proxy 127.0.0.1:18300 {
+				header_up -Forwarded
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+		@academyLessonCheck {
+			method POST
+			path /academy/api/lessons/report-or-evidence/checks /academy/api/lessons/report-or-evidence/closing-check
+		}
+		handle @academyLessonCheck {
+			reverse_proxy 127.0.0.1:18300 {
+				header_up -Forwarded
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
 		@academyInvitationWrite {
 			method POST
 			path /academy/auth/invitation /academy/api/invitations/preview /academy/api/invitations/redeem

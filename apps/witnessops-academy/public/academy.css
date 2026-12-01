@@ -93,6 +93,27 @@ header.site nav .prop{font:400 10px/14px "IBM Plex Mono";letter-spacing:.08em;co
 .nw{white-space:nowrap}
 @media (max-width:600px){.specbar{font-size:9px;padding:8px 6px}}
 
+/* Front door: available lessons first, with optional detail kept nearby. */
+.academy-home .hero-note{margin-top:14px;max-width:520px}
+.academy-home .paths{grid-template-columns:repeat(2,minmax(0,1fr))}
+.academy-home .path{min-height:0;gap:8px}
+.academy-home .path .rn{font:400 12px/20px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+.academy-home .path .go{color:var(--brass);margin-top:10px;font:500 14px/22px Inter,sans-serif}
+.academy-home .path:hover{background:var(--card-h);text-decoration:none}
+.academy-home .path:hover .go{text-decoration:underline;text-underline-offset:3px}
+.academy-home .secl p{margin-top:12px;max-width:720px;color:var(--t2)}
+.academy-home .secl a:not(.path){color:var(--brass);text-decoration:underline;text-underline-offset:3px}
+.academy-home .pilotcol .n{margin-top:32px}
+.academy-home #prepared{margin-top:40px}
+.academy-home #support{margin-bottom:56px}
+.academy-home .academy-details,.academy-page .academy-details{margin:24px 0 0;background:transparent;border-color:var(--border)}
+.academy-home .academy-details summary,.academy-page .academy-details summary{align-items:center;gap:16px;min-height:52px;color:var(--t1);font:500 15px/22px Inter,sans-serif}
+.academy-home .academy-details summary::after,.academy-page .academy-details summary::after{content:"+";color:var(--brass);font:400 22px/24px Inter,sans-serif}
+.academy-home .academy-details[open] summary::after,.academy-page .academy-details[open] summary::after{content:"−"}
+.academy-home .academy-details .in,.academy-page .academy-details .in{font:400 15px/24px Inter,sans-serif}
+.academy-home .academy-details .in p:first-child,.academy-page .academy-details .in p:first-child{margin-top:0}
+@media(max-width:600px){.academy-home .paths{grid-template-columns:1fr}.academy-home .secl{margin-top:44px}.academy-home .academy-details summary,.academy-page .academy-details summary{padding:14px 16px}.academy-home .academy-details .in,.academy-page .academy-details .in{padding:0 16px 16px}}
+
 /* Accessible navigation and the in-page lesson pilot. */
 [hidden]{display:none!important}
 button,input,textarea{font:inherit}
@@ -191,3 +212,38 @@ footer.site{font:400 13px/21px Inter,sans-serif;letter-spacing:0;padding:24px ma
 .lesson-divider { display: block; }
 .lesson-limit { color: var(--t1); }
 .lesson-report { margin-top: 0; }
+
+/* Worksheet checks and account pages. */
+.lesson-checks{margin:28px 0;padding:20px;border:1px solid var(--border);border-radius:8px;background:var(--card)}
+.lesson-checks>p{margin:8px 0;color:var(--t2)}
+.check{padding:20px 0;border-top:1px solid var(--border)}.check:last-child{padding-bottom:0}
+.check-prompt{font:500 16px/24px Inter,sans-serif;color:var(--t1)}.check-format{font:400 12px/19px "IBM Plex Mono",monospace;color:var(--mute);margin:6px 0 10px}
+.check input,.check select{display:block;width:100%;min-height:44px;background:#0b0c0b;border:1px solid var(--border);border-radius:6px;padding:10px 12px;color:var(--t1);font:400 16px/24px Inter,sans-serif}
+.check select:focus-visible{outline:2px solid var(--brass-h);outline-offset:4px}.check-button{margin-top:12px}
+.check-result[data-result],#closing-result[data-result]{margin:12px 0;padding:6px 10px;border-left:3px solid currentColor;font:400 14px/21px Inter,sans-serif}
+.check-result[data-result=match],#closing-result[data-result=match]{color:var(--green)}.check-result[data-result=match]::before,#closing-result[data-result=match]::before{content:"✓ "}
+.check-result[data-result=miss],#closing-result[data-result=miss]{color:var(--amber)}.check-result[data-result=miss]::before,#closing-result[data-result=miss]::before{content:"↻ "}
+.check-hint{margin-top:12px}.check-hint summary{display:inline-block;cursor:pointer;color:var(--brass);font:400 13px/20px Inter,sans-serif;list-style:none}.check-hint summary::-webkit-details-marker{display:none}.check-hint summary::before{content:"▸ ";color:var(--brass)}.check-hint[open] summary::before{content:"▾ "}
+.check-hint .say{display:flex;align-items:flex-start;gap:12px;margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:6px;background:var(--inset);color:var(--t2)}.check-hint .say img{width:48px;height:48px;flex:none;border-radius:6px;image-rendering:pixelated}
+.academy-page{max-width:720px;padding:32px 20px 48px}.academy-page h1{margin-bottom:16px}.academy-page p{margin:12px 0}.academy-page section{border:1px solid var(--border);border-radius:8px;background:var(--card);padding:20px;margin-top:24px}.academy-page h2{margin-bottom:8px}
+.academy-page a:not(.btn){color:var(--brass);text-decoration:underline;text-underline-offset:3px}.academy-page p:has(>.btn),.academy-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.academy-page #sign-in:not(.btn){display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border:1px solid var(--border-strong);border-radius:6px;text-decoration:none}
+.academy-page #lesson-completion{color:var(--green);font:400 13px/20px "IBM Plex Mono",monospace}.academy-page #lesson-completion::before{content:"✓ "}
+.academy-page h2{font:400 22px/30px Inter,sans-serif}
+.academy-page #account-status:empty{margin:0}
+.academy-page .account-intro{color:var(--t2)}
+.academy-page .academy-entry>:first-child{margin-top:0}.academy-page .academy-entry>:last-child{margin-bottom:0}
+.academy-page section.academy-secondary,.academy-page section.academy-help{border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;padding:24px 0 0}
+.academy-page .academy-actions{margin-top:16px}.academy-page .academy-actions>p{margin:0}
+.academy-page button:disabled{background:transparent;color:var(--mute);border:1px solid var(--border);cursor:not-allowed}
+.academy-page .academy-help p,.academy-page .academy-secondary p{color:var(--t2)}
+.academy-page .academy-details .in p:last-child{margin-bottom:0}
+@media(max-width:600px){.academy-page{padding:24px 16px 40px}.academy-page section,.lesson-checks{padding:16px}}
+@media(max-width:600px){.academy-page .academy-actions{align-items:stretch}.academy-page .academy-actions>form,.academy-page .academy-actions>p,.academy-page #sign-in:not(.btn){width:100%}.academy-page #sign-in:not(.btn){justify-content:center}}
+
+/* Worksheet submission and completed state (Design review of d8fa404b). */
+#lesson-submission{overflow-wrap:anywhere}
+#lesson-submission>p,#lesson-submission #submission-status,#closing-check>p,#community-share>p{margin:12px 0}
+#lesson-submission #submit-lesson[disabled],#lesson-submission #submit-lesson[aria-disabled=true],#lesson-submission #submit-lesson[disabled]:hover,#lesson-submission #submit-lesson[aria-disabled=true]:hover,#lesson-submission #submit-lesson[disabled]:active,#lesson-submission #submit-lesson[aria-disabled=true]:active{background:transparent;border:1px solid rgba(184,155,98,.4);color:var(--mute);cursor:not-allowed;transform:none;box-shadow:none}
+#lesson-submission #lesson-completion{margin:14px 0 12px;padding:6px 10px;border-left:3px solid var(--green);color:var(--green);font:400 14px/21px Inter,sans-serif}#lesson-submission #lesson-completion::before{content:"✓ "}#lesson-submission #lesson-completion .mono-date{font-family:"IBM Plex Mono",monospace}
+#lesson-submission .share-row{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}#lesson-submission .share-row input{accent-color:#B89B62;width:20px;height:20px;flex:none;margin:0}#lesson-submission .share-row input:focus-visible{outline:2px solid var(--brass-h);outline-offset:2px}
+#lesson-submission .share-help{color:var(--mute);font-size:13px;line-height:19px;margin-top:8px}

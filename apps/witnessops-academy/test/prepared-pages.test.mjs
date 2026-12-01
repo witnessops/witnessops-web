@@ -141,7 +141,7 @@ test('academy pages keep links local apart from exact homepage account, login an
     }
     for (const match of html.matchAll(/\s(href|src)="([^"]+)"/g)) {
       const reference = match[2];
-      if (relative === 'index.html' && match[1] === 'href' && HOME_ENTRY_LINKS.has(reference)) continue;
+      if (relative === 'index.html' && match[1] === 'href' && (HOME_ENTRY_LINKS.has(reference) || reference === 'https://community.witnessops.com/')) continue;
       assert.doesNotMatch(reference, /^(?:https?:|\/\/|javascript:|data:|mailto:)/i, `${relative} ${reference}`);
       const { pathPart, hash } = splitReference(reference);
       const target = pathPart === '' ? relative : await resolvePublicFile(pathPart);

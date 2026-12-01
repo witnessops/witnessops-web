@@ -9,6 +9,7 @@ export function isBrowserDraft(stored) {
     return false;
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+  if (![undefined, 1, 2].includes(parsed.schema)) return false;
   if (typeof parsed.limit !== 'string') return false;
   if (!Array.isArray(parsed.claims) || parsed.claims.length !== 3) return false;
   return parsed.claims.every((claim) => {

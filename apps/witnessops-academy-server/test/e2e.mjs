@@ -364,7 +364,8 @@ const roleOk = Boolean(role)
   && flags.db_create === false
   && flags.db_temp === false
   && flags.schema_create === false;
-const f10ok = roleOk && deleteGrants.length === 0 && Object.values(attempts).every(Boolean);
+const submissionGrants = grants.filter(g => g.table_name === 'academy_lesson_submissions').map(g => g.privilege_type).sort();
+const f10ok = JSON.stringify(submissionGrants) === JSON.stringify(['INSERT', 'SELECT', 'UPDATE']) && roleOk && deleteGrants.length === 0 && Object.values(attempts).every(Boolean);
 const f10 = {
   id: 'F10',
   result: f10ok ? 'PASS' : 'FAIL',

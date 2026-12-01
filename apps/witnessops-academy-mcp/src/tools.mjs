@@ -110,7 +110,7 @@ export const TOOLS = Object.freeze([
   {
     name: 'get_progress',
     title: 'Read my lesson progress',
-    description: `Read only the signed-in learner's interactive lesson progress. Completion describes a simulated exercise, not certification. ${SAVED_TEXT_NOTE}`,
+    description: `Read only the signed-in learner's interactive lesson progress. Completion describes simulated practice. Lesson 1 account completion requires the separate worksheet submission and closing evidence check; neither awards certification. ${SAVED_TEXT_NOTE}`,
     inputSchema: z.object({}).strict(),
     annotations: readAnnotations,
   },
