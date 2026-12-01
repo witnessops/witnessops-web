@@ -14,6 +14,9 @@ name: Academy e2e
 on:
   pull_request:
     paths:
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "tests/dependencies/**"
       - "apps/witnessops-academy-*/**"
       - "apps/witnessops-academy/**"
       - "deploy/academy/**"
