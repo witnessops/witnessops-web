@@ -21,6 +21,7 @@ on:
       - "apps/witnessops-academy/**"
       - "deploy/academy/**"
       - ".github/workflows/academy-e2e.yml"
+      - ".github/workflows/academy-release.yml"
   workflow_dispatch:
 
 permissions:
