@@ -24,10 +24,10 @@ test('AC4 public assets, curriculum and rendered pages do not reveal composite k
   texts.push(['built curriculum', JSON.stringify(buildCurriculum())], ['signed-in worksheet', lessonPage(html, { csrf_token: 'test' })], ['signed-out worksheet', lessonPage(html, null)]);
   for (const [name, text] of texts) { const value = normalise(text); for (const key of keys) assert.ok(!value.includes(normalise(key)), `${name} contains ${key}`); assert.doesNotMatch(text, /lesson-check-key/); }
 });
-test('AC4 server-only key is imported solely by the check handler in source', async () => {
+test('AC4 key parsing is limited to the server and explicit private release validator', async () => {
   const paths = (await files('.')).map(p => p.replace(/^\.\//, '')).filter(p => /\.(?:mjs|js|ts|tsx|jsx)$/.test(p) && !p.includes('/test/') && !p.includes('/tests/') && !p.includes('/node_modules/') && !p.includes('/.next/'));
   const imports = []; for (const path of paths) if (/\b(?:import|export)\s[^;]*['"][^'"]*lesson-check-key/.test(await read(path))) imports.push(path);
-  assert.deepEqual(imports, ['apps/witnessops-academy-server/src/lesson-check-http.mjs', 'apps/witnessops-academy-server/src/server.mjs']);
+  assert.deepEqual(imports, ['apps/witnessops-academy-server/src/lesson-check-http.mjs', 'apps/witnessops-academy-server/src/server.mjs', 'deploy/academy/verify_private_lesson_key.mjs']);
 });
 test('AC5 each question has one named mascot hint without its answer', () => {
   const page = lessonPage(html, { csrf_token: 'test' });

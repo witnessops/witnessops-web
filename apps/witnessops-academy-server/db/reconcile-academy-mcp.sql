@@ -3,7 +3,9 @@
 -- CONNECT, USAGE on public, SELECT/INSERT identities, SELECT/INSERT/UPDATE drafts.
 -- Status-only pilot admission predicate after migration 004.
 -- No DELETE, no DDL, no session tables, no sequences.
-ALTER ROLE academy_mcp LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
+-- Preserve the operator-selected LOGIN/NOLOGIN state; grant reconciliation
+-- must not enable a disabled full learner connector.
+ALTER ROLE academy_mcp NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
 DO $$
 DECLARE
   membership text;

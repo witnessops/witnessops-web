@@ -71,7 +71,7 @@
     "academy:server:test": "pnpm --filter @witnessops/academy-server test",
     "academy:mcp:test": "pnpm --filter @witnessops/academy-mcp test",
     "academy:test": "pnpm --filter @witnessops/academy test && pnpm academy:server:test && pnpm academy:mcp:test && pnpm academy:release:test",
-    "academy:release:test": "python3 -m unittest discover -s deploy/academy -p 'test_*.py'"
+    "academy:release:test": "python3 -m unittest discover -s deploy/academy -p 'test_*.py' && node --test deploy/academy/test_private_lesson_key.mjs"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",

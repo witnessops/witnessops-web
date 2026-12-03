@@ -37,7 +37,12 @@ done
 DO $$ BEGIN
   ASSERT (SELECT count(*) = 4 FROM academy_schema_migrations), 'expected migrations 001–004';
   ASSERT to_regrole('academy_mcp_business') IS NULL, 'Business role already exists';
+  ASSERT (SELECT rolcanlogin FROM pg_roles WHERE rolname = 'academy_mcp'),
+    'reconciliation changed the enabled full learner role';
 END $$;
+-- An operator may disable the full learner connector while keeping the
+-- restricted Business connector available. Migrations must preserve that choice.
+ALTER ROLE academy_mcp NOLOGIN;
 INSERT INTO academy_identities (issuer, subject) VALUES ('https://issuer.example', 'learner') RETURNING id AS learner \gset
 INSERT INTO academy_pilot_invitations
   (token_hash, recipient_issuer, recipient_subject, approval_reference, administrator_reference, expires_at)
@@ -57,7 +62,7 @@ SELECT * FROM academy_schema_migrations WHERE version < '005' ORDER BY version;
 SQL
 }
 snapshot > "$scratch/before"
-echo 'Pre-005 database ready: Business role absent, existing identity, admission and learner draft.'
+echo 'Pre-005 database ready: full learner role disabled, Business role absent, existing identity, admission and learner draft.'
 for run in 1 2; do
   "$ROOT/scripts/migrate.sh" "$PGDATABASE"
   snapshot > "$scratch/after"
@@ -70,10 +75,19 @@ DO $$ BEGIN
     'Academy roles must keep their restricted attributes';
   ASSERT NOT EXISTS (SELECT FROM pg_auth_members WHERE member = 'academy_mcp_business'::regrole),
     'Business role inherited membership';
+  ASSERT (SELECT NOT rolcanlogin FROM pg_roles WHERE rolname = 'academy_mcp'),
+    'migration runner enabled the disabled full learner role';
   ASSERT (SELECT rolcanlogin AND NOT rolinherit AND rolpassword IS NULL FROM pg_authid
     WHERE rolname = 'academy_mcp_business'), 'unexpected login configuration for new Business role';
   ASSERT (SELECT count(*) = 1 FROM academy_schema_migrations
     WHERE version = '005_academy_business_connector_authorizations'), '005 history missing';
+  ASSERT (SELECT count(*) = 1 FROM academy_schema_migrations
+    WHERE version = '006_academy_lesson_submissions'), '006 history missing';
+  ASSERT NOT EXISTS (SELECT FROM pg_roles WHERE rolname IN ('academy_mcp', 'academy_mcp_business')
+    AND (
+      has_table_privilege(oid, 'public.academy_lesson_submissions', 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN')
+      OR has_any_column_privilege(oid, 'public.academy_lesson_submissions', 'SELECT,INSERT,UPDATE,REFERENCES')
+    )), 'MCP role has submission table or column access';
   ASSERT NOT EXISTS (SELECT FROM academy_connector_authorizations), 'upgrade issued an authorization';
 END $$;
 SET ROLE academy_mcp_business;
@@ -107,9 +121,11 @@ BEGIN
   END;
 END $$;
 SQL
-  # A repeat must retain the actual role and migration record, including applied_at.
+  # A repeat must retain the actual role and both migration records, including applied_at.
   "${sql[@]}" -c "SELECT 'academy_mcp_business'::regrole::oid, version, applied_at
-    FROM academy_schema_migrations WHERE version = '005_academy_business_connector_authorizations'" > "$scratch/run-$run"
-  echo "Upgrade pass $run: existing rows preserved, three predicates executable, direct table access denied."
+    FROM academy_schema_migrations WHERE version IN
+      ('005_academy_business_connector_authorizations', '006_academy_lesson_submissions')
+    ORDER BY version" > "$scratch/run-$run"
+  echo "Upgrade pass $run: existing rows and disabled full learner role preserved, three Business predicates executable, submission access denied."
 done
 diff -u "$scratch/run-1" "$scratch/run-2"

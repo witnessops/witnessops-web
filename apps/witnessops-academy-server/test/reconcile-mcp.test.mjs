@@ -15,7 +15,7 @@ test('academy_mcp grants are reconciled to the allowlist on every run', () => {
   assert.match(sql, /GRANT SELECT, INSERT, UPDATE ON TABLE public\.academy_lesson_drafts TO academy_mcp/);
   assert.equal(sql.includes('academy_sessions'), false);
   assert.equal(/GRANT\s+(SELECT,\s*)?DELETE/i.test(sql), false);
-  assert.match(sql, /ALTER ROLE academy_mcp LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS/);
+  assert.match(sql, /ALTER ROLE academy_mcp NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS/);
   assert.match(sql, /current_database\(\)/);
 });
 
