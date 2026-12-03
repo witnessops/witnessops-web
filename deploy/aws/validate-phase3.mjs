@@ -220,8 +220,8 @@ const EXPECTED_BUILD_IMAGE_JOB = [
   "                  found && /^$/ { exit 1 }",
   "                '\\'' /lib/apk/db/installed",
   "              }",
-  "              test \"$(installed_apk_version libcrypto3)\" = \"3.5.9-r2\"",
-  "              test \"$(installed_apk_version libssl3)\" = \"3.5.9-r2\"",
+  "              test \"$(installed_apk_version libcrypto3)\" = \"3.5.10-r0\"",
+  "              test \"$(installed_apk_version libssl3)\" = \"3.5.10-r0\"",
   "              node --version",
   "              gws --version",
   "            '",
@@ -506,7 +506,7 @@ export function validatePhase3Sources(sources) {
   );
 
   for (const required of [
-    "node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32",
+    "node:22.23.5-alpine3.24@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a",
     "ARG SOURCE_COMMIT",
     'org.opencontainers.image.revision="${SOURCE_COMMIT}"',
     "NEXT_PUBLIC_OS_SITE_URL=https://witnessops.com",
@@ -515,8 +515,8 @@ export function validatePhase3Sources(sources) {
     "python3=3.14.10-r2",
     "make=4.4.1-r4",
     "g++=15.2.0-r5",
-    "libcrypto3=3.5.9-r2",
-    "libssl3=3.5.9-r2",
+    "libcrypto3=3.5.10-r0",
+    "libssl3=3.5.10-r0",
     "zlib=1.4-r0",
     "ca-certificates=20261020-r0",
     "curl=8.23.0-r0",
@@ -752,12 +752,12 @@ export function validatePhase3Sources(sources) {
   }
   requireSingleExecutableLine(
     validation,
-    'test "$(installed_apk_version libcrypto3)" = "3.5.9-r2"',
+    'test "$(installed_apk_version libcrypto3)" = "3.5.10-r0"',
     "libcrypto3 runtime version assertion",
   );
   requireSingleExecutableLine(
     validation,
-    'test "$(installed_apk_version libssl3)" = "3.5.9-r2"',
+    'test "$(installed_apk_version libssl3)" = "3.5.10-r0"',
     "libssl3 runtime version assertion",
   );
   assert(!validation.includes("docker push"), "validation workflow can publish an image");
