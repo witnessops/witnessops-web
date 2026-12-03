@@ -1,4 +1,4 @@
-// Validate an extracted source candidate after its frozen production install.
+// Validate an extracted source installation or a verified complete runtime bundle.
 // No server startup, database connection, credentials or private answer key.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -8,7 +8,9 @@ import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 assert.equal(process.versions.node.split('.')[0], '22', 'Node 22 is required');
-assert.equal(process.argv.length, 3, 'Supply one extracted runtime-source directory');
+const dependenciesBundled = process.argv[3] === '--bundled';
+assert.ok(process.argv.length === 3 || (process.argv.length === 4 && dependenciesBundled),
+  'Supply one extracted directory and optional --bundled');
 const root = await realpath(process.argv[2]);
 const url = relative => pathToFileURL(join(root, relative));
 const requirements = {
@@ -64,8 +66,9 @@ async function checkSyntax(directory) {
 }
 for (const directory of ['apps/witnessops-academy/public', 'apps/witnessops-academy-server/src',
   'apps/witnessops-academy-mcp/src']) await checkSyntax(join(root, directory));
-console.log(JSON.stringify({ result: 'PASS', scope: 'isolated-source-imports-and-assets',
+console.log(JSON.stringify({ result: 'PASS', scope: dependenciesBundled
+  ? 'isolated-runtime-imports-and-assets' : 'isolated-source-imports-and-assets',
   dependency_imports: imports, syntax_files: syntaxFiles, lessons: LESSONS.length,
   curriculum_lessons: curriculum.size,
   cross_spawn: spawnPackage.version, server_startup: false, production_inspected: false,
-  dependencies_bundled: false, host_binding: 'UNVERIFIED' }));
+  dependencies_bundled: dependenciesBundled, host_binding: 'UNVERIFIED' }));

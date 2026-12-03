@@ -25,7 +25,7 @@ This table is intentionally limited to authority classification. It does not pub
 | `deploy/aws/**` | **Active website deployment and shared image-validation source.** Contains reviewable AWS/OIDC/ECR/SSM/host-adapter source; source presence is not execution approval or evidence of live resource state. |
 | [`deploy/app/`](../deploy/app/) | **Separate authenticated-app build/lifecycle and finalizer source.** Read the app README and selected app contracts. Do not treat the website release workflow or `pnpm release` as an app deployment path. Runtime grants, custody, migration compatibility, recovery and activation remain separately evidenced. |
 | [`.github/workflows/app-validation.yml`](../.github/workflows/app-validation.yml) | **App acceptance and retained candidate artifacts, not production publication.** Builds an exact app OCI archive, scans/tests that candidate and checks its archive checksum before retention. A stored candidate or green check alone is not proof of provider acceptance or a running release. |
-| [`.github/workflows/academy-release.yml`](../.github/workflows/academy-release.yml) | **Academy source preparation only.** Validates the exact event SHA and retains evidence. Pull requests produce `PR_VALIDATION_ONLY`; only manual preparation from canonical main retains the source archives as `SOURCE_PREPARED`. Neither state establishes host binding or authorizes production activation. |
+| [`.github/workflows/academy-release.yml`](../.github/workflows/academy-release.yml) | **Academy artifact preparation only.** Validates the exact event SHA and retains evidence. Pull requests produce `PR_VALIDATION_ONLY` source and `PR_RUNTIME_VALIDATION_ONLY` runtime metadata; only manual canonical-main preparation retains source archives as `SOURCE_PREPARED` and complete runtime archives as `RUNTIME_PACKAGED`. None establishes host binding or authorizes production activation. |
 | `deploy/k8s/**` and retained `deploy/scripts/k3s-*` helpers | **Retained runtime/dev/recovery source.** Direct production invocation is not the routine production authority; distinguish read-only/dev/recovery behavior by the executable source and the non-public operator runbook. |
 | `.github/workflows/release.yml` and `.github/workflows/build-image.yml` | **Artifact/build/repository-release surfaces, not routine production runtime deployment authority.** A successful artifact workflow does not prove `witnessops.com` changed. |
 | legacy Compose/GHCR direct-deploy helpers and retired Azure deployment material | **Historical/retired for routine production.** Do not reactivate as a shortcut without a separately authorized reopening decision. |
@@ -36,7 +36,7 @@ This table is intentionally limited to authority classification. It does not pub
 | --- | --- |
 | `deploy/app/host/witnessops-app-lifecycle` and `deploy/app/host/witnessops-app.service` | **Authenticated-app lifecycle source.** The helper compares a recorded approval with a recorded CI candidate and fails closed before container replacement when that comparison does not hold. A new image identity needs a new CI candidate and a new approval record. Source presence is not a host procedure or evidence of a live image. |
 | `deploy/app/host/Caddyfile.app-witnessops` | **Source-only app proxy snippet.** It is not applied or reloaded by this repository. Edge changes stay a separate authority lane. |
-| [`deploy/academy/`](../deploy/academy/) | **Academy source candidates, existing static helper and source-only exact-host Caddy block.** `release_candidate.py` prepares and verifies static/server/MCP source artifacts without bundled dependencies, reusing the unchanged static bundle helper. The preparation workflow invokes no host staging, activation, migration or proxy change. Existing host-only helper operations retain separate operator authority. |
+| [`deploy/academy/`](../deploy/academy/) | **Academy source/runtime candidates, existing static helper and source-only exact-host Caddy block.** `release_candidate.py` retains its source-only contract; `runtime_candidate.py` separately packages the isolated production installation and migration review inputs. The preparation workflow invokes no host staging, activation, migration or proxy change. Existing host-only helper operations retain separate operator authority. |
 
 ## Academy source preparation and host acceptance
 
@@ -48,9 +48,16 @@ input. Checkout identity, supply-chain admission and lockfile digest must agree.
 `SOURCE_PREPARED` identifies source artifacts, not an installed runtime. An
 isolated frozen dependency installation and import/asset checks do not establish
 compatibility with a current production host, its services or its existing
-operator contract. The retained archive contains no installed dependency tree,
+operator contract. The retained source archive contains no installed dependency tree,
 private key, live configuration or learner data. Its review-prerequisite hashes
 do not establish migration or private-key acceptance.
+
+The separate complete-runtime archive contains the frozen production dependency
+installation and records `RUNTIME_PACKAGED` only for manual main preparation.
+It is verified and smoke-tested after extraction. Its migration prerequisites
+are separately bound review inputs, never startup actions. Neither archive
+contains production configuration, private answers or learner data. Packaging
+does not prove an installed host operator can safely activate or recover it.
 
 Before activation, the [private preflight bindings](../deploy/academy/README.md#private-preflight-before-activation)
 must identify the authenticated target, live components, current operator and

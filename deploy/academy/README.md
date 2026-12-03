@@ -1,9 +1,9 @@
 # Academy release preparation
 
-This directory prepares source candidates for the Academy public files, lesson
-server and MCP service. The [Academy preparation workflow](../../.github/workflows/academy-release.yml)
+This directory prepares source and complete runtime candidates for the Academy
+public files, lesson server and MCP service. The [Academy preparation workflow](../../.github/workflows/academy-release.yml)
 retains validation evidence for pull requests and additionally retains source
-archives for manual main preparation; it has no host activation step. Merging
+and runtime archives for manual main preparation; it has no host activation step. Merging
 this source or running that workflow does not publish the Academy, change DNS,
 issue a certificate, run a migration, edit live configuration or switch a
 production release. See the [deployment boundary](../../docs/DEPLOYMENT_AUTHORITY.md).
@@ -29,7 +29,7 @@ bytes from the same commit and checking the supplied expected candidate digest.
 
 ## Candidate contents and validation scope
 
-The helper creates five files. The workflow retains this complete set only for
+The source helper creates five files. The workflow retains this complete set only for
 manual main preparation:
 
 - `academy-public.tar` and its per-file manifest, produced by reusing the
@@ -46,7 +46,7 @@ Both modes retain the candidate metadata, package/verification results, isolated
 runtime-check result and run identity as validation evidence. Evidence and source
 artifact names include the exact SHA, run ID and attempt; retention is 30 days.
 
-The runtime archive is **source-only**: it bundles no installed dependencies,
+The runtime-source archive is **source-only**: it bundles no installed dependencies,
 private answer key, production configuration, learner data, test fixtures or
 teacher material. Migration and proxy prerequisites are identified for review;
 packaging does not apply or accept them. The candidate records their acceptance
@@ -65,6 +65,39 @@ Candidate identity and a successful workflow are evidence of the stated source
 checks, not a signature, deployment approval or production acceptance. The
 existing [Academy integration workflow](../../.github/workflows/academy-e2e.yml)
 and the separately authorized attended learner journey retain their own scopes.
+
+## Complete runtime bundle
+
+After the isolated installation passes, [`runtime_candidate.py`](./runtime_candidate.py)
+creates a separate complete runtime artifact. The original source candidate and
+its state keep their existing meaning. The runtime candidate binds the exact
+source-candidate digest, source commit, lockfile, Node and pnpm identities,
+platform and preparation provenance. Local packaging records `LOCAL_VALIDATION`;
+it cannot substitute a local run for GitHub preparation evidence.
+
+The runtime archive includes the production dependency closure and shared
+Academy source/assets. It validates internal relative pnpm links, rejects
+escaping links and unexpected installation contents, and verifies a per-file
+manifest before extraction. Installation metadata is recorded by digest; local
+store paths and generated package-manager shims are excluded. The workflow runs
+the import/asset smoke check again from the final extracted bundle.
+
+The separate prerequisite archive binds the exact migration runner, numbered
+migrations and both MCP grant-reconciliation scripts. Those scripts are review
+inputs; packaging and extraction never execute them. In particular, grant
+reconciliation preserves the operator-selected `LOGIN`/`NOLOGIN` state of the
+full learner MCP role. Runtime startup does not perform migrations.
+
+| Preparation mode | Complete runtime state | Meaning |
+| --- | --- | --- |
+| Pull-request validation | `PR_RUNTIME_VALIDATION_ONLY` | A tested bundle of the exact PR event revision; no merged-release admission. |
+| Manual main preparation | `RUNTIME_PACKAGED` | A complete runtime bundle associated with the exact main preparation; host acceptance remains unverified. |
+
+Archive integrity does not authenticate a dependency publisher or establish
+production compatibility. The existing supply-chain gate, frozen installation,
+runtime checks and named host acceptance each retain their own scope. Neither
+runtime state supplies deployment authority, private configuration, a private
+answer key or a compatible recovery release.
 
 ## Existing static artifact and host operations
 
@@ -125,6 +158,22 @@ formats. A source revert or static-reference switch is not a complete runtime
 or data-recovery plan. Migration execution, private-key/configuration changes,
 release activation, proxy changes and production acceptance require their
 separately scoped operator authority. The workflow supplies none of it.
+
+### Private lesson-key validation
+
+[`verify_private_lesson_key.mjs`](./verify_private_lesson_key.mjs) requires an
+explicit real key and a separate set of independently prepared semantic cases.
+It fails when either input is absent. Both inputs must remain outside the
+checkout with private file permissions. Each question and the closing check
+need accepted and rejected cases, with every accepted key form covered. The
+validator reuses the production matcher and reports bounded metadata without
+printing answer content or private paths.
+
+The source tests use artificial answers. They do not validate the intended real
+key. A private validator pass establishes consistency with the supplied cases;
+it does not establish that the cases are semantically correct, resolve historical
+answer exposure, prove readability under a production service identity or accept
+the lesson for release. Those outcomes need their own evidence.
 
 ## Source checks
 

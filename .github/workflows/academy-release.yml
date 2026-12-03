@@ -66,6 +66,8 @@ jobs:
           CANDIDATE_DIR: ${{ runner.temp }}/academy-source-candidate
           EVIDENCE_DIR: ${{ runner.temp }}/academy-source-evidence
           EXTRACTED_DIR: ${{ runner.temp }}/academy-runtime-source
+          RUNTIME_DIR: ${{ runner.temp }}/academy-runtime-candidate
+          BUNDLED_DIR: ${{ runner.temp }}/academy-runtime-extracted
         run: |
           set -euo pipefail
           [[ "$GITHUB_REPOSITORY" == witnessops/witnessops-web ]]
@@ -80,7 +82,7 @@ jobs:
             *) exit 1 ;;
           esac
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
-          for name in CANDIDATE_DIR EVIDENCE_DIR EXTRACTED_DIR; do
+          for name in CANDIDATE_DIR EVIDENCE_DIR EXTRACTED_DIR RUNTIME_DIR BUNDLED_DIR; do
             printf '%s=%s\n' "$name" "${!name}" >> "$GITHUB_ENV"
           done
           mkdir "$EVIDENCE_DIR"
@@ -146,12 +148,43 @@ jobs:
           node deploy/academy/runtime_source_smoke.mjs "$EXTRACTED_DIR" \
             | tee "$EVIDENCE_DIR/runtime-smoke.json"
 
+      - name: Package and verify the complete installed runtime
+        env:
+          PREPARATION_MODE: ${{ steps.context.outputs.mode }}
+        run: |
+          set -euo pipefail
+          source_digest=$(python3 -c 'import json,os; print(json.load(open(os.environ["EVIDENCE_DIR"]+"/verification.json"))["candidate_sha256"])')
+          python3 deploy/academy/runtime_candidate.py package \
+            --source-commit "$EVENT_SHA" --mode "$PREPARATION_MODE" \
+            --source-directory "$CANDIDATE_DIR" --source-candidate-sha256 "$source_digest" \
+            --installed-directory "$EXTRACTED_DIR" --directory "$RUNTIME_DIR" \
+            --node-binary "$(command -v node)" --pnpm-binary "$(command -v pnpm)" \
+            | tee "$EVIDENCE_DIR/runtime-package.json"
+          digest=$(python3 -c 'import json,os; print(json.load(open(os.environ["EVIDENCE_DIR"]+"/runtime-package.json"))["candidate_sha256"])')
+          python3 deploy/academy/runtime_candidate.py verify \
+            --source-commit "$EVENT_SHA" --mode "$PREPARATION_MODE" \
+            --directory "$RUNTIME_DIR" --candidate-sha256 "$digest" \
+            | tee "$EVIDENCE_DIR/runtime-verification.json"
+          python3 deploy/academy/runtime_candidate.py extract \
+            --source-commit "$EVENT_SHA" --mode "$PREPARATION_MODE" \
+            --directory "$RUNTIME_DIR" --candidate-sha256 "$digest" \
+            --destination "$BUNDLED_DIR" \
+            | tee "$EVIDENCE_DIR/runtime-extraction.json"
+          cp "$RUNTIME_DIR/runtime-candidate.json" "$EVIDENCE_DIR/runtime-candidate.json"
+
+      - name: Validate imports and assets from the final extracted bundle
+        run: |
+          set -euo pipefail
+          node deploy/academy/runtime_source_smoke.mjs "$BUNDLED_DIR" --bundled \
+            | tee "$EVIDENCE_DIR/runtime-bundle-smoke.json"
+
       - name: Record preparation identity and boundary
         run: |
           python3 - <<'PY'
           import json, os, pathlib
           evidence = pathlib.Path(os.environ["EVIDENCE_DIR"])
           candidate = json.loads((evidence / "candidate.json").read_text())
+          runtime = json.loads((evidence / "runtime-candidate.json").read_text())
           record = {
               "repository": os.environ["GITHUB_REPOSITORY"],
               "event": os.environ["GITHUB_EVENT_NAME"],
@@ -161,6 +194,8 @@ jobs:
               "run_id": os.environ["GITHUB_RUN_ID"],
               "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
               "state": candidate["state"],
+              "runtime_state": runtime["state"],
+              "runtime_candidate_sha256": json.loads((evidence / "runtime-verification.json").read_text())["candidate_sha256"],
               "host_binding": "UNVERIFIED",
               "production_apply": "NOT_IMPLEMENTED",
           }
@@ -172,7 +207,11 @@ jobs:
               summary.write(f"- Source commit: `{record['source_commit']}`\n")
               summary.write(f"- Candidate SHA-256: `{digest}`\n")
               summary.write("- Frozen isolated install, imports and assets: passed\n")
-              summary.write("- Runtime artifact: source only; dependencies are not bundled\n")
+              summary.write("- Source artifacts: unchanged source-only contract\n")
+              summary.write(f"- Complete runtime state: `{record['runtime_state']}`\n")
+              summary.write(f"- Runtime candidate SHA-256: `{record['runtime_candidate_sha256']}`\n")
+              summary.write("- Final extracted runtime imports/assets: passed\n")
+              summary.write("- Migration prerequisites: separately bound; not applied or accepted\n")
               summary.write("- Host binding: **UNVERIFIED**; production apply: **NOT_IMPLEMENTED**\n")
           PY
 
@@ -190,5 +229,14 @@ jobs:
         with:
           name: academy-source-candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.CANDIDATE_DIR }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Retain merged-main runtime artifacts
+        if: github.event_name == 'workflow_dispatch' && steps.context.outputs.mode == 'release'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: academy-runtime-candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.RUNTIME_DIR }}
           retention-days: 30
           if-no-files-found: error

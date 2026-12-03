@@ -81,6 +81,8 @@ class PreparationModeExecutionTests(unittest.TestCase):
                 "CANDIDATE_DIR": str(directory / "candidate"),
                 "EVIDENCE_DIR": str(evidence),
                 "EXTRACTED_DIR": str(directory / "extracted"),
+                "RUNTIME_DIR": str(directory / "runtime"),
+                "BUNDLED_DIR": str(directory / "bundled"),
             }
             env = {
                 "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
@@ -183,6 +185,8 @@ class PreparationWorkflowContractTests(unittest.TestCase):
             "CANDIDATE_DIR": "academy-source-candidate",
             "EVIDENCE_DIR": "academy-source-evidence",
             "EXTRACTED_DIR": "academy-runtime-source",
+            "RUNTIME_DIR": "academy-runtime-candidate",
+            "BUNDLED_DIR": "academy-runtime-extracted",
         }.items():
             with self.subTest(path=name):
                 self.assertNotRegex(job_env, rf"(?m)^\s*{name}:")
@@ -256,7 +260,7 @@ class PreparationWorkflowContractTests(unittest.TestCase):
 
     def test_pr_evidence_is_separate_from_guarded_source_artifact_retention(self) -> None:
         uploads = [body for body in self.steps.values() if "uses: actions/upload-artifact@" in body]
-        self.assertEqual(len(uploads), 2)
+        self.assertEqual(len(uploads), 3)
         evidence = self.steps["Retain validation evidence"]
         candidate = self.steps["Retain merged-main source artifacts"]
         self.assertEqual(value(evidence, "path", 10), "${{ env.EVIDENCE_DIR }}")
@@ -273,6 +277,27 @@ class PreparationWorkflowContractTests(unittest.TestCase):
         self.assertLess(commands.index("release_candidate.py verify"), commands.index("archive.extractall"))
         self.assertIn('os.environ["ADMITTED_LOCK_SHA256"]', commands)
         self.assertNotIn("actions/download-artifact", self.workflow)
+
+    def test_complete_runtime_is_verified_and_extracted_before_retention(self) -> None:
+        names = list(self.steps)
+        package_name = "Package and verify the complete installed runtime"
+        smoke_name = "Validate imports and assets from the final extracted bundle"
+        package = script(self.steps[package_name])
+        self.assertLess(names.index("Validate isolated production dependency installation"), names.index(package_name))
+        self.assertLess(names.index(package_name), names.index(smoke_name))
+        self.assertLess(names.index(smoke_name), names.index("Retain merged-main runtime artifacts"))
+        for operation in ("package", "verify", "extract"):
+            self.assertIn(f"runtime_candidate.py {operation}", package)
+        self.assertLess(package.index("runtime_candidate.py verify"), package.index("runtime_candidate.py extract"))
+        self.assertEqual(package.count('--source-commit "$EVENT_SHA" --mode "$PREPARATION_MODE"'), 3)
+        self.assertEqual(package.count('--candidate-sha256 "$digest"'), 2)
+        self.assertIn('--source-candidate-sha256 "$source_digest"', package)
+        self.assertIn('--destination "$BUNDLED_DIR"', package)
+        self.assertIn('runtime_source_smoke.mjs "$BUNDLED_DIR" --bundled', script(self.steps[smoke_name]))
+        retained = self.steps["Retain merged-main runtime artifacts"]
+        self.assertEqual(value(retained, "if", 8),
+                         "github.event_name == 'workflow_dispatch' && steps.context.outputs.mode == 'release'")
+        self.assertEqual(value(retained, "path", 10), "${{ env.RUNTIME_DIR }}")
 
     def test_preparation_changes_trigger_validation_and_academy_e2e(self) -> None:
         triggers = block(self.workflow, "on:")
