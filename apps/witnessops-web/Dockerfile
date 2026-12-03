@@ -1,4 +1,4 @@
-ARG NODE22_RUNTIME_IMAGE=node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32
+ARG NODE22_RUNTIME_IMAGE=node:22.23.5-alpine3.24@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
 ARG GWS_VERSION=0.22.5
 ARG GWS_TARGET=x86_64-unknown-linux-musl
 ARG GWS_SHA256=4db473dde4b1ab872e4ff35d769b0d4af1f1a6441a605e79d5cf8ada9c87e920
@@ -6,9 +6,11 @@ FROM ${NODE22_RUNTIME_IMAGE} AS runtime
 ARG GWS_VERSION
 ARG GWS_TARGET
 ARG GWS_SHA256
-# The pinned Node base still carries OpenSSL 3.5.7 and musl 1.2.6-r2.
+# Install the reviewed patched packages from the image's stable Alpine 3.24 repositories.
 # Exact package constraints fail closed if these patched versions are unavailable; never use apk upgrade.
-RUN apk add --no-cache libcrypto3=3.5.9-r2 libssl3=3.5.9-r2 zlib=1.4-r0 musl=1.2.6-r3 musl-utils=1.2.6-r3 libc6-compat ca-certificates curl \
+RUN apk add --no-cache libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 \
+  busybox=1.37.0-r32 busybox-binsh=1.37.0-r32 ssl_client=1.37.0-r32 \
+  zlib=1.4-r0 musl=1.2.6-r3 musl-utils=1.2.6-r3 libc6-compat ca-certificates curl \
   && curl --fail --silent --show-error --location --proto '=https' --tlsv1.2 \
     "https://github.com/googleworkspace/cli/releases/download/v${GWS_VERSION}/google-workspace-cli-${GWS_TARGET}.tar.gz" \
     --output /tmp/gws.tar.gz \

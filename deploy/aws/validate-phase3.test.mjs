@@ -241,6 +241,49 @@ test("AWS runtime must retain the patched OpenSSL package versions", () => {
   assert.throws(() => validatePhase3Sources(staleSsl), /libssl3=3\.5\.10-r0/);
 });
 
+test("AWS runtime must pin and verify all patched BusyBox packages", () => {
+  for (const name of ["busybox", "busybox-binsh", "ssl_client"]) {
+    const pin = `${name}=1.37.0-r32`;
+    for (const replacement of [`${name}=1.37.0-r31`, name]) {
+      const stale = changed("dockerfile", (value) => value.replace(pin, replacement));
+      assert.throws(() => validatePhase3Sources(stale), /AWS Dockerfile is missing/);
+    }
+    const check = `test "$(installed_apk_version ${name})" = "1.37.0-r32"`;
+    for (const replacement of ["", `# ${check}`, check.replace("test ", "echo ")]) {
+      const disabled = changed("validation", (value) => value.replace(check, replacement));
+      assert.throws(() => validatePhase3Sources(disabled), /runtime version assertion/);
+    }
+  }
+});
+
+test("AWS scan evidence always retains only the existing findings JSON", () => {
+  const marker = "      - name: Preserve independent scan findings\n";
+  const reportPath = "          path: ${{ runner.temp }}/aws-security/trivy.json";
+  const evidenceMutations = [
+    (value) => value.replace("        if: always()\n", ""),
+    (value) => value.replace("        if: always()", "        if: success()"),
+    (value) => value.replace("          if-no-files-found: ignore", "          if-no-files-found: error"),
+    (value) => value.replace(reportPath, "          path: ${{ runner.temp }}/aws-security/*"),
+    (value) => value.replace(reportPath, "          path: |\n            ${{ runner.temp }}/aws-security/trivy.json\n            ${{ runner.temp }}/witnessops-web-aws.tar"),
+    (value) => value.replace("        uses: actions/upload-artifact@", "        uses: unreviewed/credential-action@"),
+  ];
+  for (const mutate of evidenceMutations) {
+    const changedEvidence = changed("validation", (value) => {
+      const start = value.indexOf(marker);
+      assert.notEqual(start, -1);
+      return value.slice(0, start) + mutate(value.slice(start));
+    });
+    assert.throws(() => validatePhase3Sources(changedEvidence), /exact reviewed no-publication gating structure/);
+  }
+  for (const [before, after] of [
+    ["      - name: Retain tested image and independent findings\n", "      - name: Retain tested image and independent findings\n        if: always()\n"],
+    ["      - name: Test and independently scan the exact release image\n", "      - name: Test and independently scan the exact release image\n        continue-on-error: true\n"],
+  ]) {
+    const bypass = changed("validation", (value) => value.replace(before, after));
+    assert.throws(() => validatePhase3Sources(bypass), /exact reviewed no-publication gating structure/);
+  }
+});
+
 test("AWS builder and runtime must each install the patched musl packages", () => {
   for (const stage of ["builder", "runtime"]) {
     for (const name of ["musl", "musl-utils"]) {

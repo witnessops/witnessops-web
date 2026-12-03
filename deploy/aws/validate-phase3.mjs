@@ -222,6 +222,9 @@ const EXPECTED_BUILD_IMAGE_JOB = [
   "              }",
   "              test \"$(installed_apk_version libcrypto3)\" = \"3.5.10-r0\"",
   "              test \"$(installed_apk_version libssl3)\" = \"3.5.10-r0\"",
+  "              test \"$(installed_apk_version busybox)\" = \"1.37.0-r32\"",
+  "              test \"$(installed_apk_version busybox-binsh)\" = \"1.37.0-r32\"",
+  "              test \"$(installed_apk_version ssl_client)\" = \"1.37.0-r32\"",
   "              node --version",
   "              gws --version",
   "            '",
@@ -241,7 +244,16 @@ const EXPECTED_BUILD_IMAGE_JOB = [
   "          if-no-files-found: error",
   "          path: |",
   "            ${{ runner.temp }}/witnessops-web-aws.tar",
-  "            ${{ runner.temp }}/aws-security/trivy.json"
+  "            ${{ runner.temp }}/aws-security/trivy.json",
+  "",
+  "      - name: Preserve independent scan findings",
+  "        if: always()",
+  "        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0",
+  "        with:",
+  "          name: aws-runtime-scan-evidence",
+  "          retention-days: 3",
+  "          if-no-files-found: ignore",
+  "          path: ${{ runner.temp }}/aws-security/trivy.json"
 ].join("\n");
 
 const EXPECTED_PULL_REQUEST_PATHS = [
@@ -517,6 +529,9 @@ export function validatePhase3Sources(sources) {
     "g++=15.2.0-r5",
     "libcrypto3=3.5.10-r0",
     "libssl3=3.5.10-r0",
+    "busybox=1.37.0-r32",
+    "busybox-binsh=1.37.0-r32",
+    "ssl_client=1.37.0-r32",
     "zlib=1.4-r0",
     "ca-certificates=20261020-r0",
     "curl=8.23.0-r0",
@@ -760,6 +775,13 @@ export function validatePhase3Sources(sources) {
     'test "$(installed_apk_version libssl3)" = "3.5.10-r0"',
     "libssl3 runtime version assertion",
   );
+  for (const name of ["busybox", "busybox-binsh", "ssl_client"]) {
+    requireSingleExecutableLine(
+      validation,
+      `test "$(installed_apk_version ${name})" = "1.37.0-r32"`,
+      `${name} runtime version assertion`,
+    );
+  }
   assert(!validation.includes("docker push"), "validation workflow can publish an image");
   assert(
     exactNamedWorkflowJob(validation, "supply_chain_gate") === EXPECTED_ADMISSION_JOB,
