@@ -6,7 +6,6 @@ export type PublicNavGroup = {
 };
 
 export const ACADEMY_PUBLIC_HREF = "https://academy.witnessops.com/";
-export const COMMUNITY_PUBLIC_HREF = "https://community.witnessops.com/";
 
 /** Controls links to the public entry pages. Each service manages its own admission. */
 export const PUBLIC_SERVICE_DISCOVERY_ENABLED = true;
@@ -14,11 +13,9 @@ export const PUBLIC_SERVICE_DISCOVERY_ENABLED = true;
 const SERVICE_LINKS = {
   en: [
     { label: "WitnessOps Academy", href: ACADEMY_PUBLIC_HREF, description: "Try a public lesson. Saving work requires an approved pilot place." },
-    { label: "WitnessOps Community", href: COMMUNITY_PUBLIC_HREF, description: "Open Community in Element. Private rooms require membership." },
   ],
   pl: [
     { label: "WitnessOps Academy (EN)", href: ACADEMY_PUBLIC_HREF, description: "Wypróbuj publiczną lekcję. Zapisywanie pracy wymaga przyjęcia do pilotażu." },
-    { label: "Społeczność WitnessOps", href: COMMUNITY_PUBLIC_HREF, description: "Otwórz społeczność w aplikacji Element. Dostęp do prywatnych pokoi wymaga członkostwa." },
   ],
 } as const;
 
