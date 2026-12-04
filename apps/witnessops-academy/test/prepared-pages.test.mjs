@@ -192,4 +192,22 @@ test('preview answers and workbook controls stay local', async () => {
   assert.match(workbook, /id="save-copy"/);
   assert.match(workbook, /id="start-again"/);
   assert.match(workbook, /Reloading or closing the page clears your work/);
+  const template = workbook.split('<pre class="copy">')[1].split('</pre>')[0];
+  for (const marker of [
+    'Lesson 1 — reported or saved?',
+    'Lesson 2 — How much access?',
+    'Lesson 3 — Is it really done?',
+    'Lesson 4 — Failed, or just unknown?',
+    'What would you check or change next?',
+  ]) {
+    assert.equal(template.includes(marker), true, marker);
+  }
+});
+
+test('lesson 3 fresh-read evidence includes the destination and revision', async () => {
+  const lesson = await readPublic('lessons/is-it-really-done/index.html');
+  const readback = lesson.split('Sovereign opens DOC-30 and reads:')[1].split('</pre>')[0];
+  assert.match(readback, /Location:\s*TEST-FOLDER/);
+  assert.match(readback, /Revision:\s*1/);
+  assert.match(readback, /\(no Limit line\)/);
 });

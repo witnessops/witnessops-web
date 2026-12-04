@@ -50,7 +50,7 @@ test('synthetic key exact matching and normalisation', async () => {
 
 test('AC12 protected artifacts retain baseline hashes and copy', async () => {
   const { createHash } = await import('node:crypto');
-  for (const [path, hash] of [['workbook/index.html', '8e32dfdcdb49815d1610ff84a51165d37a292a02491f4784cb259a997d6ae5ac'], ['lessons/reported-versus-saved/index.html', '2aebe87f73bdd1281994bf5fbac38bb7c476a9c9b5062bd19b7c4b1a95c1a6dd']]) {
+  for (const [path, hash] of [['workbook/index.html', '86722a8a279f7fbd505fbc4b2b9c5b2e8a74a267aa48423ccbcb3b0beade6574'], ['lessons/reported-versus-saved/index.html', '2aebe87f73bdd1281994bf5fbac38bb7c476a9c9b5062bd19b7c4b1a95c1a6dd']]) {
     const bytes = await readFile(new URL(`../../witnessops-academy/public/${path}`, import.meta.url));
     assert.equal(createHash('sha256').update(bytes).digest('hex'), hash);
   }
