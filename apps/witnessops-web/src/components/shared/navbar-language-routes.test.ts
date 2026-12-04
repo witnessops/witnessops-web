@@ -15,7 +15,7 @@ test("primary navigation exposes the service catalogue and exploration groups wi
   for (const groups of [PUBLIC_NAV_GROUPS, POLISH_NAV_GROUPS]) {
     const destinations = groups.flatMap((group) => group.links.map((link) => link.href));
     assert.ok(destinations.includes(ACADEMY_PUBLIC_HREF));
-    assert.ok(!destinations.includes("https://community.witnessops.com/"));
+    assert.ok(destinations.every((href) => new URL(href, "https://witnessops.com").hostname !== "community.witnessops.com"));
   }
   assert.deepEqual(PUBLIC_NAV_LINKS.map((link) => [link.label, link.href]), [["Research", "/research"], ["Docs", "/docs"]]);
   assert.deepEqual(PUBLIC_NAV_GROUPS.map((group) => [group.label, group.links.map((link) => link.href)]), [
