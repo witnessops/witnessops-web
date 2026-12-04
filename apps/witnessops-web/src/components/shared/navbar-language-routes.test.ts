@@ -5,7 +5,7 @@ import test from "node:test";
 import { PRIMARY_OFFER } from "@/lib/commercial-truth";
 import { localizedHref, localizedPath, POLISH_PUBLIC_NAV } from "@/lib/public-i18n";
 import {
-  ACADEMY_PUBLIC_HREF, COMMUNITY_PUBLIC_HREF, PUBLIC_SERVICE_DISCOVERY_ENABLED, publicServiceLinks,
+  ACADEMY_PUBLIC_HREF, PUBLIC_SERVICE_DISCOVERY_ENABLED, publicServiceLinks,
   PUBLIC_NAV_LINKS, PUBLIC_NAV_GROUPS, POLISH_NAV_LINKS, POLISH_NAV_GROUPS,
 } from "./public-nav-groups";
 
@@ -15,12 +15,12 @@ test("primary navigation exposes the service catalogue and exploration groups wi
   for (const groups of [PUBLIC_NAV_GROUPS, POLISH_NAV_GROUPS]) {
     const destinations = groups.flatMap((group) => group.links.map((link) => link.href));
     assert.ok(destinations.includes(ACADEMY_PUBLIC_HREF));
-    assert.ok(destinations.includes(COMMUNITY_PUBLIC_HREF));
+    assert.ok(!destinations.includes("https://community.witnessops.com/"));
   }
   assert.deepEqual(PUBLIC_NAV_LINKS.map((link) => [link.label, link.href]), [["Research", "/research"], ["Docs", "/docs"]]);
   assert.deepEqual(PUBLIC_NAV_GROUPS.map((group) => [group.label, group.links.map((link) => link.href)]), [
     ["Services", ["/catalog", "/reviews/agent-action-security-review", "/how-it-works", "/review/sample-cases", "/review/request"]],
-    ["Explore", [ACADEMY_PUBLIC_HREF, COMMUNITY_PUBLIC_HREF, "/chronicles", "/company", "/security"]],
+    ["Explore", [ACADEMY_PUBLIC_HREF, "/chronicles", "/company", "/security"]],
   ]);
   const destinations = PUBLIC_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href));
   for (const href of ["/early-access", "/reviews", "/pricing", "/check", "/about", "/verify", "/docs/assistant"]) {
@@ -34,17 +34,15 @@ test("primary navigation exposes the service catalogue and exploration groups wi
   assert.equal(POLISH_PUBLIC_NAV.cta.href, "/pl/review/request");
 });
 
-test("service discovery links target the two public entrances with localized access guidance", () => {
+test("service discovery links target the Academy public entrance with localized access guidance", () => {
   for (const locale of ["en", "pl"] as const) {
     assert.deepEqual(publicServiceLinks(locale, false), []);
     assert.deepEqual(publicServiceLinks(locale, true).map((link) => link.href), [
-      "https://academy.witnessops.com/", "https://community.witnessops.com/",
+      "https://academy.witnessops.com/",
     ]);
   }
   assert.match(publicServiceLinks("en", true)[0].description, /approved pilot place/);
-  assert.match(publicServiceLinks("en", true)[1].description, /Private rooms require membership/);
   assert.match(publicServiceLinks("pl", true)[0].label, /\(EN\)$/);
-  assert.equal(publicServiceLinks("pl", true)[1].label, "Społeczność WitnessOps");
 });
 
 test("shared navigation preserves Polish destinations and labels English-only content", () => {
@@ -53,11 +51,11 @@ test("shared navigation preserves Polish destinations and labels English-only co
   assert.deepEqual(POLISH_NAV_LINKS.map((link) => link.href), ["/research", "/pl/docs"]);
   assert.deepEqual(POLISH_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href)), [
     "/pl/catalog", "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases", "/pl/review/request",
-    ACADEMY_PUBLIC_HREF, COMMUNITY_PUBLIC_HREF, "/chronicles", "/pl/company", "/pl/security",
+    ACADEMY_PUBLIC_HREF, "/chronicles", "/pl/company", "/pl/security",
   ]);
   for (const group of POLISH_NAV_GROUPS) {
     for (const link of group.links) {
-      if (!link.href.startsWith("/pl/") && link.href !== COMMUNITY_PUBLIC_HREF) assert.match(link.label, /\(EN\)$/);
+      if (!link.href.startsWith("/pl/")) assert.match(link.label, /\(EN\)$/);
     }
   }
 });
