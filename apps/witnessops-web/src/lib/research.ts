@@ -68,14 +68,9 @@ export function localResearchPreviewEnabled(): boolean {
 }
 
 export function selectResearchPublications(entries: readonly EditorialEntry[], investigationHref: string) {
-  const ordered = entries
+  return entries
     .filter(entry => entry.href !== investigationHref)
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  const note = ordered.find(entry => entry.type !== 'Essay');
-  const illustrated = ordered.filter(entry => entry.type === 'Essay' && entry.hero);
-  const essay = illustrated.find(entry => entry.featured) ?? illustrated.at(0);
-  const remaining = ordered.filter(entry => entry.href !== note?.href && entry.href !== essay?.href);
-  return { note, essay, remaining };
 }
 
 export function editorialDate(value: string, month: 'short' | 'long' = 'long') {
