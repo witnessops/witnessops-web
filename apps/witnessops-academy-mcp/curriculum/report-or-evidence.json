@@ -64,5 +64,5 @@
     "instructions": "Choose a label for each claim, name the file or log and explain your reason. Then add one honest limit. Quick checks in each section tell you straight away whether an answer matches. They are not a grade.",
     "answer_format": "Free text, or JSON {\"claims\":[{\"label\",\"reason\"} x3],\"limit\"}. Max 32768 UTF-8 bytes."
   },
-  "coaching_rule": "Nobody grades this. It's practice. Save work keeps your answers, pasted feedback and earlier attempts as one saved copy (up to 32 KB) in the Academy database, linked to your account; Submit Lesson 1 also stores a frozen copy of your answers and reflections, your closing answer and your completion date; no deletion date has been set."
+  "coaching_rule": "Nobody grades this. It's practice. Save work keeps your answers, pasted feedback and earlier attempts as one saved copy (up to 32 KB) in the Academy database, linked to your account. Submitting stores a snapshot of your saved answers and reflections. Before completion, resubmitting replaces that snapshot and resets your closing answer and attempt count. Closing checks store your latest closing answer and count your attempts; a matching check records your completion date. No deletion date has been set."
 }
