@@ -108,7 +108,7 @@ export default function ChroniclesIndexPage() {
         <Link href="/reviews" className="underline-offset-4 hover:underline">See the current review</Link>
       </p>
       {serviceLinks.length > 0 && (
-        <nav className="mt-6" aria-label="Academy and Community">
+        <nav className="mt-6" aria-label="WitnessOps Academy">
           <ul className="space-y-2">
             {serviceLinks.map((link) => (
               <li className="wo-small text-text-secondary" key={link.href}>

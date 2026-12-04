@@ -53,11 +53,11 @@ test("footer links the service catalogue in two columns and preserves retired-ro
   }
   assert.deepEqual(footerGroups("en").map((group) => [group.label, group.links.map((link) => link.label)]), [
     ["Services", ["Service catalogue", "AI Agent Red Teaming", "How it works", "Examples"]],
-    ["Company", ["Research", "Docs", "WitnessOps Academy", "WitnessOps Community", "Security", "Company details"]],
+    ["Company", ["Research", "Docs", "WitnessOps Academy", "Security", "Company details"]],
   ]);
   assert.deepEqual(footerGroups("pl").map((group) => [group.label, group.links.map((link) => link.href)]), [
     ["Usługi", ["/pl/catalog", "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases"]],
-    ["Firma", ["/research", "/pl/docs", "https://academy.witnessops.com/", "https://community.witnessops.com/", "/pl/security", "/pl/company"]],
+    ["Firma", ["/research", "/pl/docs", "https://academy.witnessops.com/", "/pl/security", "/pl/company"]],
   ]);
   const footer = source();
   assert.doesNotMatch(footer, /Ask Sovereign|sovereignAssistantPublished|label: "Pricing"|Talk to an expert|Media kit/);
