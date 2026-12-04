@@ -84,3 +84,28 @@ test('API, form and non-HTML failures retain the exact JSON error body', () => {
   for (const req of requests) for (const code of browserErrors) assert.deepEqual(browserErrorBody(req, code), { error: code });
   assert.deepEqual(browserErrorBody({ method: 'GET', url: '/academy/auth/callback', headers: { accept: 'text/html' } }, 'unknown_error'), { error: 'unknown_error' });
 });
+
+test('denied invitation offers the public preview and keeps acceptance hidden until a token', () => {
+  const page = invitationPage(null, { denied: true });
+  assert.match(page, /<title>This lesson needs an invitation · WitnessOps Academy<\/title>/);
+  assert.match(page, /<h1>This lesson needs an invitation<\/h1>/);
+  assert.match(page, /<a class="btn" href="\/lessons\/reported-versus-saved\/">Try the public preview<\/a>/);
+  for (const session of [null, { csrf_token: 'test' }]) {
+    const deniedPage = invitationPage(session, { denied: true });
+    const preview = deniedPage.indexOf('>Try the public preview</a>');
+    const signIn = deniedPage.indexOf('id="sign-in"');
+    const signOut = deniedPage.indexOf('id="sign-out"');
+    const account = deniedPage.indexOf('>Your account</a>');
+    assert.ok(preview !== -1 && preview < signIn && signIn < signOut && signOut < account);
+  }
+  assert.match(page, /id="accept-invitation"[^>]* hidden disabled/);
+  assert.match(page, /<link rel="icon" type="image\/png" href="\/assets\/control-256.png">/);
+  assert.match(browserErrorBody({ method: 'GET', url: '/academy/account', headers: { accept: 'text/html' } }, 'internal'), /rel="icon" type="image\/png"/);
+});
+
+test('invitation controller reveals acceptance only for a valid fragment token', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/invitation-client.js', import.meta.url), 'utf8');
+  assert.match(source, /if \(token && !csrf\) \{\s*accept\.hidden = false;/);
+  assert.match(source, /else if \(token && csrf\) \{\s*accept\.hidden = false;/);
+});

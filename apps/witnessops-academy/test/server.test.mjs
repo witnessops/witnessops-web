@@ -38,13 +38,12 @@ test('serves home and the nested lesson with a script policy that prevents netwo
   assert.equal(second.status, 200);
   assert.match(second.body, /Same record, wrong scope/);
   assert.match(second.headers['content-security-policy'], /connect-src 'none'/);
-  assert.match(home.body, /Two pilot lessons with Docs\./);
-  assert.match(home.body, /The pilot is for invited learners\./);
+  assert.match(home.body, /Try the public preview or open an invited pilot lesson with Docs/);
+  assert.match(home.body, /Pilot places are by invitation/);
   assert.match(home.body, /Lesson 1[\s\S]*?Report or evidence\?/);
   assert.match(home.body, /Lesson 2[\s\S]*?Same record, wrong scope\?/);
-  assert.match(home.body, /Work with AI[\s\S]*?not written yet/);
-  assert.match(home.body, /Build agents[\s\S]*?not written yet/);
-  assert.match(home.body, /Operate safely[\s\S]*?not written yet/);
+  assert.match(home.body, /Explore the four tracks/);
+  assert.match(home.body, /Public preview · no account/);
 });
 
 test('HEAD preserves headers without sending the page body', async () => {

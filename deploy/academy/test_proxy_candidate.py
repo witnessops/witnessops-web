@@ -151,6 +151,15 @@ class ProxyCandidateTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_hsts_on_all_response_paths(self):
+        for method, path, expected in [("GET", "/", 200), ("GET", "/missing", 404),
+                                       ("POST", "/", 405), ("GET", "/lessons/report-or-evidence/", 302),
+                                       ("GET", "/academy/account", 200), ("GET", "/academy/missing", 404),
+                                       ("GET", "/mcp", 200), ("GET", "/tracks/", 200)]:
+            status, headers, _ = self.request(method, path)
+            self.assertEqual(status, expected, (method, path))
+            self.assertEqual(headers.get("Strict-Transport-Security"), "max-age=31536000", path)
+
     def test_public_aliases_have_the_exact_redirect_and_no_backend_write(self):
         for path in [f"/lessons/{lesson}{suffix}" for lesson in ["report-or-evidence", "same-scope"]
                      for suffix in ["", "/", "/index.html?from=home"]]:

@@ -53,9 +53,9 @@ test('AC11 migration statements, role boundaries and operator read-only query', 
   const operator = (await read('apps/witnessops-academy-server/db/operator-lesson-submissions.sql')).replace(/^\s*--.*$/gm, ''); assert.match(operator, /BEGIN TRANSACTION READ ONLY/i); assert.doesNotMatch(operator, /\b(?:INSERT|UPDATE|DELETE|GRANT)\b/i);
 });
 test('AC12 exact copy and protected artifact hashes', async () => {
-  assert.ok(html.includes('Quick checks in each section tell you straight away whether an answer matches. Your exercise here is coaching: it is not marked or scored.'));
-  assert.ok(html.includes('Quick checks show whether an answer matches; nothing is scored or graded. Your submission and completion date are kept with your account, and only the pilot owner can read them.')); assert.ok(html.includes('No formal award is issued in this pilot.')); assert.doesNotMatch(html, /This page does not mark your answers/);
-  for (const [path, expected] of [['workbook/index.html', '1c438fabcbd56c1e5fa5c3581b4ae369bbbf63145b669ea6ec6b2bc767ef2cbc'], ['lessons/reported-versus-saved/index.html', '0e62d3a4f975dddf63cb7da5db52348de34c13ee27f0d4218ce9ab7adae9726d']]) assert.equal(createHash('sha256').update(await readFile(new URL(`${publicDir}/${path}`, root))).digest('hex'), expected);
+  assert.ok(html.includes('Quick checks in each section tell you straight away whether an answer matches. They are not a grade.'));
+  assert.ok(html.includes("Nobody grades this. It's practice.")); assert.ok(html.includes('No formal award is issued in this pilot.')); assert.doesNotMatch(html, /This page does not mark your answers/);
+  for (const [path, expected] of [['workbook/index.html', '86722a8a279f7fbd505fbc4b2b9c5b2e8a74a267aa48423ccbcb3b0beade6574'], ['lessons/reported-versus-saved/index.html', '2aebe87f73bdd1281994bf5fbac38bb7c476a9c9b5062bd19b7c4b1a95c1a6dd']]) assert.equal(createHash('sha256').update(await readFile(new URL(`${publicDir}/${path}`, root))).digest('hex'), expected);
 });
 test('O3 denied page distinguishes signed-out and signed-in learners', () => {
   assert.doesNotMatch(invitationPage(null, { denied: true }), /previously saved work/); assert.match(invitationPage(null, { denied: true }), /Sign in with your invited account/); assert.match(invitationPage({ csrf_token: 'test' }, { denied: true }), /previously saved work/);

@@ -2,6 +2,7 @@
 # Integrate only with a freshly captured full active host configuration under
 # separate apply authority. The static tool does not apply this file.
 academy.witnessops.com {
+	header Strict-Transport-Security "max-age=31536000"
 	# Keep the exact allowlist before reserved-path denial and static fallback.
 	route {
 		@lessonRead {

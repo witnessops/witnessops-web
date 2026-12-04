@@ -36,11 +36,9 @@ test('both hosted lessons explain saved work and provide help without assuming a
     for (const session of [null, { csrf_token: 'synthetic-session-only' }]) {
       const page = lessonPage(source, session, lesson, 'https://community.example.invalid');
       assert.doesNotMatch(page, /existing conversation|then reads your attempt|Paste Docs's reply|reloading or closing it clears them|only until this page closes/);
-      assert.match(page, /wait for the saved confirmation/);
-      assert.match(page, /Unsaved edits are lost when you leave/);
-      assert.match(page, /Saving work does not send it to support/);
-      assert.match(page, /Saving your work does not request feedback/);
-      assert.match(page, /choose any excerpt you want to share/);
+      assert.match(page, /wait for the confirmation/);
+      assert.match(page, /Save work keeps your answers, pasted feedback and earlier attempts as one saved copy/);
+      assert.match(page, /If you want help, use Ask for help or Contact support/);
       assert.match(page, /href="#lesson-support"/);
       assert.equal([...page.matchAll(/id="lesson-support"/g)].length, 1);
       assert.match(page, /href="https:\/\/witnessops\.com\/support#support-request" target="_blank" rel="noopener noreferrer"/);
@@ -59,7 +57,7 @@ test('public onboarding separates invitation access, saved lessons and unsaved p
   const home = readFileSync(new URL('../../witnessops-academy/public/index.html', import.meta.url), 'utf8');
   assert.match(home, /href="\/#support">Help/);
   assert.match(home, /id="support"/);
-  assert.match(home, /Creating an account or signing in does not grant lesson access/);
+  assert.match(home, /Pilot places are by invitation\. Signing up or asking for access does not add you, and Community is separate/);
   assert.match(home, /href="\/lessons\/reported-versus-saved\/">Prepared Lesson 1: cases A–D<\/a> or the <a href="\/workbook\/">printable workbook<\/a>\. These are separate, unsaved previews/);
   assert.match(home, /Saving work does not send it for review or to support/);
   assert.match(home, /href="https:\/\/witnessops\.com\/support#support-request" target="_blank" rel="noopener noreferrer"/);

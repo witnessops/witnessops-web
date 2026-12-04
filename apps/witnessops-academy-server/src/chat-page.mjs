@@ -14,7 +14,7 @@ function shell({ title, activeLesson, body, session, communityUrl = null, connec
   const lessons = Object.entries(TITLES).map(([id, item]) => `<a class="lesson-link${activeLesson === id ? ' current' : ''}" href="/academy/learn/${id}"${activeLesson === id ? ' aria-current="page"' : ''}><span class="lesson-number">${item.number}</span><span>${item.title}</span></a>`).join('');
   return `<!doctype html>
 <html lang="en"${session ? ' data-academy-authenticated' : ''}>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="robots" content="noindex, nofollow"><title>${escapeHtml(title)} · WitnessOps Academy</title><link rel="stylesheet" href="/academy/static/chat.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><meta name="robots" content="noindex, nofollow"><title>${escapeHtml(title)} · WitnessOps Academy</title><link rel="icon" type="image/png" href="/assets/control-256.png"><link rel="stylesheet" href="/academy/static/chat.css"></head>
 <body>
 <a class="skip-link" href="#main-content">Skip to lesson</a>
 <div class="academy-shell">
