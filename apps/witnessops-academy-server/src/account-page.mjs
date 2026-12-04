@@ -27,7 +27,7 @@ ${registration ? '<p class="meta">Verify your email to finish creating your acco
       : '<p><a class="btn" href="/academy/learn/report-or-evidence">Lesson 1: Report or evidence?</a></p><p><a href="/academy/learn/same-scope">Lesson 2: Same record, wrong scope?</a></p>'}`
     : '<p id="lesson-access">Saved lessons need an owner-approved pilot place. Creating an account does not enrol you in the pilot.</p><p>Have an invitation? Open its original link with the invited account. <a href="/academy/invitation">Invitation help</a>.</p>';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your account · WitnessOps Academy</title><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
+<title>Your account · WitnessOps Academy</title><link rel="icon" type="image/png" href="/assets/control-256.png"><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
 <body><header class="site"><a href="/">WitnessOps Academy</a></header><main class="col academy-page" id="main-content">
 <h1>Your WitnessOps account</h1><p id="account-status" role="status" aria-live="polite"></p>
 <div id="account-actions">${entry}<section class="academy-entry"><h2>Your lessons</h2>${completion?.completed_at ? `<p id="lesson-completion">Lesson 1 complete · <time datetime="${escape(new Date(completion.completed_at).toISOString())}">${escape(new Date(completion.completed_at).toISOString().slice(0, 10))} UTC</time></p>` : ''}${lessons}

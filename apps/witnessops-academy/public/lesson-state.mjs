@@ -26,7 +26,7 @@ export function buildAnswer({ attempt = 1, title, claims = [], limit = '' } = {}
   items.forEach((response, index) => {
     const claimText = plainText(response?.text) || 'Not written';
     const label = LABELS.includes(response?.label) ? response.label : 'Not chosen';
-    lines.push(`${index + 1}. ${claimText}`, `Label: ${label}`, `Artifact and reason: ${plainText(response?.reason) || 'Not written'}`);
+    lines.push(`${index + 1}. ${claimText}`, `Label: ${label}`, `File or log, and reason: ${plainText(response?.reason) || 'Not written'}`);
   });
   lines.push(`Limit: ${plainText(limit) || 'Not written'}`);
   return lines.join('\n');

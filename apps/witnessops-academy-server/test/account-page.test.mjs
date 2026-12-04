@@ -95,3 +95,7 @@ test('account sign-out retains an incomplete identity logout warning and removes
     assert.equal(redirected, false);
   }
 });
+
+test('account page includes the Academy favicon', () => {
+  assert.match(accountPage(null), /<link rel="icon" type="image\/png" href="\/assets\/control-256.png">/);
+});

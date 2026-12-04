@@ -40,7 +40,7 @@ test('teaser index lists the four tracks and links each track page', async () =>
     assert.ok(index.body.includes(`<h3>${title}</h3>`), title);
     assert.ok(index.body.includes(status), status);
   }
-  assert.match(index.body, /Two pilot lessons with a teacher are live/);
+  assert.match(index.body, /Two pilot lessons with a teacher are live as pilot drafts/);
   assert.match(index.body, /<em>Same record, wrong scope\?<\/em> You sort/);
 });
 
@@ -98,5 +98,5 @@ test('home links the teaser once and keeps its account, sign-in, invitation, les
   ]) assert.ok(home.includes(`href="${href}"`), href);
   assert.ok(home.includes('<a href="/academy/account">Your account</a>'));
   assert.match(home, /Open the private invitation link you received/);
-  assert.match(home, /Creating an account or signing in does not grant lesson access/);
+  assert.equal(home.split('Pilot places are by invitation. Signing up or asking for access does not add you, and Community is separate.').length - 1, 1);
 });

@@ -49,7 +49,7 @@ export function browserErrorBody(req, code) {
   });
   if (req.headers?.['sec-fetch-mode'] !== 'navigate' && !acceptsHtml) return json;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Academy sign-in help · WitnessOps Academy</title><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
+<title>Academy sign-in help · WitnessOps Academy</title><link rel="icon" type="image/png" href="/assets/control-256.png"><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
 <body><header class="site"><a href="/">WitnessOps Academy</a></header><main class="col academy-page" id="main-content">
 <h1>Need help getting in?</h1><p role="status">${BROWSER_ERRORS[code]}</p>
 <p><a class="btn" href="/academy/auth/login">Start sign-in again</a> <a href="/academy/account">Your account</a> <a href="/">Academy home</a></p>
@@ -65,14 +65,15 @@ export function invitationPage(session, { denied = false, failed = false, lesson
     : denied ? `You need an owner-approved pilot place to use saved lessons. Sign-in alone does not grant access. ${session ? 'Your previously saved work is retained.' : 'Sign in with your invited account to continue.'}`
       : 'Open your invitation link to accept your free pilot place.';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your Academy invitation · WitnessOps Academy</title><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
+<title>${denied ? 'This lesson needs an invitation' : 'Your Academy invitation'} · WitnessOps Academy</title><link rel="icon" type="image/png" href="/assets/control-256.png"><link rel="stylesheet" href="/chron.css"><link rel="stylesheet" href="/academy.css"></head>
 <body><header class="site"><a href="/">WitnessOps Academy</a></header><main class="col academy-page" id="main-content">
-<h1>Your Academy place</h1><section class="academy-entry"><p id="invitation-status" role="status" aria-live="polite">${status}</p>
+<h1>${denied ? 'This lesson needs an invitation' : 'Your Academy place'}</h1><section class="academy-entry"><p id="invitation-status" role="status" aria-live="polite">${status}</p>
+${denied ? '<p><a class="btn" href="/lessons/reported-versus-saved/">Try the public preview</a></p>' : ''}
 <div class="academy-actions"><form id="invitation-form" method="post" action="/academy/auth/invitation" autocomplete="off">
-<input type="hidden" id="invitation-token" name="token"><button class="btn" id="accept-invitation" type="${session ? 'button' : 'submit'}" disabled>${session ? 'Accept invitation' : 'Accept invitation and sign in'}</button></form>
+<input type="hidden" id="invitation-token" name="token"><button class="btn" id="accept-invitation" type="${session ? 'button' : 'submit'}" hidden disabled>${session ? 'Accept invitation' : 'Accept invitation and sign in'}</button></form>
 <p><a id="sign-in" href="/academy/auth/login?lesson=${lesson.id}"${session ? ' hidden' : ''}>Sign in</a>
 <button class="btn ghost" type="button" id="sign-out"${session ? '' : ' hidden'}>Sign out</button></p></div>
-<p><a href="/academy/account">Your account</a> · <a href="/lessons/reported-versus-saved/">Try a public preview</a></p></section>
+${denied ? '<p><a href="/academy/account">Your account</a></p>' : '<p><a href="/academy/account">Your account</a> · <a href="/lessons/reported-versus-saved/">Try a public preview</a></p>'}</section>
 <details class="academy-details"><summary>About your pilot place</summary><div class="in"><p>This invitation gives one named learner free access to the two Verify results pilot lessons. It does not grant administrative rights or community membership.</p>
 <p>Creating an account does not give you a pilot place. Open your original invitation link with the invited account. If you already accepted, sign in to return to your lessons.</p>
 </div></details>${community}<section class="academy-help"><h2>Need help with access?</h2><p>You can ask for help without signing in. Tell support where you got stuck. An access request does not create a pilot place.</p>
