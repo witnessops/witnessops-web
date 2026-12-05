@@ -32,13 +32,9 @@ for (const viewport of [
     await expect(page.getByRole("button", { name: "Ask WitnessOps" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Ask Sovereign", exact: true })).toHaveCount(0);
     await page.screenshot({ path: `artifacts/ui-proof/priorities/hero-${viewport.width}.png` });
-    const primary = hero.getByRole("link", { name: "Request a security assessment", exact: true });
+    const primary = page.getByRole("region", { name: "Sovereign Human Playbook" }).getByRole("link", { name: "Request a security assessment", exact: true });
     await expect(primary).toHaveAttribute("href", /\/review\/request\?offerId=agent-action-security-review/);
-    if (viewport.width >= 360) {
-      // Fold check at the phone sizes the spec names; 320px is legacy-only.
-      const box = await primary.boundingBox();
-      expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
-    }
+    await expect(primary).toBeInViewport({ ratio: 1 });
     await expect(hero.getByRole("link", { name: "Request an external review", exact: true })).toHaveCount(0);
 
     const enquiry = page.locator("#enquiry");
@@ -55,7 +51,7 @@ for (const viewport of [
   });
 }
 
-test("Polish homepage carries the same five sections and keeps docs reachable by URL", async ({ page }) => {
+test("Polish homepage carries the Playbook and five assessment sections and keeps docs reachable by URL", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/pl");
   await expect(page.locator(".pl-copy-review")).toHaveCount(0);

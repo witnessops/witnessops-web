@@ -11,7 +11,7 @@ for (const width of [1280, 768, 390, 320]) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("AI Agent Red Teaming for agents that take real-world actions.");
     await expect(page.locator("main a[href='/check']")).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
-    const form = page.locator("main form");
+    const form = page.locator("#enquiry form");
     await expect(form.locator("input:not([type=hidden]), select, textarea")).toHaveCount(4);
     await form.getByRole("button", { name: "Request a security assessment" }).scrollIntoViewIfNeeded();
     await expect(form.getByRole("button", { name: "Request a security assessment" })).toBeInViewport();

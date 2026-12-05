@@ -1,3 +1,4 @@
+import { buyerPublicOfferRequestHref } from "../../apps/witnessops-web/src/lib/buyer-services";
 import { expect, test } from "@playwright/test";
 
 const offerId = "agent-action-security-review";
@@ -32,7 +33,11 @@ for (const language of locales) {
       await expect(page.locator("main")).toContainText(language.authority);
       await expect(page.locator("[data-agent-action-specimen]")).toHaveCount(0);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", language.searchLanguage);
-      const primary = hero.getByRole("link", { name: language.primary, exact: true });
+      const book = page.getByRole("region", { name: "Sovereign Human Playbook" });
+      await expect(book.getByLabel(language.locale === "pl" ? "Adres e-mail" : "Email address")).toBeInViewport({ ratio: 1 });
+      const primary = book.getByRole("link", { name: language.primary, exact: true });
+      await expect(primary).toHaveAttribute("href", buyerPublicOfferRequestHref(language.locale, offerId));
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
       await expect(primary).toBeInViewport({ ratio: 1 });
       expect((await primary.boundingBox())?.height).toBeGreaterThanOrEqual(44);
       const example = hero.getByRole("link", { name: language.example, exact: true });
@@ -49,7 +54,7 @@ for (const language of locales) {
       const footer = page.getByRole("contentinfo");
       await expect(footer.getByRole("link", { name: language.primary, exact: true })).toHaveAttribute("href", enquiry + "?offerId=" + offerId);
       await expect(page.locator("#enquiry form")).toBeVisible();
-      await expect(page.locator("main section")).toHaveCount(5);
+      await expect(page.locator("main > section")).toHaveCount(6);
       await expect(page.getByRole("button", { name: "Ask Sovereign", exact: true })).toHaveCount(0);
       await expect(page.locator("main")).not.toContainText(/€1,900|Starting at €2,500|FIRST 10|No\. 0042/);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

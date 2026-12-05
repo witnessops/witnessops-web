@@ -237,7 +237,7 @@ test("English and Polish homepages preserve bounded entry points and evidence li
           buyerServiceById(PUBLIC_AGENT_ACTION_REVIEW_ID),
         ),
       );
-      // Both locales render the five-section cut (Design 2026-11-13).
+      // Both locales retain the assessment example alongside the Playbook journey.
       await expect(page.locator('[data-ui-proof-id="homepage-sample-review-cta"]')).toHaveAttribute("href", `${path === "/pl" ? "/pl" : ""}/reviews/agent-action-security-review#example-record`);
       await expect(page.locator('main[data-home-direction="agents-act"]')).toHaveCount(1);
       const primary = page.locator('[data-ui-proof-id="homepage-hero-primary-cta"]');
