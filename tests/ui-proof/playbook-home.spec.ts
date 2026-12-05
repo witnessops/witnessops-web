@@ -1,3 +1,4 @@
+import { buyerPublicOfferRequestHref } from "../../apps/witnessops-web/src/lib/buyer-services";
 import { expect, test } from "@playwright/test";
 import { createHash, randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
@@ -126,6 +127,9 @@ for (const locale of ["en", "pl"]) {
       for (const item of [cover, book.getByRole("heading"), book.locator("label"), email, book.getByRole("button")]) {
         await expect(item).toBeInViewport({ ratio: 1 });
       }
+      const assessment = book.getByRole("link", { name: locale === "pl" ? "Zapytaj o ocenę bezpieczeństwa" : "Request a security assessment", exact: true });
+      await expect(assessment).toHaveAttribute("href", buyerPublicOfferRequestHref(locale === "pl" ? "pl" : "en", "agent-action-security-review"));
+      await expect(assessment).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
     });
   }

@@ -242,6 +242,8 @@
 .bookFrame img { width: 100%; height: auto; box-shadow: .4rem .8rem 1.6rem #28251d33; }
 .book button { color: #f5f1e8; background: #23231f; }
 .book :focus-visible { outline: 3px solid #735b28; outline-offset: 3px; }
+.page .book form p:last-child { font-size: var(--type-small-size); line-height: var(--type-small-lh); margin: 0; }
+.bookAssessment { display: inline-flex; align-items: center; min-height: 44px; margin-top: .25rem; color: #24231f; text-decoration: underline; text-underline-offset: .2em; }
 .bookMobileIntro { display: none; }
 @media (max-width: 640px) {
   .bookDesktopIntro { display: none; }

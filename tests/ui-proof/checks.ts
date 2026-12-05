@@ -88,6 +88,17 @@ export async function checkHomepageHero(
     actual: ctaBox?.height ?? null,
   });
 
+  const viewport = page.viewportSize();
+  checks.push({
+    name: "assessment link fully inside the initial viewport",
+    status: ctaBox && viewport && await page.evaluate(() => scrollY === 0)
+      && ctaBox.x >= 0 && ctaBox.y >= 0 && ctaBox.x + ctaBox.width <= viewport.width
+      && ctaBox.y + ctaBox.height <= viewport.height ? "pass" : "fail",
+    severity,
+    expected: "entire assessment link visible before scrolling",
+    actual: ctaBox ? JSON.stringify(ctaBox) : null,
+  });
+
   const heroBox = await page
     .locator(uiProofSelector("homepage-hero"))
     .first()

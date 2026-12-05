@@ -11,8 +11,7 @@ import { HeroActionVisual } from "./hero-action-visual";
 import styles from "./simple-homepage.module.css";
 
 /**
- * Five sections, each answering one question (Design 2026-11-13):
- * hero, four ways, what you get, how it works, enquiry.
+ * The Playbook opens the page, followed by the five assessment sections.
  */
 export function SimpleHomepage({ locale = "en" }: { locale?: BuyerLocale }) {
   const text = HOMEPAGE_CUT_COPY[locale];
@@ -29,6 +28,9 @@ export function SimpleHomepage({ locale = "en" }: { locale?: BuyerLocale }) {
           <p className={styles.bookDesktopIntro}>{locale === "pl" ? "Podaj adres e-mail i wpisz otrzymany kod w tej przeglądarce, aby pobrać PDF." : "Enter your email, then use the code in this browser to unlock the draft PDF."}</p>
           <p className={styles.bookMobileIntro}>{locale === "pl" ? "Odbierz kod e-mailem i wpisz go tutaj, aby pobrać angielski PDF." : "Get a code by email and enter it here to download the draft PDF."}</p>
           <PlaybookGate polish={locale === "pl"} />
+          {services.map(service => (
+            <Link key={service.id} className={styles.bookAssessment} href={buyerServiceRequestHref(locale, service)} data-ui-proof-id="homepage-hero-primary-cta">{text.cta}</Link>
+          ))}
         </div>
         <Image src="/images/playbook-cover-draft.png" alt="" width={400} height={640} priority />
       </div>
@@ -61,7 +63,7 @@ export function SimpleHomepage({ locale = "en" }: { locale?: BuyerLocale }) {
             <div>
               <div className={styles.actions}>
                 {services.map((service) => (
-                  <Link key={service.id} className={styles.primary} href={buyerServiceRequestHref(locale, service)} data-ui-proof-id="homepage-hero-primary-cta">{text.cta}</Link>
+                  <Link key={service.id} className={styles.primary} href={buyerServiceRequestHref(locale, service)}>{text.cta}</Link>
                 ))}
               </div>
               <Link className={styles.exampleLink} href={text.exampleHref} data-ui-proof-id="homepage-sample-review-cta">{text.exampleLabel}</Link>

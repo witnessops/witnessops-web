@@ -64,7 +64,7 @@ export function PlaybookGate({ polish = false }: { polish?: boolean }) {
     <button disabled={busy} className="min-h-11 rounded border border-current px-4 font-medium disabled:opacity-60">
       {sent ? (polish ? "Potwierdź i pobierz" : "Verify and get the book") : (polish ? "Wyślij mi kod" : "Email me a code")}
     </button>
-    {!sent && <p className="text-sm">{polish ? "Adres służy wyłącznie do wysłania kodu. Kod jest ważny 10 minut, a dostęp do PDF przez 24 godziny. Formularz nie zapisuje do newslettera." : "We use your address only to deliver the code. The code expires in 10 minutes and PDF access lasts 24 hours. Newsletter signup is separate."}</p>}
+    {!sent && <p className="text-sm">{polish ? "E-mail służy tylko do wysłania kodu (10 min). Dostęp do PDF trwa 24 godziny. Bez zapisu do newslettera." : "Email is only for the code (10 minutes). PDF access lasts 24 hours. No newsletter signup."}</p>}
     {sent && <button type="button" disabled={busy} className="underline" onClick={() => { setDelivery(null); setCode(""); setError(""); }}>{polish ? "Poproś o nowy kod" : "Request another code"}</button>}
   </form>;
 }
