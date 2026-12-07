@@ -11,7 +11,7 @@ body:has(nav[data-public-presentation="quiet"]) #main-content :is(h1, h2, h3) {
   hyphens: manual;
 }
 
-body:has(nav[data-public-presentation="quiet"]) #main-content h1 {
+body:has(nav[data-public-presentation="quiet"]) #main-content:where(:not([data-research-home])) h1 {
   font-family: var(--font-sans);
   font-size: var(--type-h1-size);
   line-height: var(--type-h1-lh);
@@ -67,7 +67,7 @@ body:has(nav[data-public-presentation="quiet"]) #main-content :is(p, h2)[class*=
   max-width: none;
 }
 
-body:has(nav[data-public-presentation="quiet"]) #main-content h2 {
+body:has(nav[data-public-presentation="quiet"]) #main-content:where(:not([data-research-home])) h2 {
   font-family: var(--font-sans);
   font-size: var(--type-h2-size);
   line-height: var(--type-h2-lh);
@@ -77,7 +77,7 @@ body:has(nav[data-public-presentation="quiet"]) #main-content h2 {
   text-wrap: balance;
 }
 
-body:has(nav[data-public-presentation="quiet"]) #main-content h3 {
+body:has(nav[data-public-presentation="quiet"]) #main-content:where(:not([data-research-home])) h3 {
   font-family: var(--font-sans);
   font-size: var(--type-h3-size);
   line-height: var(--type-h3-lh);
@@ -211,7 +211,7 @@ body:has(nav[data-public-presentation="quiet"]) #main-content [class*="preview_s
   max-width: none;
 }
 
-body:has(nav[data-public-presentation="quiet"]) #main-content p[class*="lead"] {
+body:has(nav[data-public-presentation="quiet"]) #main-content:where(:not([data-research-home])) p[class*="lead"] {
   font-size: var(--type-body-lg-size);
   line-height: var(--type-body-lg-lh);
   letter-spacing: 0;

@@ -14,10 +14,12 @@ const post = (action, body) => fetch(`/academy/api/invitations/${action}`, {
   headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify(body),
 });
 if (token && !csrf) {
+  accept.hidden = false;
   document.querySelector('#invitation-token').value = token;
   accept.disabled = false;
   status.textContent = 'Sign in with the account named in your invitation to accept your free pilot place.';
 } else if (token && csrf) {
+  accept.hidden = false;
   status.textContent = 'Checking your invitation…';
   try {
     const response = await post('preview', { token });

@@ -22,12 +22,24 @@ test("catalogue and pricing open the agent request path and withdrawn routes sta
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
 
-  // /catalog, /reviews and /pricing land on the agent review (Design 2026-11-13).
-  for (const retired of ["/catalog", "/pricing", "/reviews"]) {
+  const catalogue = await page.goto("/catalog", { waitUntil: "networkidle" });
+  expect(catalogue?.status()).toBe(200);
+  await expect(page).toHaveURL(/\/catalog$/);
+  await expect(page.locator("main h1")).toHaveText("AI agent services");
+  await expect(page.locator("article[data-engineering-offer]")).toHaveCount(3);
+  const catalogueReview = page.locator('article[data-buyer-service="agent-action-security-review"]');
+  await catalogueReview.getByRole("link", { name: "Request a security assessment", exact: true }).click();
+  await expect(page).toHaveURL(/\/review\/request\?offerId=agent-action-security-review(?:&|$)/);
+  expect(new URL(page.url()).searchParams.get("productId")).toBeNull();
+  await expect(page.locator('main form input[name="intent"]')).toHaveValue("agent-action-security-review");
+  await expect(page.locator("main form")).toBeVisible();
+
+  // Pricing and the legacy reviews index retain the direct agent-review destination.
+  for (const retired of ["/pricing", "/reviews"]) {
     await page.goto(retired, { waitUntil: "networkidle" });
     await expect(page, retired).toHaveURL(/\/reviews\/agent-action-security-review$/);
   }
-  await expect(page.locator("main")).toContainText("Agent Action Security Review");
+  await expect(page.locator("main")).toContainText("AI Agent Red Teaming");
   await expect(page.locator("main")).not.toContainText("Private Pilot");
   await expect(page.locator("main")).not.toContainText("€950");
   await page.locator('[data-ui-proof-id="offer-in-page-cta"]').click();

@@ -37,7 +37,7 @@ function render(node: ReactNode) {
 
 const webSrc = resolve(__dirname, "../..");
 const COPPER = "#" + "b94716";
-const FEE_FIGURE = /€|2,500|2500|1,900|1900/;
+const PARKED_FEE = /€1,900|1,900|€1\u00A0900|1900/;
 
 function walk(dir: string, files: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
@@ -52,7 +52,7 @@ function headings(html: string) {
   return html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) ?? [];
 }
 
-test("rendered buyer copy and JSON-LD contain no public numeric fee", () => {
+test("rendered buyer copy and JSON-LD show the public fee and no parked price", () => {
   const html = [
     render(createElement(SimpleHomepage)),
     render(createElement(SimpleHomepage, { locale: "pl" })),
@@ -68,10 +68,12 @@ test("rendered buyer copy and JSON-LD contain no public numeric fee", () => {
     publicExposureServiceJsonLd("en"),
     publicExposureServiceJsonLd("pl"),
   ]);
-  assert.doesNotMatch(html, FEE_FIGURE);
-  assert.doesNotMatch(json, FEE_FIGURE);
-  assert.match(html, /Fixed fee, agreed in a signed SOW before we start/);
-  assert.match(html, /Stała opłata, uzgadniana w podpisanym SOW przed rozpoczęciem/);
+  assert.match(html, /€2,500\u00A0excl\.\u00A0VAT/);
+  assert.match(html, /€2\u00A0500\u00A0bez\u00A0VAT/);
+  assert.match(json, /€2,500 excl\. VAT|€2,500\u00A0excl\.\u00A0VAT/);
+  assert.doesNotMatch(html, PARKED_FEE);
+  assert.doesNotMatch(json, PARKED_FEE);
+  assert.doesNotMatch(html, /Starting at €2,500|€2,500 fixed/);
   assert.doesNotMatch(html, /\.\.(?!\.)/);
 });
 
@@ -107,25 +109,25 @@ test("public source has no copper accent outside an explicit allowlist", () => {
   assert.deepEqual(hits, []);
 });
 
-test("Request a break test is the English CTA on header, hero, review page, form and restart", () => {
+test("Request a security assessment is the English CTA on header, hero, review page, form and restart", () => {
   const navbar = readFileSync(resolve(webSrc, "components/shared/navbar.tsx"), "utf8");
   const form = readFileSync(resolve(webSrc, "app/(marketing)/contact/contact-form.tsx"), "utf8");
   const confirmed = readFileSync(resolve(webSrc, "components/review-request/review-request-confirmed.tsx"), "utf8");
   const home = render(createElement(SimpleHomepage));
   const offer = render(createElement(ReviewOffer, { locale: "en" }));
-  assert.match(navbar, /label: "Request a break test"/);
-  assert.match(form, /send: polish \? "Poproś o test przełamania" : "Request a break test"/);
-  assert.match(confirmed, /restart: "Request a break test"/);
+  assert.match(navbar, /label: "Request a security assessment"/);
+  assert.match(form, /send: polish \? "Zapytaj o ocenę bezpieczeństwa" : "Request a security assessment"/);
+  assert.match(confirmed, /restart: "Request a security assessment"/);
   assert.doesNotMatch(confirmed, /uppercase tracking-\[0\.08em\]/);
   const hero = home.match(/data-ui-proof-id="homepage-hero-primary-cta"[^>]*>[^<]+/)?.[0] ?? "";
-  assert.match(hero, /Request a break test/);
+  assert.match(hero, /Request a security assessment/);
   // The 2026-11-13 homepage cut has no offer card; the form submit keeps the CTA.
   assert.doesNotMatch(home, /data-home-offer=/);
-  assert.match(home, /<button type="submit"[^>]*>Request a break test<\/button>/);
-  assert.match(offer, /data-ui-proof-id="offer-in-page-cta"[^>]*>Request a break test/);
-  assert.equal(HOMEPAGE_TWO_OFFER_COPY.en.headlineMobile, "We try to break your AI agent first.");
+  assert.match(home, /<button type="submit"[^>]*>Request a security assessment<\/button>/);
+  assert.match(offer, /data-ui-proof-id="offer-in-page-cta"[^>]*>Request a security assessment/);
+  assert.equal(HOMEPAGE_TWO_OFFER_COPY.en.headlineMobile, "AI Agent Red Teaming.");
   assert.equal(
     HOMEPAGE_TWO_OFFER_COPY.pl.headlineDesktopVisual,
-    "Próbujemy przełamać agenta AI jako pierwsi.",
+    "Red teaming agentów AI, które mogą zmieniać dane, pieniądze lub dostęp.",
   );
 });

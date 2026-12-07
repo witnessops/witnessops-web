@@ -202,11 +202,6 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: "/pl/catalog",
-        destination: "/pl/reviews",
-        permanent: true,
-      },
-      {
         source: "/pl/catalog/offsec-external-exposure",
         destination: "/pl/reviews/external-attack-surface-review",
         permanent: true,
@@ -238,11 +233,6 @@ const nextConfig = {
       },
       {
         source: "/catalog/workflow-rerun",
-        destination: "/reviews/agent-action-security-review",
-        permanent: true,
-      },
-      {
-        source: "/catalog",
         destination: "/reviews/agent-action-security-review",
         permanent: true,
       },

@@ -1,19 +1,17 @@
-# Dry-run checklist — current Agent Action Security Review
+# Dry-run checklist — current AI Agent Red Teaming
 
-Use the current [Agent Action Security Review](./README.md) scope for a new-sales
+Use the current [AI Agent Red Teaming](./README.md) scope for a new-sales
 dry run. Rehearse with labelled synthetic material. A dry run does not authorise
 customer access or testing.
 
 ## Current readiness checks
 
-- [ ] New-sales discovery and request selection identify only Agent Action
-  Security Review. The free hostname check is separate; the parked external
-  review, retired offers and private pilot are not new-sales choices.
+- [ ] New-sales discovery and request selection identify only AI Agent Red Teaming. The free hostname check has its own path. The parked external review, retired offers and private pilot remain outside new sales.
 - [ ] Request identity is `agent-action-security-review`. Historical IDs,
   including `OFFSEC-EXTERNAL-EXPOSURE`, retain their old meaning.
-- [ ] Fee, delivery capacity and any retest cases, window and allowance are
-  agreed in the signed SOW; no expanded fixed price is assumed. Earlier €2,500
-  read-only agreements keep their accepted terms.
+- [ ] The listed public fee is €2,500 excluding VAT (`eur_2500_ex_vat`). Delivery
+  capacity and any retest cases, window and allowance stay in the signed SOW.
+  Earlier read-only agreements keep `eur_2500_fixed` and their accepted terms.
 - [ ] The [current scope block](./06-scope-agreement-skeleton.md) matches the
   selected review. Scope, authority, handling, required inputs, payment terms
   and capacity are resolved before work; a request alone grants no authority.

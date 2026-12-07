@@ -20,6 +20,8 @@ const PUBLIC_CLAIM_SOURCES = [
   "src/app/(marketing)/catalog/page.tsx",
   "src/app/(marketing)/catalog/[skuId]/page.tsx",
   "src/components/marketing/buyer-catalogue.tsx",
+  "src/components/marketing/service-catalogue.tsx",
+  "src/lib/agent-engineering-offers.ts",
   "src/components/marketing/buyer-homepage.tsx",
   "src/components/marketing/homepage-two-offer-copy.ts",
   "src/components/marketing/homepage-cut-copy.ts",
@@ -132,6 +134,8 @@ const ALLOWED_NON_APP_CLAIM_SOURCES = new Set([
   "src/lib/buyer-services.ts",
   "src/lib/professional-public-footprint-audit.ts",
   "src/components/marketing/buyer-catalogue.tsx",
+  "src/components/marketing/service-catalogue.tsx",
+  "src/lib/agent-engineering-offers.ts",
   "src/components/marketing/buyer-homepage.tsx",
   "src/components/marketing/homepage-two-offer-copy.ts",
   "src/components/marketing/homepage-cut-copy.ts",
@@ -180,7 +184,11 @@ const HOMEPAGE_RENDERED_EVIDENCE_BOUNDARIES = [
 
 /** Boundaries and the example record moved from the homepage to the review page. */
 const REVIEW_PAGE_EVIDENCE_BOUNDARIES = [
-  ...HOMEPAGE_COPY_EVIDENCE_BOUNDARIES,
+  "one consequential agent action in the agreed environment only",
+  "authorization must be enforced before the system changes",
+  "no production changes without separate explicit authorization",
+  "remediation implementation, continuous monitoring or safety certification",
+  "this is not a penetration test of the whole environment",
   "historical synthetic one-action example",
   "illustrative · shape only",
   "designed, not executed",
@@ -236,6 +244,12 @@ function claimSurfaces(): Array<{ path: string; content: string }> {
 }
 
 function boundaryMarkersFor(path: string): readonly string[] {
+  if (path === "src/components/marketing/service-catalogue.tsx") {
+    return ["All prices are proposed, excluding VAT.", "We confirm scope, access requirements and timing before work begins."];
+  }
+  if (path === "src/lib/agent-engineering-offers.ts") {
+    return ["5 working days · proposed scope", "Individually scoped"];
+  }
   return path === RENDERED_POLISH_HOMEPAGE_SOURCE
     ? POLISH_HOMEPAGE_BOUNDARY_MARKERS
     : REQUIRED_BOUNDARY_MARKERS;
@@ -356,8 +370,8 @@ test("prohibited homepage copy fails validation", () => {
   const rendered = renderHomepage();
   const dummyBoundary = "not a legal compliance claim";
   const prohibitedCopy = `${copy.replace(
-    "We try to break your AI agent before someone else does.",
-    "We try to break your AI agent before someone else does. Verified compliance.",
+    "AI Agent Red Teaming for agents that take real-world actions.",
+    "AI Agent Red Teaming for agents that take real-world actions. Verified compliance.",
   )}\n${dummyBoundary}`;
 
   const prohibited = assessHomepageClaims(prohibitedCopy, rendered);

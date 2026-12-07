@@ -11,7 +11,7 @@ for (const width of [390, 1440]) {
     const nav = page.getByRole('navigation', { name: 'Primary navigation', exact: true });
     if (width < 1024) await nav.getByRole('button', { name: 'Open primary navigation' }).click();
     const account = width < 1024 ? nav.locator('[data-mobile-account-actions]') : nav;
-    const cta = account.getByRole('link', { name: 'Request a break test', exact: true }).filter({ visible: true });
+    const cta = account.getByRole('link', { name: 'Request a security assessment', exact: true }).filter({ visible: true });
     await expect(cta).toHaveCount(1);
     await expect(cta).toHaveAttribute('href', '/review/request');
     await expect(cta).toBeInViewport();
@@ -24,7 +24,7 @@ for (const width of [390, 1440]) {
       await expect(nav.locator(`a[href="${href}"]`)).toHaveCount(0);
     }
     const scope = width < 1024 ? nav.locator('#witnessops-mobile-menu') : nav;
-    await scope.getByRole('button', { name: 'The review', exact: true }).click();
+    await scope.getByRole('button', { name: 'Services', exact: true }).click();
     await scope.getByRole('link', { name: /^Examples/ }).filter({ visible: true }).click();
     await expect(page).toHaveURL(/\/review\/sample-cases$/);
   });

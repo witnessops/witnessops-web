@@ -6,7 +6,25 @@ import test from "node:test";
 const repoRoot = resolve(__dirname, "../..");
 const baselineRoot = __dirname;
 
-const addedOfferRoutes = ["/check", "/early-access", "/pl/review/withdrawn-sample", "/proofpack", "/research", "/research/reading-a-public-exposure-snapshot", "/review/withdrawn-sample"] as const;
+// Reopen only the existing EN/PL catalogue index routes. All other redirects
+// remain bound to the frozen baseline, including historical offer redirects.
+const allowedRemovedRedirects = [
+  {
+    source: "/catalog",
+    destination: "/reviews/agent-action-security-review",
+    statusCode: 308,
+    regex: "^(?!/_next)/catalog(?:/)?$",
+  },
+  {
+    source: "/pl/catalog",
+    destination: "/pl/reviews",
+    statusCode: 308,
+    regex: "^(?!/_next)/pl/catalog(?:/)?$",
+  },
+] as const;
+
+const addedOfferRoutes = ["/check", "/early-access", "/pl/review/withdrawn-sample", "/proofpack", "/research", "/research/document-trust-boundary", "/research/reading-a-public-exposure-snapshot", "/review/withdrawn-sample"] as const;
+const localPreviewRoutes = ["/research/agent-said-it-succeeded", "/research/agent-said-it-succeeded/evidence"] as const;
 const retiredRoutes = [
   { publicPath: "/catalog/workflows", appPath: "/(marketing)/catalog/workflows/page" },
   { publicPath: "/catalog/professional-public-footprint-audit", appPath: "/(marketing)/catalog/professional-public-footprint-audit/page" },
@@ -68,8 +86,12 @@ test("routes-manifest matches the frozen baseline", () => {
     resolve(baselineRoot, "routes-manifest.baseline.json"),
   );
 
-  const manifest = actual as { staticRoutes: { page: string; regex: string; namedRegex: string; routeKeys: object }[]; headers: {source:string; headers:{key:string;value:string}[];regex:string}[] };
+  const manifest = actual as { redirects: { source: string; destination: string; statusCode: number; regex: string }[]; staticRoutes: { page: string; regex: string; namedRegex: string; routeKeys: object }[]; headers: {source:string; headers:{key:string;value:string}[];regex:string}[] };
   const expectedManifest = expected as typeof manifest;
+  for (const redirect of allowedRemovedRedirects) {
+    assert.deepEqual(expectedManifest.redirects.filter(route => route.source === redirect.source), [redirect]);
+    assert.deepEqual(manifest.redirects.filter(route => route.source === redirect.source), []);
+  }
   for (const { publicPath } of retiredRoutes) {
     assert.equal(expectedManifest.staticRoutes.filter(route => route.page === publicPath).length, 1);
     assert.equal(manifest.staticRoutes.filter(route => route.page === publicPath).length, 0);
@@ -77,6 +99,12 @@ test("routes-manifest matches the frozen baseline", () => {
   const additions = manifest.staticRoutes.filter(route => addedOfferRoutes.some(path => path === route.page));
   assert.deepEqual(additions.map(route => route.page), [...addedOfferRoutes]);
   for (const route of additions) {
+    const pattern = `^${route.page.replaceAll("-", "\\-")}(?:/)?$`;
+    assert.deepEqual(route, { page: route.page, regex: pattern, routeKeys: {}, namedRegex: pattern });
+  }
+  const previews = manifest.staticRoutes.filter(route => localPreviewRoutes.some(path => path === route.page));
+  assert.deepEqual(previews.map(route => route.page), [...localPreviewRoutes]);
+  for (const route of previews) {
     const pattern = `^${route.page.replaceAll("-", "\\-")}(?:/)?$`;
     assert.deepEqual(route, { page: route.page, regex: pattern, routeKeys: {}, namedRegex: pattern });
   }
@@ -115,8 +143,8 @@ test("routes-manifest matches the frozen baseline", () => {
     for (const excluded of ["/admin", "/api/admin/workos/callback", "/check", "/proofpack", "/package/private", "/assessment/private", "/verify-token"]) assert.equal(new RegExp(header.regex).test(excluded), false);
   }
   assert.deepEqual(
-    { ...manifest, headers: manifest.headers.filter(header => !["/proofpack", "/check", matrixDiscoveryPath, ...analyticsSources].includes(header.source)), staticRoutes: manifest.staticRoutes.filter(route => !addedOfferRoutes.some(path => path === route.page)) },
-    { ...expectedManifest, staticRoutes: expectedManifest.staticRoutes.filter(route => !retiredRoutes.some(({ publicPath }) => publicPath === route.page)) },
+    { ...manifest, headers: manifest.headers.filter(header => !["/proofpack", "/check", matrixDiscoveryPath, ...analyticsSources].includes(header.source)), staticRoutes: manifest.staticRoutes.filter(route => !addedOfferRoutes.some(path => path === route.page) && !localPreviewRoutes.some(path => path === route.page)) },
+    { ...expectedManifest, redirects: expectedManifest.redirects.filter(route => !allowedRemovedRedirects.some(({ source }) => source === route.source)), staticRoutes: expectedManifest.staticRoutes.filter(route => !retiredRoutes.some(({ publicPath }) => publicPath === route.page)) },
   );
 });
 
@@ -135,7 +163,12 @@ test("app-paths-manifest matches the frozen baseline", () => {
     assert.equal(Object.hasOwn(manifest, appPath), false);
     delete expectedManifest[appPath];
   }
-  for (const route of ["/proofpack/page", "/check/page", "/early-access/page", "/api/external-exposure/route", "/api/sovereign-booking/route", "/research/page", "/research/reading-a-public-exposure-snapshot/page", "/review/withdrawn-sample/page", "/pl/review/withdrawn-sample/page"]) {
+  for (const route of ["/proofpack/page", "/check/page", "/early-access/page", "/api/external-exposure/route", "/api/sovereign-booking/route", "/research/page", "/research/document-trust-boundary/page", "/research/reading-a-public-exposure-snapshot/page", "/review/withdrawn-sample/page", "/pl/review/withdrawn-sample/page"]) {
+    assert.equal(manifest[route], `app${route}.js`);
+    delete manifest[route];
+  }
+  for (const path of localPreviewRoutes) {
+    const route = path + (path.endsWith("/evidence") ? "/route" : "/page");
     assert.equal(manifest[route], `app${route}.js`);
     delete manifest[route];
   }

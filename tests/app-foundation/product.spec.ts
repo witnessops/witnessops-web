@@ -28,7 +28,7 @@ for (const authenticated of [true, false]) {
     try {
       await expect(page.getByRole("heading", { name: "Opening your workspace", exact: true })).toBeVisible();
       await expect(page.getByRole("status")).toContainText("Loading workspace");
-      await expect(page.getByText("Create an account or sign in to open your workspaces. No check starts until you authorize it.", { exact: true })).toHaveCount(0);
+      await expect(page.getByText("Create an account or sign in to open your workspaces. Account creation alone does not grant access to a workspace. No check starts until you authorize it.", { exact: true })).toHaveCount(0);
       await expect(page.locator('main a[href="/signup"], main a[href="/login"]')).toHaveCount(0);
     } finally { release(); }
     await expect(page.getByRole("heading", { name: "Opening your workspace", exact: true })).toHaveCount(0);
@@ -37,7 +37,7 @@ for (const authenticated of [true, false]) {
       await expect(page.getByRole("heading", { name: "Open WitnessOps", exact: true })).toHaveCount(0);
     } else {
       await expect(page.getByRole("heading", { name: "Open WitnessOps", exact: true })).toBeVisible();
-      await expect(page.getByText("Create an account or sign in to open your workspaces. No check starts until you authorize it.", { exact: true })).toBeVisible();
+      await expect(page.getByText("Create an account or sign in to open your workspaces. Account creation alone does not grant access to a workspace. No check starts until you authorize it.", { exact: true })).toBeVisible();
       await expect(page.locator('main a[href="/signup"]')).toBeVisible();
     }
   });

@@ -28,7 +28,7 @@ test("narration uses the published fiction text and removes visual markup", () =
 test("every admitted narration points to its exact local MP3 bytes", () => {
   for (const chapter of ALL_CHAPTERS) {
     const asset = getChronicleNarration(chapter);
-    if (chapter.id === "006") {
+    if (chapter.id === "006" || chapter.id === "007") {
       assert.equal(asset, null);
       continue;
     }

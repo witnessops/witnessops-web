@@ -5,7 +5,7 @@ import { buildAnswer } from '../public/lesson-state.mjs';
 test('a new attempt contains no selected labels or invented learner reasons', () => {
   const answer = buildAnswer();
   assert.equal((answer.match(/Label: Not chosen/g) ?? []).length, 3);
-  assert.equal((answer.match(/Artifact and reason: Not written/g) ?? []).length, 3);
+  assert.equal((answer.match(/File or log, and reason: Not written/g) ?? []).length, 3);
   assert.match(answer, /Limit: Not written$/);
 });
 
@@ -74,7 +74,7 @@ test('invalid labels stay unchosen when a lesson supplies its own claim text', (
     title: 'Lesson 2 · Same record, wrong scope?',
     claims: [{ text: 'Checkout was checked against it.', label: 'Passed', reason: '  C\u0000 is staging  ' }],
   });
-  assert.match(answer, /1\. Checkout was checked against it\.\nLabel: Not chosen\nArtifact and reason: C is staging/);
+  assert.match(answer, /1\. Checkout was checked against it\.\nLabel: Not chosen\nFile or log, and reason: C is staging/);
   assert.doesNotMatch(answer, /Label: Passed/);
   assert.doesNotMatch(answer, /\u0000/);
 });
@@ -87,7 +87,7 @@ test('untrusted pasted text stays plain text and invalid labels are not promoted
   });
   assert.match(answer, /attempt 1/);
   assert.match(answer, /Label: Not chosen/);
-  assert.match(answer, /Artifact and reason: <script>alert\(1\)<\/script>/);
+  assert.match(answer, /File or log, and reason: <script>alert\(1\)<\/script>/);
   assert.doesNotMatch(answer, /\u0000/);
   assert.match(answer, /Limit: A matching hash is not a restore test\.$/);
 });

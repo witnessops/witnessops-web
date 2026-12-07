@@ -151,6 +151,15 @@ class ProxyCandidateTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_hsts_on_all_response_paths(self):
+        for method, path, expected in [("GET", "/", 200), ("GET", "/missing", 404),
+                                       ("POST", "/", 405), ("GET", "/lessons/report-or-evidence/", 302),
+                                       ("GET", "/academy/account", 200), ("GET", "/academy/missing", 404),
+                                       ("GET", "/mcp", 200), ("GET", "/tracks/", 200)]:
+            status, headers, _ = self.request(method, path)
+            self.assertEqual(status, expected, (method, path))
+            self.assertEqual(headers.get("Strict-Transport-Security"), "max-age=31536000", path)
+
     def test_public_aliases_have_the_exact_redirect_and_no_backend_write(self):
         for path in [f"/lessons/{lesson}{suffix}" for lesson in ["report-or-evidence", "same-scope"]
                      for suffix in ["", "/", "/index.html?from=home"]]:
@@ -171,6 +180,9 @@ class ProxyCandidateTests(unittest.TestCase):
                    "/academy/static/chat.css": ["GET", "HEAD"],
                    "/academy/connect/chatgpt": ["GET", "HEAD"],
                    "/academy/api/lessons/report-or-evidence/chat": ["GET", "POST"],
+                   "/academy/api/lessons/report-or-evidence/checks": ["POST"],
+                   "/academy/api/lessons/report-or-evidence/submission": ["GET", "POST"],
+                   "/academy/api/lessons/report-or-evidence/closing-check": ["POST"],
                    "/academy/api/lessons/same-scope/chat": ["GET", "POST"],
                    "/academy/invitation": ["GET", "HEAD"],
                    "/academy/static/invitation.js": ["GET", "HEAD"],
@@ -212,7 +224,12 @@ class ProxyCandidateTests(unittest.TestCase):
             self.assertEqual(len(self.app.seen), before)
 
     def test_chat_rejects_unlisted_methods_lessons_and_subpaths(self):
-        for method, path in [("PUT", "/academy/api/lessons/report-or-evidence/chat"),
+        for method, path in [("PUT", "/academy/api/lessons/report-or-evidence/checks"),
+                             ("DELETE", "/academy/api/lessons/report-or-evidence/submission"),
+                             ("PUT", "/academy/api/lessons/report-or-evidence/closing-check"),
+                             ("POST", "/academy/api/lessons/same-scope/checks"),
+                             ("POST", "/academy/api/lessons/report-or-evidence/checks/extra"),
+                             ("PUT", "/academy/api/lessons/report-or-evidence/chat"),
                              ("DELETE", "/academy/api/lessons/same-scope/chat"),
                              ("POST", "/academy/api/lessons/unknown/chat"),
                              ("POST", "/academy/api/lessons/report-or-evidence/chat/reset"),

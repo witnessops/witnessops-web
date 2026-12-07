@@ -9,18 +9,19 @@ const LESSON = 'lessons/reported-versus-saved/index.html';
 const WORKBOOK = 'workbook/index.html';
 const PILOT = 'lessons/report-or-evidence/index.html';
 const LABEL_LINES = [
-  'An action is described as intended or suggested. No request has been shown.',
-  'A request or job exists in the supplied artifact. Completion is a separate question.',
-  'An assistant message says what happened. The message is not the saved record.',
-  'A retrieved record, response or destination state was actually read.',
-  'The observed record matches the exact claim being checked, and the conclusion stays inside that match.',
+  'The AI says what it plans or wants to do. No request has been made yet.',
+  "You can see a request was made. That doesn't mean it finished.",
+  'The AI says what happened. What it says is not the saved record.',
+  'You opened the record, response or destination yourself and read it.',
+  'The record you read matches exactly what was claimed. It proves that, and nothing more.',
 ];
-const LOCAL_SCRIPTS = new Set(['/academy.mjs', '/lesson.mjs']);
-// These exact homepage links enter the hosted account/login flow or public help.
+const LOCAL_SCRIPTS = new Set(['/academy.mjs', '/lesson.mjs', '/workbook.mjs']);
+// These exact homepage links enter the hosted account flow or the public WitnessOps website.
 // They are not files served by the standalone static preview.
 const HOME_ENTRY_LINKS = new Set([
   '/academy/auth/login',
   '/academy/account',
+  'https://witnessops.com/',
   'https://witnessops.com/support#support-request',
   'mailto:engage@mail.witnessops.com?subject=Academy%20help',
 ]);
@@ -81,9 +82,8 @@ test('prepared lesson and workbook share one exercise and one label set', async 
     assert.equal(lesson.includes(marker), true, marker);
     assert.equal(workbook.includes(marker), true, marker);
   }
-  for (const marker of ['PROPOSED title: Build Your First AI Operator', 'connect tools', 'finish the job', 'recover and repeat']) {
-    assert.equal(lesson.includes(marker), true, marker);
-    assert.equal(workbook.includes(marker), true, marker);
+  for (const page of [await readPublic('index.html'), lesson, workbook]) {
+    assert.doesNotMatch(page, /PROPOSED title|PROPOSED syllabus|not yet tried with a learner|class="(?:specbar|meta status-note)"/);
   }
   assert.equal(PILOT_LABELS.test(lesson), false);
   assert.equal(PILOT_LABELS.test(workbook), false);
@@ -109,6 +109,9 @@ test('workbook print styles darken the light foreground tokens', async () => {
 test('academy pages keep links local apart from exact homepage account, login and help links', async () => {
   const pages = await htmlFiles(PUBLIC_ROOT);
   assert.deepEqual(pages.filter((file) => file.startsWith('lessons/')).sort(), [
+    'lessons/failed-or-unknown/index.html',
+    'lessons/how-much-access/index.html',
+    'lessons/is-it-really-done/index.html',
     PILOT,
     LESSON,
     'lessons/same-scope/index.html',
@@ -118,7 +121,13 @@ test('academy pages keep links local apart from exact homepage account, login an
   const curriculum = await readFile(new URL('../../witnessops-academy-mcp/curriculum/report-or-evidence.json', import.meta.url), 'utf8');
   assert.doesNotMatch(readme, BANNED_WORDING);
   assert.doesNotMatch(curriculum, BANNED_WORDING);
-  assert.match(curriculum, /No formal award is issued in this pilot/);
+  assert.doesNotMatch(curriculum, /No formal award is issued/);
+
+  for (const relative of ['lessons/how-much-access/index.html', 'lessons/is-it-really-done/index.html', 'lessons/failed-or-unknown/index.html']) {
+    const html = await readPublic(relative);
+    assert.match(html, /Draft v0\.2 · 2026-12-04/);
+    assert.equal((html.match(/No formal award is issued/g) || []).length, 1);
+  }
 
   for (const relative of pages) {
     const html = await readPublic(relative);
@@ -135,12 +144,12 @@ test('academy pages keep links local apart from exact homepage account, login an
       assert.equal(html.includes(`src="${source[1]}"`), true);
     }
     if (relative === LESSON || relative === WORKBOOK) {
-      assert.deepEqual(scripts.map((script) => script.match(/\ssrc="([^"]+)"/)[1]), ['/academy.mjs']);
+      assert.deepEqual(scripts.map((script) => script.match(/\ssrc="([^"]+)"/)[1]), relative === WORKBOOK ? ['/academy.mjs', '/workbook.mjs'] : ['/academy.mjs']);
       assert.doesNotMatch(html, /https?:\/\/|javascript:|data:/i, relative);
     }
     for (const match of html.matchAll(/\s(href|src)="([^"]+)"/g)) {
       const reference = match[2];
-      if (relative === 'index.html' && match[1] === 'href' && HOME_ENTRY_LINKS.has(reference)) continue;
+      if (match[1] === 'href' && ((relative === 'index.html' && (HOME_ENTRY_LINKS.has(reference) || reference === 'https://community.witnessops.com/')) || (relative.startsWith('lessons/') && ['/academy/account', '/academy/auth/login'].includes(reference)))) continue;
       assert.doesNotMatch(reference, /^(?:https?:|\/\/|javascript:|data:|mailto:)/i, `${relative} ${reference}`);
       const { pathPart, hash } = splitReference(reference);
       const target = pathPart === '' ? relative : await resolvePublicFile(pathPart);
@@ -171,4 +180,34 @@ test('homepage account and login links bind to exact hosted routes and help link
   const mailto = new URL(home.match(/href="(mailto:[^"]+)"/)[1]);
   assert.equal(mailto.pathname, 'engage@mail.witnessops.com');
   assert.deepEqual([...mailto.searchParams], [['subject', 'Academy help']]);
+});
+
+test('preview answers and workbook controls stay local', async () => {
+  const lesson = await readPublic(LESSON);
+  for (const letter of 'abcd') {
+    assert.match(lesson, new RegExp(`<label for="answer-${letter}">Your answer to Case ${letter.toUpperCase()}</label><textarea id="answer-${letter}" rows="4" maxlength="2000"></textarea>`));
+  }
+  assert.match(lesson, /Nothing you type here is sent or saved/);
+  const workbook = await readPublic(WORKBOOK);
+  assert.match(workbook, /id="save-copy"/);
+  assert.match(workbook, /id="start-again"/);
+  assert.match(workbook, /Reloading or closing the page clears your work/);
+  const template = workbook.split('<pre class="copy">')[1].split('</pre>')[0];
+  for (const marker of [
+    'Lesson 1 — reported or saved?',
+    'Lesson 2 — How much access?',
+    'Lesson 3 — Is it really done?',
+    'Lesson 4 — Failed, or just unknown?',
+    'What would you check or change next?',
+  ]) {
+    assert.equal(template.includes(marker), true, marker);
+  }
+});
+
+test('lesson 3 fresh-read evidence includes the destination and revision', async () => {
+  const lesson = await readPublic('lessons/is-it-really-done/index.html');
+  const readback = lesson.split('Sovereign opens DOC-30 and reads:')[1].split('</pre>')[0];
+  assert.match(readback, /Location:\s*TEST-FOLDER/);
+  assert.match(readback, /Revision:\s*1/);
+  assert.match(readback, /\(no Limit line\)/);
 });

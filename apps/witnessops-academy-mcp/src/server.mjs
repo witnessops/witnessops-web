@@ -13,7 +13,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
 import { loadCurriculum } from './curriculum.mjs';
-import { createSessionStore } from './session-store.mjs';
+import { createSessionStore, matchesSessionIdentity } from './session-store.mjs';
 import { env, secret, bool, int, list, requireHttpsOrLoopback } from './env.mjs';
 import { assertHttpBindIsLoopback } from './listen-policy.mjs';
 import { answerTextError, MAX_BODY_BYTES } from './limits.mjs';
@@ -25,7 +25,15 @@ import { SERVER_INSTRUCTIONS, toolByName } from './tools.mjs';
 import { assertPilotAccessReady, requireAccessPolicy, withPilotAdmission } from './pilot-access.mjs';
 import { CHAT_LESSONS } from '../../witnessops-academy-server/src/chat-engine.mjs';
 import { createChatStore } from '../../witnessops-academy-server/src/chat-store.mjs';
-import { registerChatTools } from './chat-tools.mjs';
+import { MODEL_ONLY_UI_META, registerChatTools } from './chat-tools.mjs';
+import { registerChatView } from './chat-view.mjs';
+import {
+  assertBusinessAccessReady,
+  BUSINESS_PROFILE,
+  clientProfiles,
+  lookupExistingIdentity,
+  withBusinessConnectorAuthorization,
+} from './business-access.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = path.resolve(HERE, '..');
@@ -42,7 +50,12 @@ const ISSUER = requireHttpsOrLoopback('ACADEMY_OIDC_ISSUER', env('ACADEMY_OIDC_I
 const JWKS_URL = requireHttpsOrLoopback('MCP_JWKS_URL', env('MCP_JWKS_URL', `${ISSUER}/protocol/openid-connect/certs`)).href;
 const INTROSPECTION_URL = requireHttpsOrLoopback('MCP_INTROSPECTION_URL', env('MCP_INTROSPECTION_URL', `${ISSUER}/protocol/openid-connect/token/introspect`)).href;
 const REQUIRED_SCOPE = env('MCP_REQUIRED_SCOPE', 'academy-mcp');
-const ALLOWED_CLIENTS = new Set(list('MCP_ALLOWED_CLIENTS', 'academy-mcp-client'));
+if (process.env.MCP_ALLOWED_CLIENTS || process.env.MCP_BUSINESS_CLIENTS) {
+  throw new Error('Legacy MCP client lists are not accepted; configure exact MCP_CLIENT_ID and optional MCP_BUSINESS_CLIENT_ID values');
+}
+const FULL_CLIENT_ID = env('MCP_CLIENT_ID', 'academy-mcp-client');
+const BUSINESS_CLIENT_ID = env('MCP_BUSINESS_CLIENT_ID', '');
+const CLIENT_PROFILES = clientProfiles(FULL_CLIENT_ID, BUSINESS_CLIENT_ID);
 const INTROSPECT = bool('MCP_INTROSPECT', true);
 const RS_CLIENT_ID = env('MCP_INTROSPECTION_CLIENT_ID', 'academy-mcp-rs');
 const RS_SECRET = INTROSPECT ? secret('MCP_INTROSPECTION_CLIENT_SECRET') : null;
@@ -76,6 +89,24 @@ const pool = new pg.Pool({
   statement_timeout: DATABASE_TIMEOUT_MS,
 });
 await assertPilotAccessReady(pool, ACCESS_POLICY);
+if (CLIENT_PROFILES.businessClientId && ACCESS_POLICY !== 'approved-free-pilot') {
+  throw new Error('Business MCP clients require approved-free-pilot admission');
+}
+const businessPool = CLIENT_PROFILES.businessClientId ? new pg.Pool({
+  host: env('ACADEMY_DB_HOST', '127.0.0.1'),
+  port: int('ACADEMY_DB_PORT', 5432),
+  database: DB_NAME,
+  user: env('ACADEMY_MCP_BUSINESS_DB_USER', 'academy_mcp_business'),
+  password: secret('ACADEMY_MCP_BUSINESS_DB_PASSWORD'),
+  max: int('ACADEMY_MCP_BUSINESS_DB_POOL_MAX', 2),
+  connectionTimeoutMillis: DATABASE_TIMEOUT_MS,
+  query_timeout: DATABASE_TIMEOUT_MS,
+  statement_timeout: DATABASE_TIMEOUT_MS,
+}) : null;
+if (businessPool) {
+  await assertPilotAccessReady(businessPool, 'approved-free-pilot');
+  await assertBusinessAccessReady(businessPool);
+}
 const JWKS = createRemoteJwks(new URL(JWKS_URL), { timeoutMs: IDP_TIMEOUT_MS });
 const LESSONS = loadCurriculum(CURRICULUM_DIR);
 
@@ -139,7 +170,7 @@ async function authenticate(req) {
   if (typeof claims.sub !== 'string' || claims.sub === '') {
     return { ok: false, status: 401, error: 'invalid_token', why: 'subject_missing' };
   }
-  if (!ALLOWED_CLIENTS.has(claims.azp)) return { ok: false, status: 401, error: 'invalid_token', why: 'client_not_allowed' };
+  if (!CLIENT_PROFILES.isAllowed(claims.azp)) return { ok: false, status: 401, error: 'invalid_token', why: 'client_not_allowed' };
   const scopes = String(claims.scope || '').split(' ').filter(Boolean);
   if (!scopes.includes(REQUIRED_SCOPE)) return { ok: false, status: 403, error: 'insufficient_scope', why: 'scope_missing' };
   if (INTROSPECT) {
@@ -200,13 +231,30 @@ async function ownerId(auth) {
   return found.rows[0].id;
 }
 
+async function existingOwnerId(auth) {
+  return lookupExistingIdentity(businessPool, auth);
+}
+
 const ok = (obj) => ({ content: [{ type: 'text', text: JSON.stringify(obj) }], structuredContent: obj });
 const fail = (obj) => ({ isError: true, content: [{ type: 'text', text: JSON.stringify(obj) }], structuredContent: obj });
 const chatStore = createChatStore(pool);
 
-function buildServer() {
-  const admitted = (handler) => withPilotAdmission({ db: pool, policy: ACCESS_POLICY, ownerId }, handler);
-  const server = new McpServer({ name: 'witnessops-academy', version: '0.1.0' }, { instructions: SERVER_INSTRUCTIONS });
+function buildServer(clientId) {
+  const business = CLIENT_PROFILES.isBusiness(clientId);
+  const activePool = business ? businessPool : pool;
+  const activeOwnerId = business ? existingOwnerId : ownerId;
+  const activePolicy = business ? 'approved-free-pilot' : ACCESS_POLICY;
+  const admitted = (handler) => {
+    const connectorGuarded = business
+      ? withBusinessConnectorAuthorization({ db: activePool, clientId }, handler)
+      : handler;
+    return withPilotAdmission({ db: activePool, policy: activePolicy, ownerId: activeOwnerId }, connectorGuarded);
+  };
+  const instructions = business
+    ? 'WitnessOps Academy restricted Business catalog. Only list_lessons is available. Sign-in, current pilot admission and separate connector authorization are all required.'
+    : SERVER_INSTRUCTIONS;
+  const server = new McpServer({ name: 'witnessops-academy', version: '0.1.0' }, { instructions });
+  if (!business) registerChatView(server);
   const listLessons = toolByName('list_lessons');
   const getLesson = toolByName('get_lesson');
   const getAnswer = toolByName('get_my_answer');
@@ -216,17 +264,20 @@ function buildServer() {
     description: listLessons.description,
     inputSchema: listLessons.inputSchema,
     annotations: listLessons.annotations,
+    _meta: { ui: MODEL_ONLY_UI_META },
   }, admitted(async () => ok({
     lessons: CHAT_LESSONS.map(({ id, title, position, objective }) => ({
       id, title, path: `/academy/learn/${id}`, position, objective, mode: 'interactive',
       reference_available: LESSONS.has(id),
     })),
   })));
+  if (business) return server;
   server.registerTool(getLesson.name, {
     title: getLesson.title,
     description: getLesson.description,
     inputSchema: getLesson.inputSchema,
     annotations: getLesson.annotations,
+    _meta: { ui: MODEL_ONLY_UI_META },
   }, admitted(async ({ lesson_id: lessonId }) => (
     LESSONS.has(lessonId) ? ok({ lesson: LESSONS.get(lessonId) }) : fail({ error: 'unknown_lesson', status: 404 })
   )));
@@ -235,6 +286,7 @@ function buildServer() {
     description: getAnswer.description,
     inputSchema: getAnswer.inputSchema,
     annotations: getAnswer.annotations,
+    _meta: { ui: MODEL_ONLY_UI_META },
   }, admitted(async ({ lesson_id: lessonId }, extra, admittedOwner) => {
     if (!LESSONS.has(lessonId)) return fail({ error: 'unknown_lesson', status: 404 });
     const owner = admittedOwner ?? await ownerId(extra.authInfo);
@@ -252,6 +304,7 @@ function buildServer() {
     description: saveAnswer.description,
     inputSchema: saveAnswer.inputSchema,
     annotations: saveAnswer.annotations,
+    _meta: { ui: MODEL_ONLY_UI_META },
   }, admitted(async ({ lesson_id: lessonId, text, expected_version: expectedVersion }, extra, admittedOwner) => {
     if (!LESSONS.has(lessonId)) return fail({ error: 'unknown_lesson', status: 404 });
     const textError = answerTextError(text);
@@ -308,6 +361,7 @@ async function handle(req, res) {
   if (req.method === 'GET' && pathname === '/healthz') {
     try {
       await pool.query('SELECT 1');
+      if (businessPool) await businessPool.query('SELECT 1');
       return send(res, 200, { ok: true });
     } catch {
       log({ ev: 'health_db', err: 'unavailable' });
@@ -351,7 +405,7 @@ async function handle(req, res) {
   const sessionId = req.headers['mcp-session-id'];
   if (sessionId) {
     const session = sessions.get(sessionId);
-    if (!session || session.iss !== iss || session.sub !== sub) {
+    if (!matchesSessionIdentity(session, { iss, sub, clientId: auth.auth.clientId })) {
       log({ ev: 'session_rejected', known: Boolean(session) });
       return send(res, 404, { jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
     }
@@ -368,7 +422,7 @@ async function handle(req, res) {
     sessionIdGenerator: () => crypto.randomBytes(32).toString('base64url'),
     enableJsonResponse: true,
     onsessioninitialized: (id) => {
-      sessions.commit(admission.ticket, id, { transport, iss, sub });
+      sessions.commit(admission.ticket, id, { transport, clientId: auth.auth.clientId });
       opened = true;
       log({ ev: 'session_open', sub: h16(sub) });
     },
@@ -381,7 +435,7 @@ async function handle(req, res) {
     if (transport.sessionId) sessions.close(transport.sessionId);
   };
   try {
-    await buildServer().connect(transport);
+    await buildServer(auth.auth.clientId).connect(transport);
     return await transport.handleRequest(req, res, body);
   } finally {
     if (!opened) sessions.cancel(admission.ticket);
@@ -402,6 +456,8 @@ server.listen(PORT, HOST, () => log({
   db: DB_NAME,
   introspect: INTROSPECT,
   access_policy: ACCESS_POLICY,
+  business_profile: CLIENT_PROFILES.businessClientId ? BUSINESS_PROFILE : 'disabled',
+  business_clients: CLIENT_PROFILES.businessClientId ? 1 : 0,
   lessons: [...LESSONS.keys()],
 }));
 for (const signal of ['SIGTERM', 'SIGINT']) {
@@ -409,7 +465,10 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
     log({ ev: 'shutdown', sig: signal });
     setTimeout(() => process.exit(0), 2000).unref();
     for (const session of sessions.values()) session.transport.close().catch(() => {});
-    server.close(() => pool.end().finally(() => process.exit(0)));
+    server.close(() => Promise.all([
+      pool.end(),
+      businessPool?.end(),
+    ]).finally(() => process.exit(0)));
     server.closeAllConnections();
   });
 }

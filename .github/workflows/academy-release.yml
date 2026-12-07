@@ -1,0 +1,242 @@
+name: Academy release preparation
+
+on:
+  pull_request:
+    paths:
+      - "apps/witnessops-academy/**"
+      - "apps/witnessops-academy-server/**"
+      - "apps/witnessops-academy-mcp/**"
+      - "deploy/academy/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tests/dependencies/**"
+      - "tools/supply-chain-gate/**"
+      - ".github/workflows/supply-chain-gate.yml"
+      - ".github/workflows/academy-release.yml"
+  workflow_dispatch: {}
+
+# Preparation only. No production job, Environment, credentials or host adapter.
+permissions:
+  contents: read
+
+concurrency:
+  group: academy-release-preparation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  supply-chain:
+    if: >-
+      github.repository == 'witnessops/witnessops-web' &&
+      (github.event_name == 'pull_request' ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    uses: ./.github/workflows/supply-chain-gate.yml
+    with:
+      checkout_ref: ${{ github.sha }}
+      base_ref: ${{ github.event.pull_request.base.sha || format('{0}^', github.sha) }}
+
+  prepare:
+    name: Validate Academy source candidate
+    needs: supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      EVENT_SHA: ${{ github.sha }}
+      ADMITTED_LOCK_SHA256: ${{ needs.supply-chain.outputs.lockfile_sha256 }}
+    steps:
+      - name: Check out the exact admitted event
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify admission before package tooling or caches
+        env:
+          ADMISSION_RESULT: ${{ needs.supply-chain.result }}
+          ADMISSION_STATUS: ${{ needs.supply-chain.outputs.status }}
+          ADMITTED_SHA: ${{ needs.supply-chain.outputs.commit_sha }}
+        run: python3 tools/supply-chain-gate/verify_install_admission.py
+
+      - name: Bind preparation mode to the event
+        id: context
+        env:
+          CANDIDATE_DIR: ${{ runner.temp }}/academy-source-candidate
+          EVIDENCE_DIR: ${{ runner.temp }}/academy-source-evidence
+          EXTRACTED_DIR: ${{ runner.temp }}/academy-runtime-source
+          RUNTIME_DIR: ${{ runner.temp }}/academy-runtime-candidate
+          BUNDLED_DIR: ${{ runner.temp }}/academy-runtime-extracted
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == witnessops/witnessops-web ]]
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) mode=validation ;;
+            workflow_dispatch)
+              [[ "$GITHUB_REF" == refs/heads/main ]]
+              [[ "$GITHUB_WORKFLOW_REF" == witnessops/witnessops-web/.github/workflows/academy-release.yml@refs/heads/main ]]
+              [[ "$GITHUB_WORKFLOW_SHA" == "$EVENT_SHA" ]]
+              mode=release
+              ;;
+            *) exit 1 ;;
+          esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          for name in CANDIDATE_DIR EVIDENCE_DIR EXTRACTED_DIR RUNTIME_DIR BUNDLED_DIR; do
+            printf '%s=%s\n' "$name" "${!name}" >> "$GITHUB_ENV"
+          done
+          mkdir "$EVIDENCE_DIR"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+        with:
+          version: 9.15.4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install admitted dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test dependencies and existing Academy contracts
+        run: |
+          set -euo pipefail
+          pnpm test:dependencies
+          pnpm academy:test
+          pnpm academy:build
+
+      - name: Prepare and verify exact source artifacts
+        env:
+          PREPARATION_MODE: ${{ steps.context.outputs.mode }}
+        run: |
+          set -euo pipefail
+          python3 deploy/academy/release_candidate.py package \
+            --source-commit "$EVENT_SHA" --mode "$PREPARATION_MODE" \
+            --directory "$CANDIDATE_DIR" | tee "$EVIDENCE_DIR/package.json"
+          digest=$(python3 -c 'import json,os; print(json.load(open(os.environ["EVIDENCE_DIR"]+"/package.json"))["candidate_sha256"])')
+          python3 deploy/academy/release_candidate.py verify \
+            --source-commit "$EVENT_SHA" --mode "$PREPARATION_MODE" \
+            --directory "$CANDIDATE_DIR" --candidate-sha256 "$digest" \
+            | tee "$EVIDENCE_DIR/verification.json"
+          cp "$CANDIDATE_DIR/candidate.json" "$EVIDENCE_DIR/candidate.json"
+          python3 - <<'PY'
+          import hashlib, os, pathlib, tarfile
+          destination = pathlib.Path(os.environ["EXTRACTED_DIR"])
+          destination.mkdir()
+          # Only the just-verified canonical archive is extracted; no artifact download.
+          with tarfile.open(pathlib.Path(os.environ["CANDIDATE_DIR"]) / "academy-runtime-source.tar") as archive:
+              archive.extractall(destination, filter="data")
+          digest = hashlib.sha256((destination / "pnpm-lock.yaml").read_bytes()).hexdigest()
+          if digest != os.environ["ADMITTED_LOCK_SHA256"]:
+              raise SystemExit("extracted lockfile differs from admitted source")
+          PY
+
+      - name: Validate isolated production dependency installation
+        working-directory: ${{ env.EXTRACTED_DIR }}
+        run: >-
+          pnpm --filter @witnessops/academy
+          --filter @witnessops/academy-server
+          --filter @witnessops/academy-mcp
+          install --prod --frozen-lockfile --ignore-scripts
+
+      - name: Validate extracted imports and file-backed runtime assets
+        run: |
+          set -euo pipefail
+          node deploy/academy/runtime_source_smoke.mjs "$EXTRACTED_DIR" \
+            | tee "$EVIDENCE_DIR/runtime-smoke.json"
+
+      - name: Package and verify the complete installed runtime
+        env:
+          PREPARATION_MODE: ${{ steps.context.outputs.mode }}
+        run: |
+          set -euo pipefail
+          source_digest=$(python3 -c 'import json,os; print(json.load(open(os.environ["EVIDENCE_DIR"]+"/verification.json"))["candidate_sha256"])')
+          python3 deploy/academy/runtime_candidate.py package \
+            --source-commit "$EVENT_SHA" --mode "$PREPARATION_MODE" \
+            --source-directory "$CANDIDATE_DIR" --source-candidate-sha256 "$source_digest" \
+            --installed-directory "$EXTRACTED_DIR" --directory "$RUNTIME_DIR" \
+            --node-binary "$(command -v node)" --pnpm-binary "$(command -v pnpm)" \
+            | tee "$EVIDENCE_DIR/runtime-package.json"
+          digest=$(python3 -c 'import json,os; print(json.load(open(os.environ["EVIDENCE_DIR"]+"/runtime-package.json"))["candidate_sha256"])')
+          python3 deploy/academy/runtime_candidate.py verify \
+            --source-commit "$EVENT_SHA" --mode "$PREPARATION_MODE" \
+            --directory "$RUNTIME_DIR" --candidate-sha256 "$digest" \
+            | tee "$EVIDENCE_DIR/runtime-verification.json"
+          python3 deploy/academy/runtime_candidate.py extract \
+            --source-commit "$EVENT_SHA" --mode "$PREPARATION_MODE" \
+            --directory "$RUNTIME_DIR" --candidate-sha256 "$digest" \
+            --destination "$BUNDLED_DIR" \
+            | tee "$EVIDENCE_DIR/runtime-extraction.json"
+          cp "$RUNTIME_DIR/runtime-candidate.json" "$EVIDENCE_DIR/runtime-candidate.json"
+
+      - name: Validate imports and assets from the final extracted bundle
+        run: |
+          set -euo pipefail
+          node deploy/academy/runtime_source_smoke.mjs "$BUNDLED_DIR" --bundled \
+            | tee "$EVIDENCE_DIR/runtime-bundle-smoke.json"
+
+      - name: Record preparation identity and boundary
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          evidence = pathlib.Path(os.environ["EVIDENCE_DIR"])
+          candidate = json.loads((evidence / "candidate.json").read_text())
+          runtime = json.loads((evidence / "runtime-candidate.json").read_text())
+          record = {
+              "repository": os.environ["GITHUB_REPOSITORY"],
+              "event": os.environ["GITHUB_EVENT_NAME"],
+              "workflow_ref": os.environ["GITHUB_WORKFLOW_REF"],
+              "workflow_sha": os.environ["GITHUB_WORKFLOW_SHA"],
+              "source_commit": os.environ["EVENT_SHA"],
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "state": candidate["state"],
+              "runtime_state": runtime["state"],
+              "runtime_candidate_sha256": json.loads((evidence / "runtime-verification.json").read_text())["candidate_sha256"],
+              "host_binding": "UNVERIFIED",
+              "production_apply": "NOT_IMPLEMENTED",
+          }
+          (evidence / "run.json").write_text(json.dumps(record, sort_keys=True) + "\n")
+          digest = json.loads((evidence / "verification.json").read_text())["candidate_sha256"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("## Academy source preparation\n\n")
+              summary.write(f"- State: `{candidate['state']}`\n")
+              summary.write(f"- Source commit: `{record['source_commit']}`\n")
+              summary.write(f"- Candidate SHA-256: `{digest}`\n")
+              summary.write("- Frozen isolated install, imports and assets: passed\n")
+              summary.write("- Source artifacts: unchanged source-only contract\n")
+              summary.write(f"- Complete runtime state: `{record['runtime_state']}`\n")
+              summary.write(f"- Runtime candidate SHA-256: `{record['runtime_candidate_sha256']}`\n")
+              summary.write("- Final extracted runtime imports/assets: passed\n")
+              summary.write("- Migration prerequisites: separately bound; not applied or accepted\n")
+              summary.write("- Host binding: **UNVERIFIED**; production apply: **NOT_IMPLEMENTED**\n")
+          PY
+
+      - name: Retain validation evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: academy-source-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE_DIR }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Retain merged-main source artifacts
+        if: github.event_name == 'workflow_dispatch' && steps.context.outputs.mode == 'release'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: academy-source-candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.CANDIDATE_DIR }}
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Retain merged-main runtime artifacts
+        if: github.event_name == 'workflow_dispatch' && steps.context.outputs.mode == 'release'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: academy-runtime-candidate-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.RUNTIME_DIR }}
+          retention-days: 30
+          if-no-files-found: error

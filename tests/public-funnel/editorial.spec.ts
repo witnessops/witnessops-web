@@ -1,24 +1,77 @@
 import { test, expect } from '@playwright/test';
 const essay = '/articles/when-civilization-can-no-longer-understand-itself';
 const note = '/research/reading-a-public-exposure-snapshot';
+const documentTrust = '/research/document-trust-boundary';
 for (const width of [1440,390]) {
   test(`editorial discovery and reading at ${width}`, async ({page}, info) => {
     await page.setViewportSize({width,height:900});
     const errors:string[]=[]; page.on('pageerror', e=>errors.push(e.message));
     await page.route('**/api/ask-witnessops', r=>r.fulfill({status:204}));
     expect((await page.goto('/research'))?.status()).toBe(200);
-    await expect(page.getByRole('region',{name:'Featured',exact:true}).getByRole('link')).toHaveAttribute('href',essay);
-    await expect(page.getByRole('region',{name:'Latest',exact:true}).getByRole('link')).toHaveAttribute('href',note);
-    await expect(page.locator('main a')).toHaveCount(2);
-    await expect(page.locator('[data-editorial-hero] img')).toBeVisible();
-    await expect(page.getByRole('region',{name:'Latest',exact:true}).locator('img')).toHaveCount(0);
-    await expect(page.locator('main')).toContainText('Essay · 3 September 2026');
-    await expect(page.locator('main')).toContainText('Research note · 10 September 2026');
-    await page.screenshot({path:info.outputPath(`research-${width}.png`)});
+    const main=page.locator('main');
+    await expect(main.getByRole('heading',{level:1})).toHaveText('WitnessOps Research');
+    const investigation=main.getByRole('region',{name:'Can a document give an agent permission to act?',exact:true});
+    const leadLink=investigation.getByRole('link',{name:/When a document asks an agent to act/});
+    await expect(leadLink).toHaveAttribute('href', documentTrust);
+    await expect(investigation).toContainText(/(?:eight|8) scripted synthetic checks passed/i);
+    await expect(investigation).toContainText(/(?:zero|0) live model calls/i);
+    const evidence=main.getByRole('region',{name:'Evidence behind the investigation',exact:true});
+    await expect(evidence).toContainText(/original submission archive and execution logs are missing/i);
+    await expect(evidence).toContainText(/did not reproduce the March event/i);
+    const artifact=evidence.getByRole('link',{name:/control summary/i});
+    await expect(artifact).toHaveAttribute('href','/research/document-trust-control-summary.json');
+    const artifactResponse=await page.request.get('/research/document-trust-control-summary.json');
+    expect(artifactResponse.status()).toBe(200);
+    const summary=await artifactResponse.json();
+    expect(summary).toMatchObject({
+      passed:8,total:8,model_calls:0,denied_action_cases:5,receiver_rows_in_denied_cases:0,approved_positive_receiver_rows:1,
+    });
+    expect(summary.limitations).toContainEqual(expect.stringMatching(/no live model.*production deployment tested/i));
+    const archive=main.getByRole('region',{name:'Publications',exact:true});
+    await expect(archive.locator(`a[href="${note}"]`)).toHaveCount(1);
+    await expect(archive.locator(`a[href="${essay}"]`)).toHaveCount(1);
+    await expect(main.locator('a[href^="/chronicles"]')).toHaveCount(0);
+    await expect(archive.getByRole('complementary',{name:'Fiction'})).toHaveCount(0);
+    for(const href of [documentTrust,note,essay]) {
+      await expect(main.locator(`a[href="${href}"]`)).toHaveCount(1);
+    }
+    const sectionNav=main.getByRole('navigation',{name:'Research sections'});
+    for(const [name,fragment] of [['Evidence','evidence'],['Publications','publications'],['Method','method'],['Open questions','programmes']]){
+      await expect(sectionNav.getByRole('link',{name,exact:true})).toHaveAttribute('href','#'+fragment);
+    }
+    if(width===390){
+      const skip=page.getByRole('link',{name:'Skip to main content',exact:true});
+      await page.keyboard.press('Tab');
+      await expect(skip).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(main).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(sectionNav.getByRole('link',{name:'Evidence',exact:true})).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/#evidence$/);
+      await expect(evidence).toBeFocused();
+      await expect(evidence.getByRole('heading',{level:2})).toBeInViewport();
+    }
+    const essayImage=page.locator('[data-editorial-hero] img');
+    await expect(essayImage).toBeVisible();
+    await essayImage.scrollIntoViewIfNeeded();
+    await expect.poll(()=>essayImage.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+    await page.evaluate(()=>window.scrollTo(0,0));
+    for(const publication of [{url:essay,type:'Essay',date:'2026-09-03',display:/^3 Sept? 2026$/}, {url:note,type:'Research note',date:'2026-09-10',display:/^10 Sept? 2026$/}]){
+      const entry=archive.locator('article, li').filter({has:page.locator(`a[href="${publication.url}"]`)});
+      await expect(entry).toContainText(publication.type);
+      await expect(entry.locator('time')).toHaveAttribute('datetime',publication.date);
+      await expect(entry.locator('time')).toHaveText(publication.display);
+    }
+    await page.screenshot({path:info.outputPath(`research-${width}.png`),fullPage:true,animations:'disabled'});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-    await page.getByRole('region',{name:'Featured',exact:true}).getByRole('link').click();
-    await expect(page).toHaveURL(new RegExp(essay+'$'));
-    for (const [path,type,title] of [[essay,'Essay','When Civilization Can No Longer Understand Itself'],[note,'Research note','How to read a public exposure snapshot']]) {
+    await leadLink.click();
+    await expect(page).toHaveURL(new RegExp(documentTrust+'$'));
+    for (const [path,type,title,publishedAt,modifiedAt] of [
+      [essay,'Essay','When Civilization Can No Longer Understand Itself','2026-09-03','2026-09-03'],
+      [note,'Research note','How to read a public exposure snapshot','2026-09-10','2026-09-10'],
+      [documentTrust,'Research note','When a document asks an agent to act','2026-11-28','2026-11-30'],
+    ]) {
       expect((await page.goto(path))?.status()).toBe(200);
       await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://witnessops.com'+path);
       const article=page.locator('[data-editorial-article]');
@@ -36,19 +89,21 @@ for (const width of [1440,390]) {
       const box=await article.boundingBox();expect(box!.width).toBeLessThanOrEqual(760);expect(box!.width).toBeGreaterThan(width===390?300:700);
       await expect(article.locator('h2').first()).toHaveCSS('font-family',/Inter/);
       const data=await page.locator('script[type="application/ld+json"]').textContent();const json=JSON.parse(data!);
-      expect(json.mainEntityOfPage).toBe('https://witnessops.com'+path);expect(json.headline).toBe(title);expect(json.dateModified).toBe(json.datePublished);
-      const launcher=page.getByRole('button',{name:'Ask WitnessOps',exact:true});await expect(launcher).toBeVisible();
-      await page.screenshot({path:info.outputPath(`${type.replace(' ','-')}-${width}.png`)});
-      await article.locator('h2').first().scrollIntoViewIfNeeded();await expect(launcher).toBeVisible();
-      await page.screenshot({path:info.outputPath(`${type.replace(' ','-')}-body-${width}.png`)});
+      expect(json.mainEntityOfPage).toBe('https://witnessops.com'+path);expect(json.headline).toBe(title);
+      expect(json.datePublished).toBe(publishedAt);expect(json.dateModified).toBe(modifiedAt);
+      // Public pages no longer mount the assistant widget (Design 2026-11-13).
+      const launcher=page.getByRole('button',{name:/^Ask (WitnessOps|Sovereign)$/});await expect(launcher).toHaveCount(0);
+      await page.screenshot({path:info.outputPath(`${path.split('/').pop()}-${width}.png`)});
+      await article.locator('h2').first().scrollIntoViewIfNeeded();await expect(launcher).toHaveCount(0);
+      await page.screenshot({path:info.outputPath(`${path.split('/').pop()}-body-${width}.png`)});
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     }
     await page.locator('#site-footer').scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath(`footer-${width}.png`)});
-    await expect(page.locator('#site-footer').getByRole('link',{name:'Research',exact:true})).toHaveCount(0);
+    await expect(page.locator('#site-footer').getByRole('link',{name:'Research',exact:true})).toHaveCount(1);
     expect(errors).toEqual([]);
   });
 }
 test('sitemap lists each editorial URL exactly once', async ({request})=>{
   const response=await request.get('/sitemap.xml');expect(response.status()).toBe(200);const xml=await response.text();
-  for(const path of [essay,note])expect(xml.split(`<loc>https://witnessops.com${path}</loc>`).length-1).toBe(1);
+  for(const path of [essay,note,documentTrust])expect(xml.split(`<loc>https://witnessops.com${path}</loc>`).length-1).toBe(1);
 });

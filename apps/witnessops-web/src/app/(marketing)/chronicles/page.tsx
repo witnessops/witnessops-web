@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { publicServiceLinks } from "@/components/shared/public-nav-groups";
 import { getChronicleArtwork } from "@/lib/chronicle-illustrations";
 
 import {
@@ -38,6 +39,7 @@ const chapterThree = publishedChapter("003");
 const chapterFour = publishedChapter("004");
 const chapterFive = publishedChapter("005");
 const chapterSix = publishedChapter("006");
+const chapterSeven = publishedChapter("007");
 
 const rows = [
   { ...chapterOne, kicker: "CHAPTER I · TUESDAY · 17:23", href: `/chronicles/${chapterOne.slug}` },
@@ -46,9 +48,11 @@ const rows = [
   { ...chapterFour, kicker: "CHAPTER IV · 27 OCTOBER 2026 · 09:00", href: `/chronicles/${chapterFour.slug}` },
   { ...chapterFive, kicker: "CHAPTER V · 13 NOVEMBER 2026", href: `/chronicles/${chapterFive.slug}` },
   { ...chapterSix, kicker: "CHAPTER VI · 14–15 NOVEMBER 2026", href: `/chronicles/${chapterSix.slug}` },
+  { ...chapterSeven, kicker: "CHAPTER VII · NOVEMBER 2026 · DUBLIN", href: `/chronicles/${chapterSeven.slug}` },
 ] as const;
 
 export default function ChroniclesIndexPage() {
+  const serviceLinks = publicServiceLinks("en");
   return (
     <main id="main-content" tabIndex={-1} className="relative mx-auto max-w-3xl px-6 py-16">
       {process.env.NEXT_PUBLIC_BRAND_WATERMARK === "1" ? (
@@ -103,6 +107,18 @@ export default function ChroniclesIndexPage() {
         Outside the stories, WitnessOps publishes one focused security review for new engagements.{" "}
         <Link href="/reviews" className="underline-offset-4 hover:underline">See the current review</Link>
       </p>
+      {serviceLinks.length > 0 && (
+        <nav className="mt-6" aria-label="WitnessOps Academy">
+          <ul className="space-y-2">
+            {serviceLinks.map((link) => (
+              <li className="wo-small text-text-secondary" key={link.href}>
+                <a href={link.href} className="underline underline-offset-4">{link.label}</a>{" "}
+                {link.description}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </main>
   );
 }

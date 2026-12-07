@@ -7,17 +7,34 @@ export type PublicNavGroup = {
 
 export const ACADEMY_PUBLIC_HREF = "https://academy.witnessops.com/";
 
+/** Controls links to the public entry pages. Each service manages its own admission. */
+export const PUBLIC_SERVICE_DISCOVERY_ENABLED = true;
+
+const SERVICE_LINKS = {
+  en: [
+    { label: "WitnessOps Academy", href: ACADEMY_PUBLIC_HREF, description: "Try a public lesson. Saving work requires an approved pilot place." },
+  ],
+  pl: [
+    { label: "WitnessOps Academy (EN)", href: ACADEMY_PUBLIC_HREF, description: "Wypróbuj publiczną lekcję. Zapisywanie pracy wymaga przyjęcia do pilotażu." },
+  ],
+} as const;
+
+export function publicServiceLinks(locale: "en" | "pl", enabled: boolean = PUBLIC_SERVICE_DISCOVERY_ENABLED) {
+  return enabled ? SERVICE_LINKS[locale] : [];
+}
+
 /** Current destinations, grouped for the click-to-expand public navigation. */
 export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [
   {
     id: "review",
-    label: "The review",
-    description: "One action. Clear findings.",
+    label: "Services",
+    description: "Agent engineering and security testing.",
     links: [
-      { label: "Agent Action Security Review", href: "/reviews/agent-action-security-review", description: "What the review covers and delivers." },
+      { label: "Service catalogue", href: "/catalog", description: "Architecture, implementation, infrastructure and security testing." },
+      { label: "AI Agent Red Teaming", href: "/reviews/agent-action-security-review", description: "What the review covers and delivers." },
       { label: "How it works", href: "/how-it-works", description: "From the first conversation to the findings." },
       { label: "Examples", href: "/review/sample-cases", description: "Published samples and their evidence." },
-      { label: "Request a break test", href: "/review/request", description: "Tell us about your agent and its action." },
+      { label: "Request a security assessment", href: "/review/request", description: "Tell us about your agent and its action." },
     ],
   },
   {
@@ -25,28 +42,28 @@ export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [
     label: "Explore",
     description: "Lessons, stories, ideas and the people behind them.",
     links: [
-      { label: "WitnessOps Academy", href: ACADEMY_PUBLIC_HREF, description: "Try the pilot lesson on checking AI results." },
+      ...publicServiceLinks("en"),
       { label: "The Sovereign Chronicles", href: "/chronicles", description: "Stories from the WitnessOps desk. Read or listen." },
-      { label: "Research & articles", href: "/research", description: "Ideas, observations and longer reads." },
       { label: "Company details", href: "/company", description: "Who we are and how to reach us." },
       { label: "Security", href: "/security", description: "Security practices and disclosure." },
     ],
   },
 ];
 
-export const PUBLIC_NAV_LINKS = [{ label: "Docs", href: "/docs" }] as const;
+export const PUBLIC_NAV_LINKS = [{ label: "Research", href: "/research" }, { label: "Docs", href: "/docs" }] as const;
 
 /** New Polish group copy retains the existing native-review boundary. */
 export const POLISH_NAV_GROUPS: readonly PublicNavGroup[] = [
   {
     id: "review",
-    label: "Przegląd",
-    description: "Jedno działanie. Jasne ustalenia.",
+    label: "Usługi",
+    description: "Wdrożenia agentów i testy bezpieczeństwa.",
     links: [
-      { label: "Agent Action Security Review", href: "/pl/reviews/agent-action-security-review", description: "Zakres przeglądu i materiały, które otrzymasz." },
+      { label: "Katalog usług", href: "/pl/catalog", description: "Architektura, wdrożenia, infrastruktura i testy bezpieczeństwa." },
+      { label: "Red teaming agentów AI", href: "/pl/reviews/agent-action-security-review", description: "Zakres przeglądu i materiały, które otrzymasz." },
       { label: "Podejście", href: "/pl/why-witnessops", description: "Od pierwszej rozmowy do ustaleń." },
       { label: "Przykłady (EN)", href: "/review/sample-cases", description: "Opublikowane przykłady i materiały do sprawdzenia." },
-      { label: "Poproś o test przełamania", href: "/pl/review/request", description: "Opisz agenta i jego działanie." },
+      { label: "Zapytaj o ocenę bezpieczeństwa", href: "/pl/review/request", description: "Opisz agenta i jego działanie." },
     ],
   },
   {
@@ -54,13 +71,12 @@ export const POLISH_NAV_GROUPS: readonly PublicNavGroup[] = [
     label: "Odkrywaj",
     description: "Lekcje, historie, artykuły i ludzie stojący za WitnessOps.",
     links: [
-      { label: "WitnessOps Academy (EN)", href: ACADEMY_PUBLIC_HREF, description: "Wypróbuj lekcję pilotażową o sprawdzaniu wyników AI." },
+      ...publicServiceLinks("pl"),
       { label: "The Sovereign Chronicles (EN)", href: "/chronicles", description: "Historie z biurka WitnessOps. Czytaj lub słuchaj." },
-      { label: "Artykuły i analizy (EN)", href: "/research", description: "Pomysły, obserwacje i dłuższe teksty." },
       { label: "Dane firmy", href: "/pl/company", description: "Kim jesteśmy i jak się z nami skontaktować." },
       { label: "Bezpieczeństwo", href: "/pl/security", description: "Zasady bezpieczeństwa i zgłaszanie podatności." },
     ],
   },
 ];
 
-export const POLISH_NAV_LINKS = [{ label: "Dokumentacja", href: "/pl/docs" }] as const;
+export const POLISH_NAV_LINKS = [{ label: "Badania (EN)", href: "/research" }, { label: "Dokumentacja", href: "/pl/docs" }] as const;

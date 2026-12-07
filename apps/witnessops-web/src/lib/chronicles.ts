@@ -54,7 +54,7 @@ export function chroniclePreviewText(source: string): string {
 }
 
 export type ChronicleChapter = {
-  id: "001" | "002" | "003" | "004" | "005" | "006" | "2040";
+  id: "001" | "002" | "003" | "004" | "005" | "006" | "007" | "2040";
   slug: string;
   number: string;
   kicker: string;
@@ -161,6 +161,18 @@ export const PUBLISHED_CHAPTERS: readonly ChronicleChapter[] = [
       "A dramatized reconstruction.",
       "Weekend of 14–15 November 2026 · Europe/Warsaw",
     ],
+  },
+  {
+    id: "007",
+    slug: "007-the-agent-was-debugging",
+    number: "007",
+    kicker: "THE SOVEREIGN CHRONICLES · CHAPTER VII",
+    title: "The Agent Was Debugging",
+    dateline: "Dublin · November 2026",
+    meta: "CH-007 · FICTION · 6 MIN READ",
+    description: "A builder in Dublin takes a photograph while an agent waits for a test result.",
+    sourceFile: "chapter-007.md",
+    dropLines: ["Dublin · November 2026"],
   },
 ] as const;
 

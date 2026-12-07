@@ -9,11 +9,13 @@ import pg from 'pg';
 import { chromium, expect } from '@playwright/test';
 import { env, secret, int } from '../src/env.mjs';
 import { createInvitationBatch, revokeInvitation, revokeFreeGrant, renderCapturedInvitationEmail } from '../src/pilot-invitations.mjs';
+import { uiShots } from './ui-shots.mjs';
 
 if (process.env.ACADEMY_E2E !== '1' || process.env.ACADEMY_INVITATIONS_DISPOSABLE !== '1') throw new Error('Explicit disposable invitation journey required');
 const APP = env('ACADEMY_TEST_APP_URL');
 if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(APP).hostname)) throw new Error('Loopback synthetic journey only');
 const EV = env('ACADEMY_TEST_EVIDENCE_DIR');
+const UI = join(EV, 'ui');
 mkdirSync(EV, { recursive: true });
 const users = [
   [env('TEST_LEARNER_A_USERNAME'), secret('TEST_LEARNER_A_PASSWORD')],
@@ -71,6 +73,13 @@ async function post(page, action, body) {
     return { status: response.status, body: await response.json() };
   }, { action, body });
 }
+async function checkStatus(page) {
+  return page.evaluate(async () => {
+    const csrf = JSON.parse(document.querySelector('#academy-csrf').textContent);
+    const response = await fetch('/academy/api/lessons/report-or-evidence/checks', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }, body: JSON.stringify({ question_id: 're-i-1', answer: 'synthetic' }) });
+    return response.status;
+  });
+}
 async function exportCommunityState(filename) {
   const rows = (await db.query(`SELECT i.id AS "identityId", i.issuer, i.subject,
     g.course_id AS "courseId", g.access_kind AS "accessKind", g.role,
@@ -89,10 +98,14 @@ try {
   for (const learner of [a, b]) {
     assert.equal((await api(learner.page, 'report-or-evidence')).status, 403);
     assert.equal((await api(learner.page, 'same-scope')).status, 403);
+    assert.equal((await learner.page.request.get(APP + '/academy/api/lessons/report-or-evidence/submission')).status(), 403);
+    assert.equal(await checkStatus(learner.page), 403);
     await expect(learner.page.locator('#invitation-status')).toContainText('Sign-in alone does not grant access');
   }
   const original = (await db.query('SELECT owner_id, lesson_id, content, version FROM academy_lesson_drafts WHERE owner_id=ANY($1::uuid[]) ORDER BY owner_id,lesson_id', [[a.identity.id, b.identity.id]])).rows;
   pass('sign-in without a grant denies both protected lessons and draft endpoints');
+  await a.page.goto(APP + '/academy/learn/report-or-evidence'); await expect(a.page.locator('#invitation-status')).toContainText('Sign-in alone does not grant access'); await uiShots(a.page, UI, '403-signed-in');
+  { const anon = await browser.newContext(); const p = await anon.newPage(); const r = await p.goto(APP + '/academy/learn/report-or-evidence'); assert.equal(r.status(), 403); await expect(p.locator('#invitation-status')).toBeVisible(); await uiShots(p, UI, '403-signed-out'); await anon.close(); }
 
   const revoked = await invite(a.identity);
   await revokeInvitation(db, { invitationId: revoked.invitationId, administratorReference: refs.administratorReference });
@@ -178,6 +191,7 @@ try {
 
   await revokeFreeGrant(db, { identityId: b.identity.id, administratorReference: refs.administratorReference });
   assert.equal((await api(b.page, 'same-scope')).status, 403);
+  assert.equal(await checkStatus(b.page), 403);
   assert.equal((await b.page.request.put(APP + '/academy/api/lessons/same-scope/draft', { data: { content: 'forged', expected_version: 1 } })).status(), 403);
   assert.equal((await b.page.request.get(APP + '/academy/learn/same-scope')).status(), 403);
   assert.equal((await api(a.page, 'same-scope')).status, 200);

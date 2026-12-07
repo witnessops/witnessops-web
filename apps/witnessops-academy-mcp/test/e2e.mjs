@@ -103,7 +103,7 @@ async function login(user = 'a', clientId = CLIENT_ID, { disabled = false } = {}
   const verifier = crypto.randomBytes(32).toString('base64url');
   const state = crypto.randomBytes(20).toString('base64url');
   const url = new URL(`${ISS}/protocol/openid-connect/auth`);
-  const scope = clientId === CLIENT_ID ? 'openid academy-mcp' : 'openid';
+  const scope = clientId === CLIENT_ID ? 'openid offline_access academy-mcp' : 'openid';
   for (const [key, value] of Object.entries({
     response_type: 'code',
     client_id: clientId,
@@ -143,6 +143,10 @@ async function login(user = 'a', clientId = CLIENT_ID, { disabled = false } = {}
   });
   const body = await tokenResponse.json();
   assert.equal(tokenResponse.status, 200, `token exchange ${tokenResponse.status}`);
+  if (clientId === CLIENT_ID) {
+    assert.equal(typeof body.refresh_token, 'string', 'offline access refresh token');
+    assert(body.scope?.split(' ').includes('offline_access'), 'offline_access scope');
+  }
   log({
     ev: 'pkce_auth_complete',
     user,
@@ -204,7 +208,7 @@ const init = {
 try {
   const meta = await (await fetch(`${BASE}/.well-known/oauth-protected-resource/mcp`)).json();
   const authorizationServer = await (await fetch(AS_META)).json();
-  check('M1', 'RFC 9728 resource + RFC 8414 authorization-server discovery', meta.resource === MCP && meta.authorization_servers.includes(ISS) && authorizationServer.issuer === ISS && authorizationServer.code_challenge_methods_supported.includes('S256'), { resource: meta.resource, issuer: authorizationServer.issuer });
+  check('M1', 'RFC 9728 resource + RFC 8414 authorization-server discovery', meta.resource === MCP && meta.authorization_servers.includes(ISS) && meta.scopes_supported.includes('academy-mcp') && authorizationServer.issuer === ISS && authorizationServer.code_challenge_methods_supported.includes('S256') && authorizationServer.scopes_supported.includes('offline_access'), { resource: meta.resource, issuer: authorizationServer.issuer, offline_access: true });
 
   const learnerC = await login('c');
   const learnerCClaims = payload(learnerC.access_token);

@@ -4,12 +4,14 @@ Source for the WitnessOps public website, authenticated product app, CLI and
 shared packages. Source presence, passing tests and a merge are not evidence
 that a feature is enabled or accepted in production.
 
+Start with the [manifesto](MANIFESTO.md) for the customer problem and offer direction, the [architecture](ARCHITECTURE.md) for the implemented surfaces and their verification status, and the [project charter](SOUL.md) and [agent instructions](AGENTS.md) for engineering work.
+
 ## Repository map
 
 | Source | Role and starting point |
 | --- | --- |
 | [`apps/witnessops-web/`](./apps/witnessops-web/) | Public website, receipt-only `/verify` and `/api/verify`, buyer/docs/support pages, samples and public MCP. Read its [subtree instructions](./apps/witnessops-web/AGENTS.md). |
-| [`apps/witnessops-app/`](./apps/witnessops-app/README.md) | Authenticated accounts/workspaces, team membership, saved checks/imports, reports, sharing, Help and opt-in sandbox seat billing. Its README covers setup, limits and acceptance. |
+| [`apps/witnessops-app/`](./apps/witnessops-app/README.md) | Authenticated accounts, workspaces, saved checks, reports, sharing, Help and opt-in sandbox seat billing. Keycloak is primary in production. [Owner migration record](./ARCHITECTURE.md#authenticated-app-release-on-29-november-2026). |
 | [`packages/wops-cli/`](./packages/wops-cli/) | CLI source and app-mediated authorization. Package presence is not an npm distribution or collection-authority claim. |
 | [`packages/`](./packages/) | Shared proof, content, catalogue, configuration and UI packages; their individual contracts still apply. |
 | [`content/witnessops/docs/`](./content/witnessops/docs/) and [`docs/`](./docs/README.md) | Public site documentation and repository-local maintenance/decision records, respectively. |
@@ -40,7 +42,7 @@ by this source description.
 - A CI canary workflow emits and keyless-signs a public-manifest diff to test repository release evidence. That is not customer proof issuance or production acceptance.
 - Public samples and their source relationships do not establish production deployment, legal compliance, source-system truth or complete AI governance coverage.
 - Separate private control-plane and mesh systems are not made part of this repository by documentation references.
-- Public positioning category (working): bounded independent verification of consequential AI and security work—one activity reconstructed (authorized, executed, observed, unresolved); not a whole-environment or GRC replacement.
+- The mission is independent verifiability of consequential AI and security work. The [manifesto](MANIFESTO.md) distinguishes the accepted offer from historical offers and describes its buyer language and pricing.
 - Retired cloud deployment material is not active authority.
 
 ## Product governance

@@ -220,8 +220,11 @@ const EXPECTED_BUILD_IMAGE_JOB = [
   "                  found && /^$/ { exit 1 }",
   "                '\\'' /lib/apk/db/installed",
   "              }",
-  "              test \"$(installed_apk_version libcrypto3)\" = \"3.5.9-r1\"",
-  "              test \"$(installed_apk_version libssl3)\" = \"3.5.9-r1\"",
+  "              test \"$(installed_apk_version libcrypto3)\" = \"3.5.10-r0\"",
+  "              test \"$(installed_apk_version libssl3)\" = \"3.5.10-r0\"",
+  "              test \"$(installed_apk_version busybox)\" = \"1.37.0-r32\"",
+  "              test \"$(installed_apk_version busybox-binsh)\" = \"1.37.0-r32\"",
+  "              test \"$(installed_apk_version ssl_client)\" = \"1.37.0-r32\"",
   "              node --version",
   "              gws --version",
   "            '",
@@ -241,7 +244,16 @@ const EXPECTED_BUILD_IMAGE_JOB = [
   "          if-no-files-found: error",
   "          path: |",
   "            ${{ runner.temp }}/witnessops-web-aws.tar",
-  "            ${{ runner.temp }}/aws-security/trivy.json"
+  "            ${{ runner.temp }}/aws-security/trivy.json",
+  "",
+  "      - name: Preserve independent scan findings",
+  "        if: always()",
+  "        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0",
+  "        with:",
+  "          name: aws-runtime-scan-evidence",
+  "          retention-days: 3",
+  "          if-no-files-found: ignore",
+  "          path: ${{ runner.temp }}/aws-security/trivy.json"
 ].join("\n");
 
 const EXPECTED_PULL_REQUEST_PATHS = [
@@ -506,7 +518,7 @@ export function validatePhase3Sources(sources) {
   );
 
   for (const required of [
-    "node:22-alpine@sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32",
+    "node:22.23.5-alpine3.24@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a",
     "ARG SOURCE_COMMIT",
     'org.opencontainers.image.revision="${SOURCE_COMMIT}"',
     "NEXT_PUBLIC_OS_SITE_URL=https://witnessops.com",
@@ -515,8 +527,11 @@ export function validatePhase3Sources(sources) {
     "python3=3.14.10-r2",
     "make=4.4.1-r4",
     "g++=15.2.0-r5",
-    "libcrypto3=3.5.9-r1",
-    "libssl3=3.5.9-r1",
+    "libcrypto3=3.5.10-r0",
+    "libssl3=3.5.10-r0",
+    "busybox=1.37.0-r32",
+    "busybox-binsh=1.37.0-r32",
+    "ssl_client=1.37.0-r32",
     "zlib=1.4-r0",
     "ca-certificates=20261020-r0",
     "curl=8.23.0-r0",
@@ -752,14 +767,21 @@ export function validatePhase3Sources(sources) {
   }
   requireSingleExecutableLine(
     validation,
-    'test "$(installed_apk_version libcrypto3)" = "3.5.9-r1"',
+    'test "$(installed_apk_version libcrypto3)" = "3.5.10-r0"',
     "libcrypto3 runtime version assertion",
   );
   requireSingleExecutableLine(
     validation,
-    'test "$(installed_apk_version libssl3)" = "3.5.9-r1"',
+    'test "$(installed_apk_version libssl3)" = "3.5.10-r0"',
     "libssl3 runtime version assertion",
   );
+  for (const name of ["busybox", "busybox-binsh", "ssl_client"]) {
+    requireSingleExecutableLine(
+      validation,
+      `test "$(installed_apk_version ${name})" = "1.37.0-r32"`,
+      `${name} runtime version assertion`,
+    );
+  }
   assert(!validation.includes("docker push"), "validation workflow can publish an image");
   assert(
     exactNamedWorkflowJob(validation, "supply_chain_gate") === EXPECTED_ADMISSION_JOB,

@@ -19,6 +19,12 @@ test('each lesson binds its own chat API and keeps access to the existing worksh
     assert.match(page, /id="lesson-complete"[^>]*hidden/);
     assert.match(page, /Simulated exercise · No real infrastructure involved/);
     assert.match(page, /No formal award is issued/);
+    assert.match(page, /Practice exercise complete/);
+    if (lesson.id === 'report-or-evidence') {
+      assert.match(page, /href="\/academy\/learn\/report-or-evidence\?format=worksheet#exercise"/);
+      assert.match(page, /worksheet’s separate example, submit it and pass the closing evidence check/);
+      assert.doesNotMatch(page, />Submit Lesson 1<|>Continue to Lesson 2/);
+    } else assert.doesNotMatch(page, /id="worksheet-entry"|To complete Lesson 1 on your account/);
     assert.doesNotMatch(page, /style=|onload=|onclick=|<iframe/);
     assert.match(page, /href="\/academy\/static\/chat.css"/);
     assert.match(page, /src="\/academy\/static\/chat.js"/);
@@ -57,10 +63,18 @@ test('ChatGPT setup describes a protocol address without fabricating an installe
   const page = chatConnectionPage();
   assert.match(page, /CONNECTION SETUP/);
   assert.match(page, /https:\/\/academy\.witnessops\.com\/mcp/);
-  assert.match(page, /does not confirm that the connection has been enabled or installed/);
+  assert.match(page, /does not confirm that the connection has been enabled, reviewed, published or installed/);
   assert.match(page, /does not open a lesson chat/);
   assert.match(page, /Add custom MCP server/);
   assert.match(page, /OAuth/);
+  assert.match(page, /Business workspace owner or administrator/);
+  assert.match(page, /test the connection privately before publishing/);
+  assert.match(page, /refreshes the app/);
+  assert.match(page, /restricted WitnessOps Academy catalog/);
+  assert.match(page, /exposes only the lesson list/);
+  assert.match(page, /cannot create an identity, read or change saved answers, or advance a lesson/);
+  assert.match(page, /List the Academy lessons available to me/);
+  assert.doesNotMatch(page, /Resume my saved case/);
   assert.match(page, /https:\/\/help\.openai\.com\/en\/articles\/12584461/);
   assert.doesNotMatch(page, /https:\/\/chatgpt\.com\/plugins\/|chatgpt\.com\/?\?q=|data-academy-authenticated|src="\/academy\/static\/chat.js"/);
 });
@@ -98,14 +112,15 @@ function deferred() {
   const promise = new Promise(done => { resolve = done; });
   return { promise, resolve };
 }
-function controller({ read = () => response(200, projection()), write = () => response(200, projection({ version: 2 })) } = {}) {
+function controller({ lessonId = 'report-or-evidence', read = () => response(200, projection({ lesson_id: lessonId })), write = () => response(200, projection({ lesson_id: lessonId, version: 2 })) } = {}) {
   const ids = ['chat-status', 'lesson-welcome', 'conversation', 'decision-panel', 'decision-choices', 'submit-decision', 'start-lesson', 'retry-request', 'reload-attempt', 'lesson-complete', 'academy-csrf', 'final-record', 'decision-prompt', 'next-lesson', 'lesson-progress', 'step-label', 'sign-in', 'return-account', 'decision-form'];
+  if (lessonId === 'report-or-evidence') ids.push('worksheet-entry');
   const nodes = new Map(ids.map(id => [id, element()]));
   const get = id => nodes.get(id);
   for (const id of ['conversation', 'decision-panel', 'retry-request', 'reload-attempt', 'lesson-complete', 'next-lesson', 'sign-in', 'return-account']) get(id).hidden = true;
   get('academy-csrf').textContent = JSON.stringify('synthetic-csrf');
   const main = element();
-  main.dataset = { lessonId: 'report-or-evidence', chatApi: '/academy/api/lessons/report-or-evidence/chat' };
+  main.dataset = { lessonId, chatApi: `/academy/api/lessons/${lessonId}/chat` };
   const window = element();
   const calls = [];
   let sequence = 0;
@@ -224,6 +239,8 @@ test('expired or changed access clears private messages and choices', async () =
     assert.equal(page.get('decision-choices').textContent, '');
     assert.equal(page.get('lesson-complete').hidden, true);
     assert.equal(page.get('start-lesson').hidden, true);
+    assert.equal(page.get('next-lesson').hidden, true);
+    assert.equal(page.get('worksheet-entry').hidden, false);
   }
 });
 
@@ -236,9 +253,40 @@ test('completion comes only from server state; review-required attempts do not g
     await page.boot;
     assert.equal(page.get('lesson-complete').hidden, state !== 'completed');
     assert.equal(page.get('next-lesson').hidden, state !== 'completed');
+    assert.equal(page.get('worksheet-entry').hidden, state === 'completed');
     assert.ok(page.get('conversation').textContent.includes('<img src=x'));
     assert.equal(page.get('conversation').querySelectorAll('img').length, 0);
-    if (state === 'completed') assert.equal(page.get('next-lesson').href, '/academy/learn/same-scope');
+    if (state === 'completed') {
+      assert.equal(page.get('next-lesson').href, '/academy/learn/report-or-evidence?format=worksheet#exercise');
+      assert.match(page.get('next-lesson').textContent, /^Continue to worksheet/);
+      assert.equal(page.get('step-label').textContent, 'Practice complete');
+      page.window.fire('pagehide');
+      assert.equal(page.get('lesson-complete').hidden, true);
+      assert.equal(page.get('next-lesson').hidden, true);
+      assert.equal(page.get('worksheet-entry').hidden, false);
+    }
+  }
+});
+
+test('completed Lesson 1 always leads to its worksheet regardless of the compatible next lesson field', async () => {
+  for (const next_lesson_id of [undefined, 'same-scope', 'report-or-evidence', 'unknown']) {
+    const page = controller({ read: () => response(200, projection({ status: 'completed', stage: 'complete',
+      choices: [], prompt: '', progress: { current: 3, total: 3 }, next_lesson_id })) });
+    await page.boot;
+    assert.equal(page.get('next-lesson').hidden, false);
+    assert.equal(page.get('next-lesson').href, '/academy/learn/report-or-evidence?format=worksheet#exercise');
+  }
+});
+
+test('Lesson 2 retains its own completion navigation without a Lesson 1 worksheet entry', async () => {
+  for (const next_lesson_id of [undefined, 'report-or-evidence']) {
+    const page = controller({ lessonId: 'same-scope', read: () => response(200, projection({ lesson_id: 'same-scope',
+      status: 'completed', stage: 'complete', choices: [], prompt: '', progress: { current: 3, total: 3 }, next_lesson_id })) });
+    await page.boot;
+    assert.equal(page.get('lesson-complete').hidden, false);
+    assert.equal(page.get('next-lesson').hidden, next_lesson_id === undefined);
+    assert.equal(page.get('worksheet-entry'), undefined);
+    if (next_lesson_id) assert.equal(page.get('next-lesson').href, '/academy/learn/report-or-evidence');
   }
 });
 
@@ -270,5 +318,8 @@ test('the actual lesson engine projection renders and advances through the actua
   await tick();
   assert.equal(state.decisions.length, 3);
   assert.equal(page.get('lesson-complete').hidden, false);
-  assert.equal(page.get('next-lesson').href, '/academy/learn/same-scope');
+  assert.equal(page.get('next-lesson').href, '/academy/learn/report-or-evidence?format=worksheet#exercise');
+  assert.match(page.get('conversation').textContent, /Practice exercise complete/);
+  assert.match(page.get('conversation').textContent, /worksheet’s separate example/);
+  assert.equal(page.get('worksheet-entry').hidden, true);
 });

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { PUBLIC_AGENT_ACTION_OFFER } from "../../apps/witnessops-web/src/lib/commercial-truth";
 import {
   buyerPathIntakeProbes,
   buyerPathSmokeRoutes,
@@ -126,6 +127,19 @@ test("evaluateBuyerPathRoute fails when old public markers are still present", (
   assert.deepEqual(result.prohibitedMarkersPresent, ["Receipt shape only"]);
 });
 
+test("the free check remains usable without a paid enquiry while shared navigation can link to one", () => {
+  const route = routeContract("/check");
+  const sales = '<a href="/review/request?offerId=agent-action-security-review">Request a security assessment</a>';
+  const main = route.requiredMarkers.join(" ");
+  for (const [body, expected] of [
+    [`<nav>${sales}</nav><main id="main-content">${main}</main>`, true],
+    [`<main>${main}${sales}</main>`, false],
+    [`<nav>${main}</nav>`, false],
+  ] as const) {
+    assert.equal(evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body).ok, expected);
+  }
+});
+
 test("access-change smoke contract does not fail on global request nav", () => {
   const route: BuyerPathSmokeRoute = {
     path: "/access-change-proof-run",
@@ -176,23 +190,18 @@ test("runBuyerPathSmoke uses fetch headers and evaluates each route without shel
   assert.equal(results[0]?.ok, true);
 });
 
-test("homepage contracts preserve the free-check journey, limits and Polish sample labels", () => {
-  const english = routeContract("/");
-  assert.ok(english.requiredMarkers.includes("Tool · not a review"));
-  assert.ok(english.requiredMarkers.includes("We try to break your AI agent before someone else does."));
-  assert.ok(english.requiredMarkers.includes("We agree the scope first. The findings come with the evidence."));
-  assert.equal(english.requiredMarkers.includes("Start a free check"), false);
-  assert.equal(english.requiredMarkers.includes("Delivery timing agreed in the signed statement of work"), false);
-  assert.ok(english.prohibitedMarkers?.includes("10 working days"));
-  assert.ok(english.prohibitedMarkers?.includes("3 working days"));
-  assert.ok(english.prohibitedMarkers?.includes("€550"));
-  const polish = routeContract("/pl");
-  assert.ok(polish.requiredMarkers.includes("Poproś o test przełamania"));
-  assert.ok(polish.requiredMarkers.includes("Próbujemy przełamać Twojego agenta AI, zanim zrobi to ktoś inny."));
-  assert.ok(polish.requiredMarkers.includes("Nie testujemy, dopóki nie dasz pisemnego upoważnienia."));
-  assert.ok(polish.prohibitedMarkers?.includes("10 dni roboczych"));
-  assert.ok(polish.prohibitedMarkers?.includes("3 dni roboczych"));
-  assert.ok(polish.prohibitedMarkers?.includes("€550"));
+test("both homepages link the illustrative record, state the fee and require written authority", () => {
+  for (const [path, locale, cta, example, authority] of [
+    ["/", "en", "Request a security assessment", "/reviews/agent-action-security-review#example-record", "We don't test until you give written authority."],
+    ["/pl", "pl", "Zapytaj o ocenę bezpieczeństwa", "/pl/reviews/agent-action-security-review#example-record", "Nie testujemy bez Twojej pisemnej zgody."],
+  ] as const) {
+    const route = routeContract(path);
+    for (const marker of [PUBLIC_AGENT_ACTION_OFFER.price[locale], cta, example, authority]) {
+      assert.ok(route.requiredMarkers.includes(marker), path + " " + marker);
+    }
+    assert.ok(route.prohibitedMarkers?.includes("10 working days"));
+    assert.ok(route.prohibitedMarkers?.includes("€550"));
+  }
 });
 
 test("English Skill Library smoke follows the exact-byte library contract", () => {
@@ -206,7 +215,7 @@ test("English Skill Library smoke follows the exact-byte library contract", () =
   assert.ok(!route.requiredMarkers.includes("Buyer path"));
 });
 
-test("catalogue smoke preserves the single public review request path", () => {
+test("catalogue smoke preserves the current security-review request and retired-offer boundaries", () => {
   for (const path of ["/", "/catalog", "/pricing", "/pl", "/pl/catalog"] as const) {
     const route = routeContract(path);
     assert.ok(
@@ -232,10 +241,10 @@ test("catalogue smoke preserves the single public review request path", () => {
   }
   const catalogue = routeContract("/catalog");
   for (const marker of [
-    "Agent Action Security Review",
-    "Fixed fee, agreed in a signed SOW before we start.",
-    "We don't test until you give written authority.",
-    "Request a break test",
+    PUBLIC_AGENT_ACTION_OFFER.name.en,
+    PUBLIC_AGENT_ACTION_OFFER.price.en,
+    PUBLIC_AGENT_ACTION_OFFER.timing.en,
+    "Request a security assessment",
   ]) {
     assert.ok(
       catalogue.requiredMarkers.some((candidate) => candidate.includes(marker)),
@@ -264,6 +273,55 @@ test("catalogue smoke preserves the single public review request path", () => {
   assert.ok(freeCheck.prohibitedMarkers?.includes("Private Pilot"));
 });
 
+test("catalogue smoke requires engineering enquiries without reviving the former review price", () => {
+  for (const [path, title, emailCta, oldPrice] of [
+    ["/catalog", "AI agent services", "Email about this service", "From €1,500"],
+    ["/pl/catalog", "Usługi dla agentów AI", "Zapytaj e-mailem", "Od 6 500 zł"],
+  ] as const) {
+    const route = routeContract(path);
+    for (const marker of [
+      title,
+      emailCta,
+      "AI Agent Architecture Review",
+      "AI Agent Implementation Sprint",
+      "AI Agent Infrastructure",
+      "€750",
+      "€1,500",
+      "€5,000+",
+      'data-buyer-service="agent-action-security-review"',
+      "offerId=agent-action-security-review",
+    ]) {
+      assert.ok(route.requiredMarkers.includes(marker), `${path} must require ${marker}`);
+    }
+    for (const price of ["€1,500", "€1 500"]) {
+      assert.equal(route.prohibitedMarkers?.includes(price), false, `${path} must allow the approved sprint price`);
+    }
+
+    const body = route.requiredMarkers.join("\n");
+    assert.equal(evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body).ok, true, path);
+    for (const id of ["ai-agent-architecture-review", "ai-agent-implementation-sprint", "ai-agent-infrastructure"]) {
+      const marker = `data-engineering-offer="${id}"`;
+      assert.ok(route.requiredMarkers.includes(marker), path);
+      const missingCard = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body.replace(marker, ""));
+      assert.equal(missingCard.ok, false, `${path} must detect the missing ${id} card`);
+      assert.ok(missingCard.missingMarkers.includes(marker));
+    }
+    const emailMarkers = route.requiredMarkers.filter(marker => marker.startsWith('href="mailto:'));
+    assert.equal(emailMarkers.length, 3, `${path} needs three service-specific email links`);
+    for (const marker of emailMarkers) {
+      const missingEmail = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body.replace(marker, ""));
+      assert.equal(missingEmail.ok, false, `${path} must detect the missing email handoff`);
+      assert.ok(missingEmail.missingMarkers.includes(marker));
+    }
+    for (const marker of [oldPrice, 'data-buyer-service="agent-tools-access-review"', "offerId=agent-tools-access-review"]) {
+      assert.ok(route.prohibitedMarkers?.includes(marker), `${path} must reject ${marker}`);
+      const staleOffer = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, `${body}\n${marker}`);
+      assert.equal(staleOffer.ok, false, path);
+      assert.ok(staleOffer.prohibitedMarkersPresent.includes(marker));
+    }
+  }
+});
+
 test("intake probes reject withdrawn identities before issuance and keep the two public identities", () => {
   const reasons = new Map(
     buyerPathIntakeProbes
@@ -276,6 +334,7 @@ test("intake probes reject withdrawn identities before issuance and keep the two
   assert.equal(reasons.get("bounded-workflow-review"), "historical");
   assert.equal(reasons.get("OFFSEC-PILOT"), "unsupported");
   assert.equal(reasons.get("AI Agent Tools & Access Review — Private Pilot"), "unsupported");
+  assert.equal(reasons.get(PUBLIC_AGENT_ACTION_OFFER.name.en), "unsupported");
   assert.equal(reasons.get("Agent Action Security Review"), "unsupported");
   assert.equal(reasons.get("agent-action-security-review+product"), "ambiguous");
   assert.equal(reasons.get("agent-action-security-review+offer"), "ambiguous");
@@ -291,7 +350,7 @@ test("intake probes reject withdrawn identities before issuance and keep the two
 
 test("request smoke markers use the current fit and start-work boundaries", () => {
   const generic = routeContract("/review/request");
-  assert.ok(generic.requiredMarkers.includes("Request a break test"));
+  assert.ok(generic.requiredMarkers.includes("Request a security assessment"));
   assert.ok(generic.requiredMarkers.includes("Next, confirm your email with a code."));
   assert.ok(
     generic.requiredMarkers.includes(
@@ -337,7 +396,7 @@ test("historical inventory request URLs stay closed while Agent Action intake is
   const englishOpen = routeContract(
     "/review/request?offerId=agent-action-security-review",
   );
-  assert.ok(englishOpen.requiredMarkers.includes("Fixed fee, agreed in a signed SOW before we start."));
+  assert.ok(englishOpen.requiredMarkers.includes(PUBLIC_AGENT_ACTION_OFFER.price.en));
   assert.ok(
     englishOpen.requiredMarkers.includes(
       'name="intent" value="agent-action-security-review"',
@@ -360,7 +419,7 @@ test("historical inventory request URLs stay closed while Agent Action intake is
   const polishOpen = routeContract(
     "/pl/review/request?offerId=agent-action-security-review",
   );
-  assert.ok(polishOpen.requiredMarkers.includes("Stała opłata, uzgadniana w podpisanym SOW przed rozpoczęciem."));
+  assert.ok(polishOpen.requiredMarkers.includes(PUBLIC_AGENT_ACTION_OFFER.price.pl));
   assert.ok(
     polishOpen.requiredMarkers.includes(
       'name="intent" value="agent-action-security-review"',
@@ -415,9 +474,9 @@ test("stateless confirmation smoke checks loading shells without claiming verifi
 
 test("removing signup, billing or enquiry limits fails the buyer smoke gate", () => {
   for (const [path, marker] of [
-    ["/", "Tool · not a review"],
-    ["/docs", "Signup is free. Verify your email to create your own workspace. No card is required."],
-    ["/pricing", "An enquiry does not authorise collection or start a review."],
+    ["/", "We don't test until you give written authority."],
+    ["/docs", "Sign up and verify your email when you want your own workspace; no card is required."],
+    ["/pricing", PUBLIC_AGENT_ACTION_OFFER.timing.en],
     ["/review/request", "No work or target-facing check starts from this form."],
   ]) {
     const route = routeContract(path);
@@ -429,9 +488,9 @@ test("removing signup, billing or enquiry limits fails the buyer smoke gate", ()
 });
 
 
-test("the limits heading is a required homepage marker", () => {
+test("the scope limitation is a required homepage marker", () => {
   const route = routeContract("/");
-  const marker = "What this isn't.";
+  const marker = "Not a full pentest, certification, fixing or monitoring.";
   const body = route.requiredMarkers.filter((value) => value !== marker).join("\n");
   assert.equal(body.includes(marker), false);
   const result = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body);

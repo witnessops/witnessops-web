@@ -2,6 +2,7 @@
 # Integrate only with a freshly captured full active host configuration under
 # separate apply authority. The static tool does not apply this file.
 academy.witnessops.com {
+	header Strict-Transport-Security "max-age=31536000"
 	# Keep the exact allowlist before reserved-path denial and static fallback.
 	route {
 		@lessonRead {
@@ -66,6 +67,26 @@ academy.witnessops.com {
 			path /academy/api/lessons/report-or-evidence/chat /academy/api/lessons/same-scope/chat
 		}
 		handle @academyChat {
+			reverse_proxy 127.0.0.1:18300 {
+				header_up -Forwarded
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+		@academyLessonSubmission {
+			method GET POST
+			path /academy/api/lessons/report-or-evidence/submission
+		}
+		handle @academyLessonSubmission {
+			reverse_proxy 127.0.0.1:18300 {
+				header_up -Forwarded
+				header_up X-Forwarded-For {http.request.remote.host}
+			}
+		}
+		@academyLessonCheck {
+			method POST
+			path /academy/api/lessons/report-or-evidence/checks /academy/api/lessons/report-or-evidence/closing-check
+		}
+		handle @academyLessonCheck {
 			reverse_proxy 127.0.0.1:18300 {
 				header_up -Forwarded
 				header_up X-Forwarded-For {http.request.remote.host}

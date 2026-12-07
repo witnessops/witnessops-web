@@ -42,7 +42,7 @@ test("footer brand lockup uses the canonical horizontal files without a live wor
   assert.doesNotMatch(footer, /drop-shadow|neon|bevel|glowing/i);
 });
 
-test("footer shows one review, two columns and no retired or second-product links", () => {
+test("footer links the service catalogue in two columns and preserves retired-route exclusions", () => {
   for (const locale of ["en", "pl"] as const) {
     const hrefs = footerGroups(locale).flatMap((group) => group.links.map((link) => link.href));
     assert.equal(footerGroups(locale).length, 2);
@@ -52,12 +52,12 @@ test("footer shows one review, two columns and no retired or second-product link
     assert.equal(hrefs.some(isFooterRequestHref), false, "The request action is the single brand CTA, not a column link.");
   }
   assert.deepEqual(footerGroups("en").map((group) => [group.label, group.links.map((link) => link.label)]), [
-    ["The review", ["Agent Action Security Review", "How it works", "Examples"]],
-    ["Company", ["Docs", "Academy", "Security", "Company details"]],
+    ["Services", ["Service catalogue", "AI Agent Red Teaming", "How it works", "Examples"]],
+    ["Company", ["Research", "Docs", "WitnessOps Academy", "Security", "Company details"]],
   ]);
   assert.deepEqual(footerGroups("pl").map((group) => [group.label, group.links.map((link) => link.href)]), [
-    ["Przegląd", ["/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases"]],
-    ["Firma", ["/pl/docs", "https://academy.witnessops.com/", "/pl/security", "/pl/company"]],
+    ["Usługi", ["/pl/catalog", "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases"]],
+    ["Firma", ["/research", "/pl/docs", "https://academy.witnessops.com/", "/pl/security", "/pl/company"]],
   ]);
   const footer = source();
   assert.doesNotMatch(footer, /Ask Sovereign|sovereignAssistantPublished|label: "Pricing"|Talk to an expert|Media kit/);

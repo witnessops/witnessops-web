@@ -14,10 +14,14 @@ name: Academy e2e
 on:
   pull_request:
     paths:
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "tests/dependencies/**"
       - "apps/witnessops-academy-*/**"
       - "apps/witnessops-academy/**"
       - "deploy/academy/**"
       - ".github/workflows/academy-e2e.yml"
+      - ".github/workflows/academy-release.yml"
   workflow_dispatch:
 
 permissions:
@@ -35,6 +39,7 @@ jobs:
     permissions:
       contents: read
     env:
+      ACADEMY_LESSON1_KEY_PATH: ${{ github.workspace }}/apps/witnessops-academy-server/test/fixtures/lesson1-key.synthetic.json
       POSTGRES_IMAGE: postgres:17@sha256:846a7ddaa67a4b354ae1d21087b683901aa6113a4ed626d3787cfbf6c85e3e07
       KEYCLOAK_IMAGE: quay.io/keycloak/keycloak:26.8.2@sha256:c68e286cacd87b942ac1939a0a1481461109d6acd3a57dc496969a319a76bbf0
       KC_ADMIN_BASE_URL: http://127.0.0.1:8080
@@ -213,6 +218,12 @@ jobs:
             echo "keycloak is ready"
           } 2>&1 | tee "$ACADEMY_CI_LOG_DIR/deps.log"
 
+      - name: Verify pre-005 upgrade and repeat on isolated PostgreSQL
+        run: |
+          docker run --rm --network none --user postgres \
+            --volume "$GITHUB_WORKSPACE/apps/witnessops-academy-server:/academy:ro" \
+            --entrypoint bash "$POSTGRES_IMAGE" /academy/test/pre-005-upgrade.sh
+
       - name: Bootstrap database and realm
         id: setup
         timeout-minutes: 10
@@ -263,7 +274,9 @@ jobs:
           restart=${PIPESTATUS[0]}
           node apps/witnessops-academy-server/test/browser-e2e.mjs 2>&1 | tee "$ACADEMY_CI_LOG_DIR/a4-browser.log"
           browser=${PIPESTATUS[0]}
-          if [[ "$browser" -ne 0 || "$restart" -ne 0 || "$cutover" -ne 0 ]]; then
+          node apps/witnessops-academy-server/test/lesson-checks-e2e.mjs 2>&1 | tee "$ACADEMY_CI_LOG_DIR/lesson-checks.log"
+          lessonchecks=${PIPESTATUS[0]}
+          if [[ "$lessonchecks" -ne 0 || "$browser" -ne 0 || "$restart" -ne 0 || "$cutover" -ne 0 ]]; then
             code=1
           fi
           if [[ -f apps/witnessops-academy-mcp/test/e2e.mjs ]]; then

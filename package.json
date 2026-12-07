@@ -18,7 +18,7 @@
     "health:node22:goal0": "bash scripts/health-on-node22-goal0.sh",
     "release": "pnpm --filter witnessops-web build",
     "ui-proof:hero": "pnpm --filter witnessops-web build && playwright test homepage-hero.spec.ts",
-    "ui-proof:hero:ci": "playwright test production-chat.spec.ts check-next-actions.spec.ts homepage-hero.spec.ts homepage-priorities.spec.ts review-request.spec.ts buyer-path-contract.spec.ts catalogue.spec.ts offer-details.spec.ts shared-shell.spec.ts navigation-integrity.spec.ts api-key-rotation-proof.spec.ts sample-work-title.spec.ts ship-check-contrast.spec.ts verify-polish.spec.ts gate-one.spec.ts handoff-cta-fold.spec.ts",
+    "ui-proof:hero:ci": "playwright test production-chat.spec.ts check-next-actions.spec.ts homepage-a.spec.ts homepage-hero.spec.ts homepage-priorities.spec.ts review-request.spec.ts buyer-path-contract.spec.ts catalogue.spec.ts offer-details.spec.ts shared-shell.spec.ts navigation-integrity.spec.ts api-key-rotation-proof.spec.ts sample-work-title.spec.ts ship-check-contrast.spec.ts verify-polish.spec.ts gate-one.spec.ts handoff-cta-fold.spec.ts",
     "ui-proof:skill-conformance": "playwright test agent-verification-funnel.spec.ts library.spec.ts",
     "ui-proof:navigation": "playwright test navigation-integrity.spec.ts",
     "ui-proof:open": "playwright show-report artifacts/ui-proof/playwright-report",
@@ -59,7 +59,7 @@
     "deploy:aws:candidate": "bash deploy/aws/candidate-acceptance.sh",
     "app:dev": "pnpm --filter @witnessops/app dev",
     "app:build": "pnpm --filter @witnessops/app build",
-    "app:test": "pnpm --filter @witnessops/app test",
+    "app:test": "pnpm --filter @witnessops/app test && node --test deploy/app/keycloak-keyring-readiness.test.mjs && python3 deploy/app/host/test_lifecycle.py",
     "test:app-browser": "playwright test --config tests/app-foundation/playwright.config.ts",
     "cli:test": "pnpm --filter @witnessops/cli test",
     "cli:artifact": "node scripts/build-cli-artifact.mjs",
@@ -71,7 +71,7 @@
     "academy:server:test": "pnpm --filter @witnessops/academy-server test",
     "academy:mcp:test": "pnpm --filter @witnessops/academy-mcp test",
     "academy:test": "pnpm --filter @witnessops/academy test && pnpm academy:server:test && pnpm academy:mcp:test && pnpm academy:release:test",
-    "academy:release:test": "python3 -m unittest discover -s deploy/academy -p 'test_*.py'"
+    "academy:release:test": "python3 -m unittest discover -s deploy/academy -p 'test_*.py' && node --test deploy/academy/test_private_lesson_key.mjs"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
@@ -93,6 +93,7 @@
       "express-rate-limit": "8.2.2",
       "proxy-addr": "2.0.8",
       "ip-address": "10.7.1",
+      "cross-spawn@7": "7.1.0",
       "picomatch": ">=4.0.4",
       "brace-expansion@1": "1.1.21",
       "brace-expansion@5": "5.0.12",

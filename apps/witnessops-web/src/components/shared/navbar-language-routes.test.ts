@@ -4,14 +4,23 @@ import { resolve } from "node:path";
 import test from "node:test";
 import { PRIMARY_OFFER } from "@/lib/commercial-truth";
 import { localizedHref, localizedPath, POLISH_PUBLIC_NAV } from "@/lib/public-i18n";
-import { ACADEMY_PUBLIC_HREF, PUBLIC_NAV_LINKS, PUBLIC_NAV_GROUPS, POLISH_NAV_LINKS, POLISH_NAV_GROUPS } from "./public-nav-groups";
+import {
+  ACADEMY_PUBLIC_HREF, PUBLIC_SERVICE_DISCOVERY_ENABLED, publicServiceLinks,
+  PUBLIC_NAV_LINKS, PUBLIC_NAV_GROUPS, POLISH_NAV_LINKS, POLISH_NAV_GROUPS,
+} from "./public-nav-groups";
 
 const navbar = readFileSync(resolve(__dirname, "navbar.tsx"), "utf-8");
-test("primary navigation exposes the current review and exploration groups with direct Docs", () => {
-  assert.deepEqual(PUBLIC_NAV_LINKS.map((link) => [link.label, link.href]), [["Docs", "/docs"]]);
+test("primary navigation exposes the service catalogue and exploration groups with direct Research and Docs", () => {
+  assert.equal(PUBLIC_SERVICE_DISCOVERY_ENABLED, true);
+  for (const groups of [PUBLIC_NAV_GROUPS, POLISH_NAV_GROUPS]) {
+    const destinations = groups.flatMap((group) => group.links.map((link) => link.href));
+    assert.ok(destinations.includes(ACADEMY_PUBLIC_HREF));
+    assert.ok(destinations.every((href) => new URL(href, "https://witnessops.com").hostname !== "community.witnessops.com"));
+  }
+  assert.deepEqual(PUBLIC_NAV_LINKS.map((link) => [link.label, link.href]), [["Research", "/research"], ["Docs", "/docs"]]);
   assert.deepEqual(PUBLIC_NAV_GROUPS.map((group) => [group.label, group.links.map((link) => link.href)]), [
-    ["The review", ["/reviews/agent-action-security-review", "/how-it-works", "/review/sample-cases", "/review/request"]],
-    ["Explore", [ACADEMY_PUBLIC_HREF, "/chronicles", "/research", "/company", "/security"]],
+    ["Services", ["/catalog", "/reviews/agent-action-security-review", "/how-it-works", "/review/sample-cases", "/review/request"]],
+    ["Explore", [ACADEMY_PUBLIC_HREF, "/chronicles", "/company", "/security"]],
   ]);
   const destinations = PUBLIC_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href));
   for (const href of ["/early-access", "/reviews", "/pricing", "/check", "/about", "/verify", "/docs/assistant"]) {
@@ -21,17 +30,28 @@ test("primary navigation exposes the current review and exploration groups with 
   assert.match(navbar, /DesktopNavbarMenu/);
   assert.equal(PRIMARY_OFFER.name.en, "AI Agent Tools & Access Review");
   assert.match(navbar, /POLISH_PUBLIC_NAV\.cta\.label/);
-  assert.equal(POLISH_PUBLIC_NAV.cta.label, "Poproś o test przełamania");
+  assert.equal(POLISH_PUBLIC_NAV.cta.label, "Zapytaj o ocenę bezpieczeństwa");
   assert.equal(POLISH_PUBLIC_NAV.cta.href, "/pl/review/request");
+});
+
+test("service discovery links target the Academy public entrance with localized access guidance", () => {
+  for (const locale of ["en", "pl"] as const) {
+    assert.deepEqual(publicServiceLinks(locale, false), []);
+    assert.deepEqual(publicServiceLinks(locale, true).map((link) => link.href), [
+      "https://academy.witnessops.com/",
+    ]);
+  }
+  assert.match(publicServiceLinks("en", true)[0].description, /approved pilot place/);
+  assert.match(publicServiceLinks("pl", true)[0].label, /\(EN\)$/);
 });
 
 test("shared navigation preserves Polish destinations and labels English-only content", () => {
   assert.match(navbar, /POLISH_NAV_GROUPS/);
   assert.match(navbar, /href: POLISH_PUBLIC_NAV\.cta\.href/);
-  assert.deepEqual(POLISH_NAV_LINKS.map((link) => link.href), ["/pl/docs"]);
+  assert.deepEqual(POLISH_NAV_LINKS.map((link) => link.href), ["/research", "/pl/docs"]);
   assert.deepEqual(POLISH_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href)), [
-    "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases", "/pl/review/request",
-    ACADEMY_PUBLIC_HREF, "/chronicles", "/research", "/pl/company", "/pl/security",
+    "/pl/catalog", "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases", "/pl/review/request",
+    ACADEMY_PUBLIC_HREF, "/chronicles", "/pl/company", "/pl/security",
   ]);
   for (const group of POLISH_NAV_GROUPS) {
     for (const link of group.links) {
@@ -164,10 +184,10 @@ test("mobile menu is a viewport-bounded scrolling sheet with one primary action"
   assert.match(mobileNavbar, /labelClassName="inline-block -translate-y-px"/);
 });
 
-test("English public navigation uses Request a break test as the primary action", () => {
+test("English public navigation uses Request a security assessment as the primary action", () => {
   assert.doesNotMatch(navbar, /homepageNativeChrome/);
   assert.match(navbar, /getDesktopCtaClassName/);
-  assert.match(navbar, /label: "Request a break test",\s+href: "\/review\/request",\s+variant: "primary"/);
+  assert.match(navbar, /label: "Request a security assessment",\s+href: "\/review\/request",\s+variant: "primary"/);
   assert.doesNotMatch(navbar, /label: "Discuss a review"/);
   assert.doesNotMatch(navbar, /bg-text-primary text-surface-bg/);
   assert.doesNotMatch(navbar, /#2b2b25|#37372f/);
@@ -177,7 +197,7 @@ test("grouped navigation keeps the single primary review action", () => {
   const mobile = readFileSync(resolve(__dirname, "mobile-navbar-menu.tsx"), "utf-8");
   assert.match(mobile, /variant=\{\(cta.variant as/);
   assert.doesNotMatch(mobile, /rounded-md bg-text-primary/);
-  assert.match(navbar, /label: "Request a break test"/);
+  assert.match(navbar, /label: "Request a security assessment"/);
   assert.doesNotMatch(navbar, /label: "Discuss a review"/);
   assert.doesNotMatch(navbar, /label: "Start a free check"/);
 });

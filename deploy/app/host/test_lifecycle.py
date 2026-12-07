@@ -54,7 +54,7 @@ class Lifecycle(unittest.TestCase):
     def start_case(self, previous):
         temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
         calls=[]
-        with patch.object(m,'LOCK',temp.name+'/lock'),patch.object(m,'preflight'), \
+        with patch.object(m,'LOCK',temp.name+'/lock'),patch.object(m,'preflight',return_value=(False,False)), \
              patch.object(m,'inspect_expected',side_effect=[previous,None]), \
              patch.object(m,'podman_json',return_value=[previous]), \
              patch.object(m,'call',side_effect=lambda args,**kw:calls.append(args)), \
@@ -125,7 +125,7 @@ class Lifecycle(unittest.TestCase):
             calls=[]
             with patch.object(m,'CONFIG',self.runtime(extra)),patch.object(m,'podman_json',return_value=[{'Id':IMAGE}]), \
                  patch.object(m,'call',side_effect=lambda args,**kw:calls.append(args)):
-                self.assertIs(m.preflight(IMAGE),False)
+                self.assertEqual(m.preflight(IMAGE),(False,False))
             self.assertEqual(len(calls),2)
             self.assertNotIn('finalizer-readiness.py',' '.join(' '.join(item) for item in calls))
         args=m.run_args(IMAGE)
@@ -139,16 +139,58 @@ class Lifecycle(unittest.TestCase):
         with patch.object(m,'CONFIG',self.runtime('WITNESSOPS_FINALIZER_ENABLED=1\n')), \
              patch.object(m,'podman_json',return_value=[{'Id':IMAGE}]), \
              patch.object(m,'call',side_effect=lambda args,**kw:calls.append(args)):
-            self.assertIs(m.preflight(IMAGE),True)
+            self.assertEqual(m.preflight(IMAGE),(True,False))
         self.assertEqual(len(calls),3)
         self.assertIn('--mount=type=bind,source=/etc/witnessops-app/finalizer-key,destination=/run/witnessops-finalizer/key,ro=true',calls[2])
         self.assertIn('--network=none',calls[2])
         self.assertEqual(calls[2][-2:],['-I','/opt/witnessops/finalizer-readiness.py'])
 
+    def test_keycloak_primary_and_link_bridge_mount_one_fixed_private_keyring(self):
+        for auth in ('WITNESSOPS_APP_AUTH_PROVIDER=keycloak\n',
+                     'WITNESSOPS_APP_AUTH_PROVIDER=workos\nWITNESSOPS_KEYCLOAK_LINK_ENABLED=1\n'):
+            p=self.runtime(auth+f'WITNESSOPS_KEYCLOAK_TOKEN_KEYRING_FILE={m.KEYCLOAK_KEYRING_TARGET}\n')
+            keyring=p/m.KEYCLOAK_KEYRING_SOURCE
+            keyring.write_text('{"active":"one","keys":{"one":"'+('A'*43)+'="}}')
+            keyring.chmod(0o600)
+            calls=[]
+            with patch.object(m,'CONFIG',p),patch.object(m,'APP_UID',keyring.stat().st_uid), \
+                 patch.object(m,'podman_json',return_value=[{'Id':IMAGE}]), \
+                 patch.object(m,'call',side_effect=lambda args,**kw:calls.append(args)):
+                self.assertEqual(m.preflight(IMAGE),(False,True))
+            self.assertEqual(len(calls),3)
+            readiness=calls[2]
+            self.assertIn('--name',readiness)
+            self.assertEqual(readiness[readiness.index('--name')+1],m.NAME+'-keycloak-readiness')
+            self.assertIn(f'--mount=type=bind,source={keyring},destination={m.KEYCLOAK_KEYRING_TARGET},ro=true',readiness)
+            self.assertIn(f'--env=WITNESSOPS_KEYCLOAK_TOKEN_KEYRING_FILE={m.KEYCLOAK_KEYRING_TARGET}',readiness)
+            self.assertIn('--network=none',readiness)
+            self.assertEqual(readiness[-2:],[IMAGE,'/opt/witnessops/keycloak-keyring-readiness.mjs'])
+
+    def test_keycloak_keyring_target_and_source_fail_closed(self):
+        p=self.runtime('WITNESSOPS_APP_AUTH_PROVIDER=keycloak\nWITNESSOPS_KEYCLOAK_TOKEN_KEYRING_FILE=/wrong\n')
+        with patch.object(m,'CONFIG',p),patch.object(m,'podman_json',return_value=[{'Id':IMAGE}]), \
+             patch.object(m,'call',return_value=None):
+            with self.assertRaisesRegex(RuntimeError,'keyring target'):m.preflight(IMAGE)
+        (p/'runtime.env').write_text(
+            'DATABASE_URL=postgresql://fixture:placeholder@localhost/fixture?host=/var/run/postgresql\n'
+            f'WITNESSOPS_APP_AUTH_PROVIDER=keycloak\nWITNESSOPS_KEYCLOAK_TOKEN_KEYRING_FILE={m.KEYCLOAK_KEYRING_TARGET}\n')
+        with patch.object(m,'CONFIG',p),patch.object(m,'podman_json',return_value=[{'Id':IMAGE}]), \
+             patch.object(m,'call',return_value=None):
+            with self.assertRaises(FileNotFoundError):m.preflight(IMAGE)
+        keyring=p/m.KEYCLOAK_KEYRING_SOURCE;keyring.write_text('private');keyring.chmod(0o644)
+        with patch.object(m,'CONFIG',p),patch.object(m,'APP_UID',keyring.stat().st_uid), \
+             patch.object(m,'podman_json',return_value=[{'Id':IMAGE}]),patch.object(m,'call',return_value=None):
+            with self.assertRaisesRegex(RuntimeError,'keyring source'):m.preflight(IMAGE)
+
+    def test_keycloak_mount_is_absent_from_workos_rollback(self):
+        args=m.run_args(IMAGE,keycloak=False)
+        self.assertFalse(any(m.KEYCLOAK_KEYRING_SOURCE in arg for arg in args))
+        self.assertFalse(any('WITNESSOPS_KEYCLOAK_TOKEN_KEYRING_FILE=' in arg for arg in args))
+
     def test_start_follows_the_preflight_finalizer_gate(self):
         for enabled in (False,True):
             temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
-            with patch.object(m,'LOCK',temp.name+'/lock'),patch.object(m,'preflight',return_value=enabled), \
+            with patch.object(m,'LOCK',temp.name+'/lock'),patch.object(m,'preflight',return_value=(enabled,False)), \
                  patch.object(m,'inspect_expected',side_effect=[None,None]), \
                  patch.object(m.subprocess,'run',return_value=types.SimpleNamespace(returncode=0)) as run:
                 self.assertEqual(m.start(IMAGE),0)
@@ -157,6 +199,16 @@ class Lifecycle(unittest.TestCase):
             self.assertEqual(key in args,enabled)
             self.assertEqual(args[-1],IMAGE)
             self.assertIn('--cap-drop=all',args)
+
+    def test_start_follows_the_preflight_keycloak_gate(self):
+        for enabled in (False,True):
+            temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
+            with patch.object(m,'LOCK',temp.name+'/lock'),patch.object(m,'preflight',return_value=(False,enabled)), \
+                 patch.object(m,'inspect_expected',side_effect=[None,None]), \
+                 patch.object(m.subprocess,'run',return_value=types.SimpleNamespace(returncode=0)) as run:
+                self.assertEqual(m.start(IMAGE),0)
+            args=run.call_args.args[0]
+            self.assertEqual(any(m.KEYCLOAK_KEYRING_SOURCE in arg for arg in args),enabled)
 
     def candidate_dir(self):
         temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
@@ -212,7 +264,7 @@ class Lifecycle(unittest.TestCase):
             with patch.object(m,'CONFIG',path), \
                  patch.object(m,'podman_json',return_value=[{'Id':image}]), \
                  patch.object(m,'call',side_effect=lambda args,**kw:None),patch('sys.stdout',output):
-                self.assertIs(m.preflight(image),False)
+                self.assertEqual(m.preflight(image),(False,False))
             text=output.getvalue()
             self.assertIn('finalizer_disabled',text);self.assertNotIn('placeholder',text);self.assertNotIn('fixture:',text)
 
@@ -241,7 +293,7 @@ class Lifecycle(unittest.TestCase):
     def test_container_exit_78_is_not_the_mismatch_status(self):
         def run_start(code):
             temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
-            with patch.object(m,'LOCK',temp.name+'/lock'),patch.object(m,'preflight',return_value=False), \
+            with patch.object(m,'LOCK',temp.name+'/lock'),patch.object(m,'preflight',return_value=(False,False)), \
                  patch.object(m,'inspect_expected',side_effect=[None,None]), \
                  patch.object(m.subprocess,'run',return_value=types.SimpleNamespace(returncode=code)):
                 return m.start(IMAGE)
@@ -250,7 +302,7 @@ class Lifecycle(unittest.TestCase):
         self.assertNotEqual(1,m.MISMATCH_STATUS)
         temp=tempfile.TemporaryDirectory();self.addCleanup(temp.cleanup)
         output=io.StringIO()
-        with patch.object(m,'LOCK',temp.name+'/lock'),patch.object(m,'preflight',return_value=False), \
+        with patch.object(m,'LOCK',temp.name+'/lock'),patch.object(m,'preflight',return_value=(False,False)), \
              patch.object(m,'inspect_expected',side_effect=[None,None]), \
              patch.object(m.subprocess,'run',return_value=types.SimpleNamespace(returncode=78)), \
              patch.object(m.os,'geteuid',return_value=0),patch.object(m.sys,'argv',['lifecycle','start',IMAGE]), \

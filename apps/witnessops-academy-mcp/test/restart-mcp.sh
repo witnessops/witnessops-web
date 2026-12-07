@@ -11,6 +11,12 @@ fi
 # shellcheck disable=SC1090
 source "$ACADEMY_CI_ENV"
 
+# The disposable realm provisions both clients once. The legacy phase serves
+# only the full client. The pilot restart reads the Business client from the fixture.
+if [[ ${ACADEMY_ACCESS_POLICY:-} == session-only ]]; then
+  unset MCP_BUSINESS_CLIENT_ID
+fi
+
 mask_secret_file() {
   local value
   value=$(tr -d '\r' <"$1" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')

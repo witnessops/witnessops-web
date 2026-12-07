@@ -64,6 +64,12 @@ test('saved lessons appear only for a signed-in admitted account', () => {
   assert.match(page, /href="\/academy\/learn\/report-or-evidence"/);
   assert.match(page, /href="\/academy\/learn\/same-scope"/);
   assert.match(page, /These previews do not save your work/);
+  const completion = { completed_at: '2026-11-30T12:00:00Z' };
+  const completed = accountPage({ csrf_token: 'synthetic-csrf' }, { admitted: true, completion });
+  assert.match(completed, /class="btn" href="\/academy\/learn\/same-scope"/);
+  assert.match(completed, /Revisit Lesson 1: Report or evidence\?/);
+  assert.match(completed, /id="lesson-completion">Lesson 1 complete/);
+  assert.doesNotMatch(accountPage({ csrf_token: 'synthetic-csrf' }, { admitted: false, completion }), /href="\/academy\/learn\//);
 });
 
 test('account sign-out retains an incomplete identity logout warning and removes signed-in actions', async () => {
@@ -88,4 +94,8 @@ test('account sign-out retains an incomplete identity logout warning and removes
     assert.match(nodes.get('#account-status').textContent, /Identity sign-out is incomplete/);
     assert.equal(redirected, false);
   }
+});
+
+test('account page includes the Academy favicon', () => {
+  assert.match(accountPage(null), /<link rel="icon" type="image\/png" href="\/assets\/control-256.png">/);
 });
