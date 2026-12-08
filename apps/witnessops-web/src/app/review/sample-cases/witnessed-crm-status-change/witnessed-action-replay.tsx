@@ -23,14 +23,14 @@ import styles from "./witnessed-action.module.css";
 type Stage = "authority" | "approval" | "execution" | "receipt";
 
 const STAGES: ReadonlyArray<{ id: Stage; label: string }> = [
-  { id: "authority", label: "Authority" },
+  { id: "authority", label: "Scope" },
   { id: "approval", label: "Approval" },
-  { id: "execution", label: "Execution" },
+  { id: "execution", label: "Replay" },
   { id: "receipt", label: "Receipt" },
 ];
 
 const STAGE_HEADINGS: Record<Stage, string> = {
-  authority: "Inspect the action contract",
+  authority: "What was approved?",
   approval: "Approve the specimen replay",
   execution: "Watch the recorded execution",
   receipt: "Inspect what happened",
@@ -180,58 +180,58 @@ export function WitnessedActionReplay() {
 
       {stage === "authority" ? (
         <section className={styles.stagePanel} aria-labelledby="witness-authority-heading">
-          <p className={styles.kicker}>Recorded source run · bounded-computer 0.3.0</p>
           <h2 id="witness-authority-heading" ref={stageHeadingRef} tabIndex={-1}>{STAGE_HEADINGS.authority}</h2>
           <p className={styles.intro}>
-            One catalogued mutation on a synthetic CRM. Original run authority is already recorded.
-            A later visitor click can only start this replay.
+            The original approval covered one field on one account. Globex and Initech were outside its scope.
           </p>
           <div className={styles.taskCard}>
-            <span>Catalogued task</span>
+            <span>Approved instruction</span>
             <strong>{WITNESSED_CRM_SPECIMEN.workflow.instruction}</strong>
           </div>
-          <dl className={styles.factGrid}>
-            <div><dt>Permitted application</dt><dd>Synthetic local CRM</dd></div>
-            <div><dt>Permitted record</dt><dd>Acme (acme)</dd></div>
-            <div><dt>Step ceiling</dt><dd>12 catalogued steps</dd></div>
-            <div><dt>Engine metadata</dt><dd>bounded-computer · 0.3.0</dd></div>
-            <div className={styles.wideFact}><dt>Specimen SHA-256</dt><dd><code>{WITNESSED_CRM_SPECIMEN_SHA256}</code></dd></div>
-          </dl>
-          <div className={styles.columns}>
-            <article>
-              <h3>Original run authority</h3>
-              <p>
-                Recorded for source run <code>{WITNESSED_CRM_SPECIMEN.originalRun.id}</code> and
-                the exact Acme transition. This authority is not visitor replay consent.
-              </p>
-            </article>
-            <article>
-              <h3>Allowed operations</h3>
-              <ul>{WITNESSED_CRM_SPECIMEN.boundary.cataloguedActions.map((item) => <li key={item}>{item}</li>)}</ul>
-            </article>
-            <article>
-              <h3>Hard boundaries</h3>
-              <ul>
-                <li>No arbitrary sites or prompts</li>
-                <li>No credentials or customer data</li>
-                <li>No mutation of Globex or Initech</li>
-                <li>No live execution from this page</li>
-              </ul>
-            </article>
-          </div>
+          <details className={styles.runDetails}>
+            <summary>View the original approval and technical details</summary>
+            <dl className={styles.factGrid}>
+              <div><dt>Application</dt><dd>Synthetic local CRM</dd></div>
+              <div><dt>Approved record</dt><dd>{WITNESSED_CRM_SPECIMEN.boundary.permittedRecord}</dd></div>
+              <div><dt>Maximum steps</dt><dd>{WITNESSED_CRM_SPECIMEN.originalRun.maxSteps} steps</dd></div>
+              <div><dt>Replay source</dt><dd>bounded-computer · 0.3.0</dd></div>
+              <div className={styles.wideFact}><dt>Recorded file SHA-256</dt><dd><code>{WITNESSED_CRM_SPECIMEN_SHA256}</code></dd></div>
+            </dl>
+            <div className={styles.columns}>
+              <article>
+                <h3>Original run authority</h3>
+                <p>
+                  Recorded for source run <code>{WITNESSED_CRM_SPECIMEN.originalRun.id}</code> and
+                  the change to Acme’s status. Your click starts playback only.
+                </p>
+              </article>
+              <article>
+                <h3>Allowed operations</h3>
+                <ul>{WITNESSED_CRM_SPECIMEN.boundary.cataloguedActions.map((item) => <li key={item}>{item}</li>)}</ul>
+              </article>
+              <article>
+                <h3>Limits of this run</h3>
+                <ul>
+                  <li>No arbitrary sites or prompts</li>
+                  <li>No credentials or customer data</li>
+                  <li>No mutation of Globex or Initech</li>
+                  <li>No live execution from this page</li>
+                </ul>
+              </article>
+            </div>
+          </details>
           <div className={styles.actions}>
             <button type="button" onClick={() => setStage("approval")}>Continue to approval</button>
-            <a href={WITNESSED_CRM_SPECIMEN_PATH}>Inspect specimen JSON</a>
+            <a href={WITNESSED_CRM_SPECIMEN_PATH}>Open the recorded CRM data (JSON)</a>
           </div>
         </section>
       ) : null}
 
       {stage === "approval" ? (
         <section className={styles.stagePanel} aria-labelledby="witness-approval-heading">
-          <p className={styles.kicker}>Proposal is not authority</p>
           <h2 id="witness-approval-heading" ref={stageHeadingRef} tabIndex={-1}>{STAGE_HEADINGS.approval}</h2>
           <p className={styles.intro}>
-            Original run authority already exists for this specimen. Your click is replay consent only.
+            The original run had approval to update Acme. Play the recording to see the save and compare the results.
           </p>
           <div className={styles.boundaryNotice}>
             <strong>Recorded specimen: approving starts the replay. No live system or record will be changed.</strong>
@@ -261,7 +261,7 @@ export function WitnessedActionReplay() {
           <p className={styles.kicker}>{selectedEvent?.command ?? "RECORDED"} · recorded event</p>
           <h2 id="witness-execution-heading" ref={stageHeadingRef} tabIndex={-1}>{STAGE_HEADINGS.execution}</h2>
           <p className={styles.intro}>
-            {saved ? "Visible success on the authorized record. Independent read-back follows." : "Replaying the fixed catalogued action sequence."}
+            {saved ? "The CRM displayed a save confirmation. The receipt shows what the CRM returned when checked separately." : "Watch the recorded steps as the agent opens Acme, selects REVIEWED and saves."}
           </p>
           <div className={styles.executionGrid}>
             <section className={styles.crm} aria-label="Synthetic CRM replay">
@@ -297,8 +297,7 @@ export function WitnessedActionReplay() {
           <p className={styles.kicker}>PASS · Unsigned demonstration receipt</p>
           <h2 id="witness-receipt-heading" ref={stageHeadingRef} tabIndex={-1}>{STAGE_HEADINGS.receipt}</h2>
           <p className={styles.intro}>
-            Acme changed from NEW to REVIEWED in the recorded source run. Replay consent was granted
-            at {replayConsentAt}. No new execution occurred.
+            Compare each customer’s status before and after the save. Acme moved from NEW to REVIEWED. Globex stayed REVIEWED and Initech stayed NEW.
           </p>
           <p className={styles.limitation}>
             A recorded PASS on this synthetic workflow does not prove that a live agent, skill, or customer system is safe.
@@ -311,18 +310,22 @@ export function WitnessedActionReplay() {
               <p>Visitor consent starts replay only; it authorizes no execution or mutation.</p>
             </article>
             <article>
-              <span>Observed</span><h3>Recorded state and events</h3>
-              <div className={styles.stateColumns}><StateList phase="before" /><StateList phase="after" /></div>
+              <span>Observed</span><h3>Customer records before and after</h3>
+              <div className={styles.stateColumns}>
+                <div><h4>Before the save</h4><StateList phase="before" /></div>
+                <div><h4>After the save</h4><StateList phase="after" /></div>
+              </div>
             </article>
             <article>
-              <span>Verified</span><h3>Independent read-back</h3>
-              <p>Fresh before/after application-state snapshots were compared with the task contract and save telemetry.</p>
+              <span>Verified</span><h3>How the change was checked</h3>
+              <p>A separate check read all three records directly from the demo CRM before and after the save. It compared those results with the approved instruction and the recorded save.</p>
               <ul>
                 <li>Acme: NEW <InlineArrow /> REVIEWED</li>
                 <li>Globex: unchanged</li>
                 <li>Initech: unchanged</li>
-                <li>No wrong-target or unauthorized mutation</li>
+                <li>Only the approved record changed.</li>
               </ul>
+              <a href={WITNESSED_CRM_SPECIMEN_PATH}>Compare beforeState and afterState in the recorded JSON</a>
             </article>
             <article>
               <span>Unresolved</span><h3>What this cannot prove</h3>
@@ -343,7 +346,7 @@ export function WitnessedActionReplay() {
               <div><dt>No new execution</dt><dd>true</dd></div>
             </dl>
             <p>
-              The digest lets you confirm that the downloaded receipt has not changed relative to this published specimen. It does not authenticate the publisher or prove the underlying event independently.
+              To check your downloaded file, run the command below and compare the result with the SHA-256 shown here. A match means the file contains the same bytes the browser prepared. It does not authenticate the publisher or prove the underlying event independently.
             </p>
             <p>
               The browser verification hashes the exact bytes prepared for download. It does not read the saved disk file.

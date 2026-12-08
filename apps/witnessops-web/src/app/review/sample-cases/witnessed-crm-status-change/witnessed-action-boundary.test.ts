@@ -9,7 +9,7 @@ const replay = readFileSync(resolve(import.meta.dirname, "witnessed-action-repla
 const styles = readFileSync(resolve(import.meta.dirname, "witnessed-action.module.css"), "utf8");
 
 test("public route is explicitly a recorded synthetic replay", () => {
-  assert.match(page, /Recorded specimen\. Demo\. Synthetic data\. This is a replay of one completed run, not live computer use\./);
+  assert.match(page, /This demo replays a completed run with fictional customers\. Playing it makes no changes to any CRM\./);
   assert.match(replay, /Recorded specimen: approving starts the replay\. No live system or record will be changed\./);
   assert.match(replay, /Approve scope and replay/);
   assert.match(replay, /Original run authority/);
