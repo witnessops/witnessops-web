@@ -28,7 +28,7 @@ for old, new in [
     ('"/data/private-books"', f'"{books}"'),
     ('"/data/playbook-access"', f'"{state}"'),
     ('"/proc/self/mountinfo"', f'"{mounts}"'),
-    ("c3dc327369ff6bd95012285f407a80e58f55d2b7f2ad2fec32ba81b3b78250bc", hashlib.sha256(pdf.read_bytes()).hexdigest()),
+    ("4c1b66a9dafbbab8a7bcbec37d5525444184c1b1440d7c8bbfb6690a37c1983e", hashlib.sha256(pdf.read_bytes()).hexdigest()),
 ]:
     if code.count(old) != 1:
         raise ValueError("fixture source contract changed")

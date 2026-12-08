@@ -6,7 +6,7 @@ import { join } from "node:path";
 const bookMount = "/data/private-books";
 const stateMount = "/data/playbook-access";
 const pdfPath = bookMount + "/sovereign-human-playbook/volume-i-first-edition/reader.pdf";
-const pdfDigest = "c3dc327369ff6bd95012285f407a80e58f55d2b7f2ad2fec32ba81b3b78250bc";
+const pdfDigest = "4c1b66a9dafbbab8a7bcbec37d5525444184c1b1440d7c8bbfb6690a37c1983e";
 
 function unavailable(): never {
   throw new Error("Playbook storage unavailable");
