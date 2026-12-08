@@ -12,7 +12,7 @@ web = root / "web"
 subprocess.run(["git", "clone", "--quiet", "--local", "--single-branch", str(source), str(web)], check=True)
 books = root / "private-books"
 state = root / "playbook-access"
-pdf = books / "sovereign-human-playbook/volume-i-first-edition/reader.pdf"
+pdf = books / "sovereign-human-playbook/volume-i-first-edition-v7b-70686546/reader.pdf"
 pdf.parent.mkdir(parents=True)
 shutil.copyfile(source / "tests/playbook/sample.pdf", pdf)
 state.mkdir(mode=0o700)
@@ -28,7 +28,7 @@ for old, new in [
     ('"/data/private-books"', f'"{books}"'),
     ('"/data/playbook-access"', f'"{state}"'),
     ('"/proc/self/mountinfo"', f'"{mounts}"'),
-    ("4c1b66a9dafbbab8a7bcbec37d5525444184c1b1440d7c8bbfb6690a37c1983e", hashlib.sha256(pdf.read_bytes()).hexdigest()),
+    ("706865464a858a5a9ba5af2aa23521a0f6b1415270a9b8c1bf14538f584895bc", hashlib.sha256(pdf.read_bytes()).hexdigest()),
 ]:
     if code.count(old) != 1:
         raise ValueError("fixture source contract changed")

@@ -32,7 +32,7 @@ export function SimpleHomepage({ locale = "en" }: { locale?: BuyerLocale }) {
             <Link key={service.id} className={styles.bookAssessment} href={buyerServiceRequestHref(locale, service)} data-ui-proof-id="homepage-hero-primary-cta">{text.cta}</Link>
           ))}
         </div>
-        <Image src="/images/playbook-cover-first-edition-r2.png" alt="" width={720} height={1080} priority />
+        <Image src="/images/playbook-cover-v7b-decf4f59.png" alt="" width={1080} height={1620} priority />
       </div>
     </section>
     <section className={styles.hero} data-ui-proof-id="homepage-hero" aria-labelledby="home-hero-heading">
