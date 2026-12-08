@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { PlaybookGate } from "./playbook-gate";
 import Link from "next/link";
 import { ContactForm } from "@/app/(marketing)/contact/contact-form";
 import { BUYER_SERVICES, buyerServiceRequestHref, type BuyerLocale } from "@/lib/buyer-services";
@@ -9,13 +11,30 @@ import { HeroActionVisual } from "./hero-action-visual";
 import styles from "./simple-homepage.module.css";
 
 /**
- * Five sections, each answering one question (Design 2026-11-13):
- * hero, four ways, what you get, how it works, enquiry.
+ * The Playbook opens the page, followed by the five assessment sections.
  */
 export function SimpleHomepage({ locale = "en" }: { locale?: BuyerLocale }) {
   const text = HOMEPAGE_CUT_COPY[locale];
   const services = publicPaidReviews(BUYER_SERVICES).filter((service) => service.id === PUBLIC_AGENT_ACTION_REVIEW_ID);
   return <main id="main-content" tabIndex={-1} className={styles.page} data-page="home" data-home-direction="agents-act" data-home-cut="5s-20261113">
+    <section className={styles.book} aria-labelledby="book-heading">
+      <div className={styles.bookFrame}>
+        <div>
+          <div className={styles.bookHeading}>
+            <p className={styles.bookEdition}>WitnessOps · {locale === "pl" ? "Tom I · Wydanie pierwsze" : "Volume I · First Edition"}</p>
+            <h2 id="book-heading" lang="en">Sovereign Human Playbook</h2>
+          </div>
+          <p className={styles.bookDesktopIntro}>{locale === "pl" ? "18 rozdziałów o planowaniu testów i ocenie dowodów. PDF w języku angielskim." : "Eighteen chapters on scoping tests, weighing evidence and writing findings."}</p>
+          <p className={styles.bookDesktopIntro}>{locale === "pl" ? "Podaj adres e-mail i wpisz otrzymany kod w tej przeglądarce, aby pobrać PDF." : "Enter your email, then use the code in this browser to unlock the PDF."}</p>
+          <p className={styles.bookMobileIntro}>{locale === "pl" ? "Odbierz kod e-mailem i wpisz go tutaj, aby pobrać angielski PDF." : "Get a code by email and enter it here to download the PDF."}</p>
+          <PlaybookGate polish={locale === "pl"} />
+          {services.map(service => (
+            <Link key={service.id} className={styles.bookAssessment} href={buyerServiceRequestHref(locale, service)} data-ui-proof-id="homepage-hero-primary-cta">{text.cta}</Link>
+          ))}
+        </div>
+        <Image src="/images/playbook-cover-first-edition-r2.png" alt="" width={720} height={1080} priority />
+      </div>
+    </section>
     <section className={styles.hero} data-ui-proof-id="homepage-hero" aria-labelledby="home-hero-heading">
       {process.env.NEXT_PUBLIC_BRAND_WATERMARK === "1" ? (
         <div className={styles.watermark} aria-hidden="true">
@@ -44,7 +63,7 @@ export function SimpleHomepage({ locale = "en" }: { locale?: BuyerLocale }) {
             <div>
               <div className={styles.actions}>
                 {services.map((service) => (
-                  <Link key={service.id} className={styles.primary} href={buyerServiceRequestHref(locale, service)} data-ui-proof-id="homepage-hero-primary-cta">{text.cta}</Link>
+                  <Link key={service.id} className={styles.primary} href={buyerServiceRequestHref(locale, service)}>{text.cta}</Link>
                 ))}
               </div>
               <Link className={styles.exampleLink} href={text.exampleHref} data-ui-proof-id="homepage-sample-review-cta">{text.exampleLabel}</Link>

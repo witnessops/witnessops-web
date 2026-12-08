@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const scenarios = [
+  { path: "/", locale: "en", width: 390, height: 844 },
   { path: "/pl", locale: "pl", width: 1440, height: 900 },
   { path: "/pl", locale: "pl", width: 390, height: 844 },
   { path: "/review/request", locale: "en", width: 1440, height: 1100 },
@@ -60,7 +61,7 @@ test("review request routes remain responsive, accessible, and usable", async ({
       viewport.clientWidth + 1,
     );
 
-    const form = page.locator("main form");
+    const form = page.locator(scenario.path === "/" || scenario.path === "/pl" ? "#enquiry form" : "main form");
     await expect(form).toBeVisible();
     await expect(form).toHaveAttribute("method", "post");
     await expect(form).toHaveAttribute("action", "/api/review/request");
@@ -155,8 +156,8 @@ test("review request routes remain responsive, accessible, and usable", async ({
       : "Enter your email code";
     const verificationTitle = page.getByRole("heading", { name: verificationHeading });
     await expect(verificationTitle).toBeVisible();
-    await expect(page.locator("main form")).toHaveAttribute("method", "post");
-    await expect(page.locator("main form")).toHaveAttribute("action", "/api/verify-token");
+    await expect(form).toHaveAttribute("method", "post");
+    await expect(form).toHaveAttribute("action", "/api/verify-token");
     await expect(verificationTitle).toBeFocused();
     await expect(verificationTitle).toBeInViewport();
     const verificationPosition = await verificationTitle.evaluate((element) => {
@@ -176,11 +177,11 @@ test("review request routes remain responsive, accessible, and usable", async ({
       verificationPosition.viewportHeight,
     );
     await expect(page.locator("#verification-code")).toBeInViewport();
-    const confirmButton = page.locator('main form button[type="submit"]');
+    const confirmButton = form.locator('button[type="submit"]');
     await expect(confirmButton).toBeDisabled();
     const confirmationBox = await confirmButton.boundingBox();
     expect(confirmationBox?.height, `${scenario.path} confirmation target height`).toBeGreaterThanOrEqual(44);
-    await page.locator('main form input[type="checkbox"]').check();
+    await form.locator('input[type="checkbox"]').check();
     await expect(confirmButton).toBeEnabled();
 
     expect(consoleErrors).toEqual([]);

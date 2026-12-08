@@ -233,3 +233,26 @@
 @media (max-width: 480px) {
   .page[data-home-cut] .split .actions, .page[data-home-cut] .split .actions a { width: 100%; }
 }
+
+.page .book { background: #f5f1e8; color: #24231f; padding: clamp(2rem, 5vw, 5rem) 0; }
+.bookFrame { width: min(100% - 3rem, 64rem); margin: auto; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(10rem, 30%); gap: clamp(2rem, 6vw, 6rem); }
+.page .book h2 { color: #161613; font: 500 clamp(2.6rem, 6vw, 5rem)/1 Georgia, serif; margin: .5rem 0 1rem; }
+.page .book p { color: #403c34; margin-bottom: .5rem; }
+.page .bookEdition { color: #655335; font-family: monospace; }
+.bookFrame img { width: 100%; height: auto; box-shadow: .4rem .8rem 1.6rem #28251d33; }
+.book button { color: #f5f1e8; background: #23231f; }
+.book :focus-visible { outline: 3px solid #735b28; outline-offset: 3px; }
+.page .book form p:last-child { font-size: var(--type-small-size); line-height: var(--type-small-lh); margin: 0; }
+.bookAssessment { display: inline-flex; align-items: center; min-height: 44px; margin-top: .25rem; color: #24231f; text-decoration: underline; text-underline-offset: .2em; }
+.bookMobileIntro { display: none; }
+@media (max-width: 640px) {
+  .bookDesktopIntro { display: none; }
+  .bookMobileIntro { display: block; }
+  .bookHeading { min-height: 6rem; }
+  .page .book { padding-block: 1rem 1.25rem; }
+  .page .book h2 { margin: .25rem 0 .75rem; }
+  .bookFrame form { margin-top: .75rem; gap: .5rem; }
+  .bookFrame { display: block; position: relative; }
+  .bookFrame img { width: 3.5rem; position: absolute; top: 0; right: 0; }
+  .page .book h2, .page .bookEdition { max-width: calc(100% - 4.25rem); }
+}

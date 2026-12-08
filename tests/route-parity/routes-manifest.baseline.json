@@ -606,6 +606,18 @@
       "namedRegex": "^/articles/when\\-civilization\\-can\\-no\\-longer\\-understand\\-itself(?:/)?$"
     },
     {
+      "page": "/books/sovereign-human-playbook/access",
+      "regex": "^/books/sovereign\\-human\\-playbook/access(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/books/sovereign\\-human\\-playbook/access(?:/)?$"
+    },
+    {
+      "page": "/books/sovereign-human-playbook/download",
+      "regex": "^/books/sovereign\\-human\\-playbook/download(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/books/sovereign\\-human\\-playbook/download(?:/)?$"
+    },
+    {
       "page": "/catalog",
       "regex": "^/catalog(?:/)?$",
       "routeKeys": {},
