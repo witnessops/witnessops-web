@@ -4,7 +4,7 @@
 
 The infrastructure owner must verify the attached encrypted data volume, its filesystem UUID, expected host mountpoint, and distinct device from the system volume. Use a single application writer on the node holding that disk. Record the volume identity privately. Ensure the node and pod start only after that filesystem is mounted. On the underlying system disk the two source directories must be absent. Container mount records can confirm a shared block device and directory bind roots. Only the host and cloud preflight establish encryption and volume provenance.
 
-Pre-create these directories at the **filesystem root** of the encrypted ext4 or XFS disk. Preserve the filesystem-relative names when selecting Kubernetes host paths. The container runs as UID/GID 1001. Under private-books, place a root-owned read-only .playbook-disk-id containing the verified lowercase filesystem UUID. The expected draft is sovereign-human-playbook/v0.5/interior-draft.pdf with SHA-256 `9fc55930ee63bc204eab5af327b2c6d166ffd39d5879f905e6dc87eed6589305`. Provision it through authorized private custody. Give the app read/traverse permission. Under playbook-access, pre-create an empty access.sqlite for a new installation. The app owns the directory (0700) and database (0600). Existing live state must survive ordinary image replacement. Do not truncate it.
+Pre-create these directories at the **filesystem root** of the encrypted ext4 or XFS disk. Preserve the filesystem-relative names when selecting Kubernetes host paths. The container runs as UID/GID 1001. Under private-books, place a root-owned read-only .playbook-disk-id containing the verified lowercase filesystem UUID. The expected First Edition PDF is sovereign-human-playbook/volume-i-first-edition/reader.pdf with SHA-256 `c3dc327369ff6bd95012285f407a80e58f55d2b7f2ad2fec32ba81b3b78250bc`. Provision it through authorized private custody. Give the app read/traverse permission. Under playbook-access, pre-create an empty access.sqlite for a new installation. The app owns the directory (0700) and database (0600). Existing live state must survive ordinary image replacement. Do not truncate it.
 
 This fragment illustrates a future pod spec. Replace the illustrative host mountpoint and UUID with owner-verified values. Apply it separately to each intended deployment, using isolated staging state and a synthetic artifact for offline acceptance.
 
@@ -24,7 +24,7 @@ containers:
       - {name: private-books, mountPath: /data/private-books, readOnly: true}
       - {name: playbook-access, mountPath: /data/playbook-access, readOnly: false}
     env:
-      - {name: PLAYBOOK_PRIVATE_PDF, value: /data/private-books/sovereign-human-playbook/v0.5/interior-draft.pdf}
+      - {name: PLAYBOOK_PRIVATE_PDF, value: /data/private-books/sovereign-human-playbook/volume-i-first-edition/reader.pdf}
       - {name: PLAYBOOK_STATE_DIR, value: /data/playbook-access}
       - {name: PLAYBOOK_DISK_ID, value: "<verified filesystem UUID>"}
 ```

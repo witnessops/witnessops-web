@@ -48,8 +48,8 @@ export function PlaybookGate({ polish = false }: { polish?: boolean }) {
     } finally { setBusy(false); }
   }
   if (verified) return <div className="mt-4">
-    <p role="status">{polish ? "Adres potwierdzony. PDF jest gotowy do pobrania." : "Email verified. Your draft PDF is ready."}</p>
-    <a className="inline-flex min-h-11 items-center underline" href={PLAYBOOK_ROUTE + "/download"}>{polish ? "Pobierz roboczy PDF" : "Download draft PDF"}</a>
+    <p role="status">{polish ? "Adres potwierdzony. PDF jest gotowy do pobrania." : "Email verified. Your PDF is ready."}</p>
+    <a className="inline-flex min-h-11 items-center underline" href={PLAYBOOK_ROUTE + "/download"}>{polish ? "Pobierz PDF" : "Download PDF"}</a>
   </div>;
   return <form onSubmit={submit} className="mt-4 grid max-w-md gap-3">
     {sent && <p role="status">{delivery === "local"

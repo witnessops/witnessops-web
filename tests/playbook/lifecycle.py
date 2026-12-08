@@ -16,7 +16,7 @@ from contextlib import contextmanager
 source = Path(__file__).resolve().parents[2]
 root = Path(sys.argv[1]).resolve()
 assert root.parent == Path("/tmp") and root.name.startswith("playbook-fixture-")
-pdf = root / "private-books/sovereign-human-playbook/v0.5/interior-draft.pdf"
+pdf = root / "private-books/sovereign-human-playbook/volume-i-first-edition/reader.pdf"
 db = root / "playbook-access/access.sqlite"
 sample = (source / "tests/playbook/sample.pdf").read_bytes()
 assert pdf.read_bytes() == sample and db.exists()

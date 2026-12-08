@@ -50,7 +50,7 @@ for (const locale of ["en", "pl"]) {
       }
       await codeField.fill(code);
       await codeField.press("Enter");
-      const link = feature.getByRole("link", { name: pl ? "Pobierz roboczy PDF" : "Download draft PDF" });
+      const link = feature.getByRole("link", { name: pl ? "Pobierz PDF" : "Download PDF" });
       await expect(link).toBeVisible();
       const downloaded = page.waitForEvent("download");
       await link.click();
@@ -103,7 +103,7 @@ test("expired code and resend recover in the requesting browser", async ({ page,
   if (!issuedCookie) throw new Error("Missing replacement challenge");
   await form.getByLabel("Email code").fill(next);
   await form.getByRole("button", { name: "Verify and get the book" }).click();
-  await expect(form.getByRole("link", { name: "Download draft PDF" })).toBeVisible();
+  await expect(form.getByRole("link", { name: "Download PDF" })).toBeVisible();
   const replay = await request.post(root + "/access", {
     headers: { "X-Playbook-Request": "1", Cookie: issuedCookie.name + "=" + issuedCookie.value },
     form: { code: next },

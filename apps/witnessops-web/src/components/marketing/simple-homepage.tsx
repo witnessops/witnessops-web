@@ -21,18 +21,18 @@ export function SimpleHomepage({ locale = "en" }: { locale?: BuyerLocale }) {
       <div className={styles.bookFrame}>
         <div>
           <div className={styles.bookHeading}>
-            <p className={styles.bookEdition}>WitnessOps · v0.5 · {locale === "pl" ? "Wersja robocza" : "Draft edition"}</p>
+            <p className={styles.bookEdition}>WitnessOps · {locale === "pl" ? "Tom I · Wydanie pierwsze" : "Volume I · First Edition"}</p>
             <h2 id="book-heading" lang="en">Sovereign Human Playbook</h2>
           </div>
           <p className={styles.bookDesktopIntro}>{locale === "pl" ? "18 rozdziałów o planowaniu testów i ocenie dowodów. PDF w języku angielskim." : "Eighteen chapters on scoping tests, weighing evidence and writing findings."}</p>
-          <p className={styles.bookDesktopIntro}>{locale === "pl" ? "Podaj adres e-mail i wpisz otrzymany kod w tej przeglądarce, aby pobrać PDF." : "Enter your email, then use the code in this browser to unlock the draft PDF."}</p>
-          <p className={styles.bookMobileIntro}>{locale === "pl" ? "Odbierz kod e-mailem i wpisz go tutaj, aby pobrać angielski PDF." : "Get a code by email and enter it here to download the draft PDF."}</p>
+          <p className={styles.bookDesktopIntro}>{locale === "pl" ? "Podaj adres e-mail i wpisz otrzymany kod w tej przeglądarce, aby pobrać PDF." : "Enter your email, then use the code in this browser to unlock the PDF."}</p>
+          <p className={styles.bookMobileIntro}>{locale === "pl" ? "Odbierz kod e-mailem i wpisz go tutaj, aby pobrać angielski PDF." : "Get a code by email and enter it here to download the PDF."}</p>
           <PlaybookGate polish={locale === "pl"} />
           {services.map(service => (
             <Link key={service.id} className={styles.bookAssessment} href={buyerServiceRequestHref(locale, service)} data-ui-proof-id="homepage-hero-primary-cta">{text.cta}</Link>
           ))}
         </div>
-        <Image src="/images/playbook-cover-draft.png" alt="" width={400} height={640} priority />
+        <Image src="/images/playbook-cover-first-edition.png" alt="" width={400} height={640} priority />
       </div>
     </section>
     <section className={styles.hero} data-ui-proof-id="homepage-hero" aria-labelledby="home-hero-heading">
