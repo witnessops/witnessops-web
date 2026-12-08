@@ -18,6 +18,7 @@ import { previewInvitation, redeemInvitation, hasApprovedFreeGrant } from './pil
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import * as oidc from 'openid-client';
+import { academyIdentityIssuer } from './identity-issuer.mjs';
 import { clientAddress } from './client-address.mjs';
 import { createSessionTokenCodec, assertTokenStorageReady } from './session-tokens.mjs';
 import { readSessionTokenKeyring } from './token-keyring-file.mjs';
@@ -398,14 +399,16 @@ async function handle(req, res) {
     if (!registrationClaimsAccepted(pa, claims)) {
       return send(res, 400, browserErrorBody(req, 'email_verification_required'));
     }
+    const identityIssuer = academyIdentityIssuer(ISSUER, claims.iss);
+    if (!identityIssuer) return send(res, 400, browserErrorBody(req, 'login_failed'));
     // Identity rows are immutable for the runtime role (no UPDATE grant): insert-if-absent, then read.
     await pool.query(
       'INSERT INTO academy_identities(issuer, subject) VALUES ($1,$2) ON CONFLICT (issuer, subject) DO NOTHING',
-      [claims.iss, claims.sub],
+      [identityIssuer, claims.sub],
     );
     const { rows } = await pool.query(
       'SELECT id FROM academy_identities WHERE issuer = $1 AND subject = $2',
-      [claims.iss, claims.sub],
+      [identityIssuer, claims.sub],
     );
     if (!rows[0]) {
       log({ ev: 'callback_failed', err: 'identity' });
