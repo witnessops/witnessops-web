@@ -65,26 +65,43 @@ for (const viewport of [{ width: 320, height: 740 }, { width: 390, height: 844 }
     await page.setViewportSize(viewport);
     await page.goto("/");
     const toggle = page.getByRole("button", { name: "Open primary navigation" });
-    await toggle.click();
     const menu = page.locator("#witnessops-mobile-menu");
+    await expect(menu).toHaveAttribute("inert", "");
+    await toggle.click();
+    await expect(menu).not.toHaveAttribute("inert", "");
+    await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
+    await expect(menu.locator("[data-mobile-account-actions] a").first()).toBeFocused();
+    for (const { name, href } of [{ name: /WitnessOps Academy/, href: "https://academy.witnessops.com/" }, { name: /The Playbook/, href: "/#book-heading" }]) {
+      const link = menu.getByRole("link", { name });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link.locator("span").first()).toHaveCSS("font-size", "16px");
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(56);
+    }
+    for (const row of await menu.locator(":scope > div > a, :scope > div > div > button").all()) {
+      if (!(await row.isVisible())) continue;
+      await expect(row).toHaveCSS("font-size", "16px");
+      expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(56);
+    }
     const review = menu.getByRole("button", { name: "Services", exact: true });
     const explore = menu.getByRole("button", { name: "Explore", exact: true });
     await expect(review).toHaveAttribute("aria-expanded", "false");
     await explore.click();
     const explorePanel = await controlledPanel(page, explore);
     await expect(explorePanel).toBeVisible();
-    await expect(explorePanel.getByRole("link", { name: /WitnessOps Academy/ })).toHaveAttribute("href", "https://academy.witnessops.com/");
+    await expect(explorePanel.getByRole("link", { name: /WitnessOps Academy/ })).toHaveCount(0);
     await expect(explorePanel.getByRole("link", { name: /WitnessOps Community/ })).toHaveCount(0);
     await review.click();
     await expect(explorePanel).toBeHidden();
     const reviewPanel = await controlledPanel(page, review);
     await expect(reviewPanel.getByRole("link", { name: /How it works/ })).toBeVisible();
-    const last = menu.locator("[data-mobile-language-link]");
-    await last.focus();
+    const login = menu.locator("[data-mobile-login]");
+    await (await login.count() ? login : menu.locator("[data-mobile-language-link]")).focus();
     await page.keyboard.press("Tab");
     await expect(menu.locator("[data-mobile-account-actions] a").first()).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Open primary navigation" })).toBeFocused();
+    await expect(menu).toHaveAttribute("inert", "");
     await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
     await toggle.click();
     await menu.getByRole("button", { name: "Explore", exact: true }).click();
@@ -100,6 +117,8 @@ test("Polish mobile groups use Polish destinations and label English content", a
   await page.goto("/pl");
   await page.getByRole("button", { name: "Otwórz główną nawigację" }).click();
   const menu = page.locator("#witnessops-mobile-menu");
+  await expect(menu.getByRole("link", { name: /WitnessOps Academy \(EN\)/ })).toBeVisible();
+  await expect(menu.getByRole("link", { name: /The Playbook/ })).toHaveAttribute("href", "/pl#book-heading");
   await menu.getByRole("button", { name: "Usługi", exact: true }).click();
   await expect(menu.getByRole("link", { name: /Red teaming agentów AI/ })).toHaveAttribute("href", "/pl/reviews/agent-action-security-review");
   await menu.getByRole("button", { name: "Odkrywaj", exact: true }).click();

@@ -7,6 +7,21 @@ export type PublicNavGroup = {
 
 export const ACADEMY_PUBLIC_HREF = "https://academy.witnessops.com/";
 
+/**
+ * The Playbook row points at the home-page Playbook section (`#book-heading`) until the dedicated
+ * /books/sovereign-human-playbook page exists on main (witnessops-web #624). Switch these two hrefs then.
+ */
+export const MOBILE_EDUCATION_LINKS = {
+  en: [
+    { label: "WitnessOps Academy", href: ACADEMY_PUBLIC_HREF, description: "Explore practical lessons in AI security." },
+    { label: "The Playbook", href: "/#book-heading", description: "Explore ideas for working with AI." },
+  ],
+  pl: [
+    { label: "WitnessOps Academy (EN)", href: ACADEMY_PUBLIC_HREF, description: "Poznaj praktyczne lekcje o bezpieczeństwie AI." },
+    { label: "The Playbook", href: "/pl#book-heading", description: "Poznaj idee dotyczące pracy z AI." },
+  ],
+} as const;
+
 /** Controls links to the public entry pages. Each service manages its own admission. */
 export const PUBLIC_SERVICE_DISCOVERY_ENABLED = true;
 
