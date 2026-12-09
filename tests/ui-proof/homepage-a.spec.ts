@@ -7,13 +7,13 @@ const locales = [
     locale: "en", prefix: "", name: "AI Agent Red Teaming", searchLanguage: /AI Agent Security Testing/i,
     headline: "AI Agent Red Teaming for agents that take real-world actions.",
     primary: "Request a security assessment", example: "View an example record",
-    price: /€2,500/, authority: /written authori[sz]ation|written authority/i,
+    price: /Scope and fee are agreed in writing/, authority: /written authori[sz]ation|written authority/i,
   },
   {
     locale: "pl", prefix: "/pl", name: "Red teaming agentów AI", searchLanguage: /testy bezpieczeństwa agentów AI/i,
     headline: "Red teaming agentów AI, które mogą zmieniać dane, pieniądze lub dostęp.",
     primary: "Zapytaj o ocenę bezpieczeństwa", example: "Zobacz przykładową dokumentację",
-    price: /(?:€2[\s\u00a0]500|2[\s\u00a0]500[\s\u00a0]?(?:€|EUR))/, authority: /pisemn(?:ej|ego|e|ą) (?:zgod|upoważnieni)/i,
+    price: /Zakres i wynagrodzenie uzgadniamy pisemnie/, authority: /pisemn(?:ej|ego|e|ą) (?:zgod|upoważnieni)/i,
   },
 ] as const;
 

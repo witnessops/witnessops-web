@@ -16,7 +16,6 @@ export const AGENT_ENGINEERING_OFFERS = [
       pl: "Ocena istniejącego agenta lub planowanej automatyzacji. Otrzymasz architekturę, granice bezpieczeństwa i plan wdrożenia.",
     },
     timing: { en: "1–2 working days", pl: "1–2 dni robocze" },
-    price: "€750",
   },
   {
     id: "ai-agent-implementation-sprint",
@@ -29,7 +28,6 @@ export const AGENT_ENGINEERING_OFFERS = [
       en: "5 working days · proposed scope",
       pl: "5 dni roboczych · proponowany zakres",
     },
-    price: "€1,500",
   },
   {
     id: "ai-agent-infrastructure",
@@ -39,14 +37,12 @@ export const AGENT_ENGINEERING_OFFERS = [
       pl: "Wdrożenie infrastruktury wykonawczej agentów z określonymi granicami działania, integracji MCP, tożsamości, uprawnień i monitoringu operacyjnego.",
     },
     timing: { en: "Individually scoped", pl: "Zakres ustalany indywidualnie" },
-    price: "€5,000+",
   },
 ] as const satisfies readonly {
   id: string;
   name: string;
   description: Record<BuyerLocale, string>;
   timing: Record<BuyerLocale, string>;
-  price: string;
 }[];
 
 export type AgentEngineeringOffer = (typeof AGENT_ENGINEERING_OFFERS)[number];

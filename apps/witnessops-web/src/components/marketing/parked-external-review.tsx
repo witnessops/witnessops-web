@@ -12,7 +12,6 @@ export function ParkedExternalReview({ locale }: { locale: BuyerLocale }) {
   const reviewHref = polish
     ? "/pl/reviews/agent-action-security-review"
     : "/reviews/agent-action-security-review";
-  const price = PUBLIC_AGENT_ACTION_OFFER.price[locale];
 
   return (
     <main
@@ -37,8 +36,8 @@ export function ParkedExternalReview({ locale }: { locale: BuyerLocale }) {
       </p>
       <p className="mt-4 leading-7 text-text-secondary">
         {polish
-          ? `${PUBLIC_AGENT_ACTION_OFFER.name.pl} to odrębna usługa. Stała cena ${price} obejmuje jedno działanie w jednym uzgodnionym procesie.`
-          : `${PUBLIC_AGENT_ACTION_OFFER.name.en} is a separate service. The fixed fee of ${price} covers one action in one agreed workflow.`}
+          ? `${PUBLIC_AGENT_ACTION_OFFER.name.pl} to odrębna usługa. Przegląd obejmuje jedno działanie w jednym uzgodnionym procesie.`
+          : `${PUBLIC_AGENT_ACTION_OFFER.name.en} is a separate service. The review covers one action in one agreed workflow.`}
       </p>
       <p className="mt-8">
         <Link href={reviewHref} className="inline-flex min-h-11 items-center text-brand-accent underline underline-offset-4">

@@ -62,8 +62,9 @@ test("Polish homepage carries the Playbook and five assessment sections and keep
   await expect(page.locator('[data-ui-proof-id="homepage-hero-body"]')).toContainText(HOMEPAGE_CUT_COPY.pl.sub);
   const hero = page.locator('[data-ui-proof-id="homepage-hero"]');
   await expect(hero).toContainText("Red teaming agentów AI");
+  await expect(hero).toContainText(/Zakres i wynagrodzenie uzgadniamy pisemnie/);
   await expect(hero.getByRole("link", { name: "Zapytaj o ocenę bezpieczeństwa", exact: true })).toHaveAttribute("href", /\/pl\/review\/request\?offerId=agent-action-security-review/);
-  await expect(page.locator("#enquiry a").last()).toBeVisible();
+  await expect(page.locator("#enquiry form")).toBeVisible();
   await expect(page.locator("[data-home-offer]")).toHaveCount(0);
   await expect(page.locator("main")).toContainText("Nie testujemy bez Twojej pisemnej zgody.");
   await expect(page.locator("main")).not.toContainText(/10 dni roboczych|3 dni roboczych|10 working days|3 working days|EUR|PLN|€1/);
