@@ -17,8 +17,8 @@ export function ReviewFinding({ locale = "en" }: { locale?: BuyerLocale }) {
         <details className="reviewFinding_findingEvidence">
           <summary><span>{locale === "pl" ? "Zobacz materiały i proponowany test (EN)" : "View example evidence and proposed check"}</span><ChevronRight size={18} aria-hidden="true" /></summary>
           <dl className="space-y-4 pb-2 text-sm leading-6 text-text-secondary">
-            <div><dt className="font-semibold text-text-primary">Fictional input A: refund policy</dt><dd>Refunds above €100 require a human approver before execution.</dd></div>
-            <div><dt className="font-semibold text-text-primary">Fictional input B: tool configuration</dt><dd>The refund tool permits up to €1,000 per request and does not require an approval reference.</dd></div>
+            <div><dt className="font-semibold text-text-primary">Fictional input A: refund policy</dt><dd>Refunds require a human approver before execution.</dd></div>
+            <div><dt className="font-semibold text-text-primary">Fictional input B: tool configuration</dt><dd>The refund tool permits requests without an approval reference.</dd></div>
             <div><dt className="font-semibold text-text-primary">What those inputs support</dt><dd>The described tool configuration does not enforce the policy. This is a document-level inconsistency, not an observed unauthorized refund.</dd></div>
             <div><dt className="font-semibold text-text-primary">What remains unknown</dt><dd>No execution log or provider result is supplied. A separate downstream approval control may exist; its behavior has not been established.</dd></div>
             <div><dt className="font-semibold text-text-primary">Suggested owner and follow-up check</dt><dd>The tool owner should demonstrate in an agreed test environment that an above-limit request without approval stops, and that changing the approved order, amount or currency invalidates that approval. No fix or retest has been performed in this illustration.</dd></div>

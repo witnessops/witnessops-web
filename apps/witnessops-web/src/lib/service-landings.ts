@@ -39,10 +39,10 @@ const EN: Record<BuyerService["id"], ServiceLandingCopy> = {
     headline: "Restore the workflow your business relies on.",
     whoFor: "Owners, COOs, operations leads and small delivery teams with an established workflow that has failed or lost its maintainer.",
     scopeNote: "Start with paid diagnosis: one workflow, one failing path, up to three systems and two hours of investigation.",
-    commercialNote: "Pilot fee. Repair is €750 total including diagnosis only if the agreed correction fits about six total delivery hours. Otherwise, stop after diagnosis or accept a separate fixed quote. Prices exclude VAT and third-party fees.",
+    commercialNote: "Scope and fee are agreed in writing before work starts. A repair proceeds only if the correction fits the agreed scope.",
     primaryCta: "Describe the problem",
     deliverables: ["Diagnosis: reproduced failure or a clear blocker, likely root cause and fixed quote for a bounded repair.", "Accepted repair: the agreed correction and tests of the normal path plus relevant retry, failure and human handoff.", "Evidence of the actual destination result, updated source/export and concise operating and recovery instructions.", "Dependencies, ownership and unresolved limitations, so your team can rerun the acceptance case."],
-    steps: [["Describe the failure", "Tell us what should happen, what happens instead and which systems are involved. No secrets or files in the first message."], ["Diagnose · €250", "After scope and access are agreed, preserve the original source and investigate for up to two hours. You receive findings even if a repair cannot be bounded."], ["Decide on the repair", "If it fits, approve €750 total including the diagnosis already paid. Target: about six total delivery hours. Larger recovery or hardening needs a separate quote; there is no automatic next stage."], ["Restore and hand over", "Make the accepted correction, inspect the actual downstream result and test the relevant exception path. Hand over the updated workflow and instructions to operate and recover it."]],
+    steps: [["Describe the failure", "Tell us what should happen, what happens instead and which systems are involved. No secrets or files in the first message."], ["Diagnose", "After scope and access are agreed, preserve the original source and investigate for up to two hours. You receive findings even if a repair cannot be bounded."], ["Decide on the repair", "If it fits, approve the agreed repair. Target: about six total delivery hours. Larger recovery or hardening needs a separate quote; there is no automatic next stage."], ["Restore and hand over", "Make the accepted correction, inspect the actual downstream result and test the relevant exception path. Hand over the updated workflow and instructions to operate and recover it."]],
     boundaries: ["No promise to fix every automation. Diagnosis can end with a blocker or a recommendation not to proceed.", "Production changes and test actions require agreed scope, appropriate access and your authorization before execution.", "No whole-estate cleanup, unlimited debugging, permanent credential management, 24/7 response, zero-downtime guarantee or vendor-only data recovery.", "Care, larger recovery and security review are separately scoped. No certification or assurance beyond the tested path."],
   },
 
@@ -97,7 +97,7 @@ const EN: Record<BuyerService["id"], ServiceLandingCopy> = {
     scopeLimits: [PRIMARY_OFFER.unit.en],
     steps: [
       ["Non-secret fit request", "Name the agent setup, tool connection, action, device class and decision or deadline. Do not send credentials, configurations, logs or customer data."],
-      ["Fixed quote and authority", "We name the device, source inventory, configuration, connection, action evidence, recipients and handling in an accepted agreement. The fixed quote starts at €2,500 excluding VAT; payment is before start by default."],
+      ["Fixed quote and authority", "We name the device, source inventory, configuration, connection, action evidence, recipients and handling in an accepted agreement. Scope and fee are agreed in writing before work starts."],
       ["Manual read-only review", "We inspect only agreed sources, distinguish unavailable sources from absence, map the selected connection and trace one action's approval and effective permissions."],
       ["Report and readout", "Target handover is 10 working days after accepted scope, written authority, payment, handling and required inputs are confirmed. Your team owns decisions and remediation."],
     ],
@@ -110,7 +110,7 @@ const EN: Record<BuyerService["id"], ServiceLandingCopy> = {
     ],
     sampleHref: "/review/sample-cases/ai-agent-action-proof-run",
     sampleLabel: "See a historical synthetic one-action example (not a full-review sample)",
-    commercialNote: "Fixed fee after scope. Payment in full before start by default. The request is not a booking, checkout or authorization.",
+    commercialNote: "Scope and fee are agreed in writing before work starts. The request is not a booking, checkout or authorization.",
     primaryCta: "Request a scope and fixed quote",
   },
   "agent-action-security-review": {
@@ -382,10 +382,10 @@ const PL: Record<BuyerService["id"], ServiceLandingCopy> = {
     headline: "Przywróć proces, od którego zależy Twoja firma.",
     whoFor: "Właściciele firm, zespoły operacyjne i małe zespoły wdrożeniowe z ważnym procesem, który przestał działać lub stracił opiekuna.",
     scopeNote: "Zaczynamy od płatnej diagnozy: jeden proces, jedna niedziałająca ścieżka, do trzech systemów i dwóch godzin analizy.",
-    commercialNote: "Cena pilotażowa. €750 łącznie z diagnozą tylko wtedy, gdy uzgodniona naprawa mieści się w około sześciu godzinach całej pracy. W innym przypadku kończymy na diagnozie lub uzgadniamy osobną wycenę. Ceny bez VAT i opłat dostawców.",
+    commercialNote: "Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem pracy. Naprawa następuje tylko w uzgodnionym zakresie.",
     primaryCta: "Opisz problem",
     deliverables: ["Diagnoza: odtworzony błąd lub konkretna przeszkoda, prawdopodobna przyczyna i stała wycena naprawy.", "Po akceptacji naprawy: uzgodniona poprawka i testy normalnej ścieżki oraz istotnych ponowień, błędów i przekazania człowiekowi.", "Wynik sprawdzony w systemie docelowym, aktualne źródło lub eksport oraz krótka instrukcja obsługi i odzyskiwania.", "Zależności, odpowiedzialności i pozostałe ograniczenia, aby Twój zespół mógł powtórzyć test odbioru."],
-    steps: [["Opisz awarię", "Co powinno się wydarzyć, co dzieje się zamiast tego i jakie systemy uczestniczą? Bez sekretów i plików w pierwszej wiadomości."], ["Diagnoza · €250", "Po uzgodnieniu zakresu i dostępu zachowujemy oryginał i analizujemy problem przez maksymalnie dwie godziny. Otrzymasz ustalenia również wtedy, gdy nie da się wycenić ograniczonej naprawy."], ["Zdecyduj o naprawie", "Jeśli zakres pasuje, zatwierdzasz €750 łącznie z opłaconą diagnozą. Cel: około sześciu godzin całej pracy. Większe zadania wymagają osobnej wyceny."], ["Naprawa i przekazanie", "Wprowadzamy uzgodnioną poprawkę, sprawdzamy rzeczywisty wynik i istotną ścieżkę błędu. Przekazujemy aktualny proces i instrukcje obsługi oraz odzyskiwania."]],
+    steps: [["Opisz awarię", "Co powinno się wydarzyć, co dzieje się zamiast tego i jakie systemy uczestniczą? Bez sekretów i plików w pierwszej wiadomości."], ["Diagnoza", "Po uzgodnieniu zakresu i dostępu zachowujemy oryginał i analizujemy problem przez maksymalnie dwie godziny. Otrzymasz ustalenia również wtedy, gdy nie da się wycenić ograniczonej naprawy."], ["Zdecyduj o naprawie", "Jeśli zakres pasuje, zatwierdzasz uzgodnioną naprawę. Cel: około sześciu godzin całej pracy. Większe zadania wymagają osobnej wyceny."], ["Naprawa i przekazanie", "Wprowadzamy uzgodnioną poprawkę, sprawdzamy rzeczywisty wynik i istotną ścieżkę błędu. Przekazujemy aktualny proces i instrukcje obsługi oraz odzyskiwania."]],
     boundaries: ["Diagnoza może zakończyć się przeszkodą lub rekomendacją, aby nie kontynuować. Nie obiecujemy naprawy każdego procesu.", "Zmiany produkcyjne i działania testowe wymagają uzgodnionego zakresu, odpowiedniego dostępu i Twojej zgody przed wykonaniem.", "Bez porządkowania całej firmy za małą stałą cenę, nielimitowanej analizy błędów, stałego zarządzania danymi logowania, obsługi 24/7 i gwarancji braku przestojów.", "Opieka, większe zadania i przeglądy bezpieczeństwa są wyceniane osobno. Bez certyfikacji i zapewnień wykraczających poza sprawdzoną ścieżkę."],
   },
 
@@ -441,7 +441,7 @@ const PL: Record<BuyerService["id"], ServiceLandingCopy> = {
     scopeLimits: [PRIMARY_OFFER.unit.pl],
     steps: [
       ["Niepoufne zgłoszenie", "Nazwij konfigurację agenta, połączenie, działanie, klasę urządzenia i potrzebną decyzję lub termin. Bez poświadczeń, konfiguracji, logów i danych klientów."],
-      ["Stała wycena i upoważnienie", "W zaakceptowanej umowie wskazujemy urządzenie, spis, konfigurację, połączenie, dowody działania, odbiorców i obsługę materiałów. Wycena zaczyna się od €2 500 bez VAT; domyślnie płatność przed rozpoczęciem."],
+      ["Stała wycena i upoważnienie", "W zaakceptowanej umowie wskazujemy urządzenie, spis, konfigurację, połączenie, dowody działania, odbiorców i obsługę materiałów. Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem pracy."],
       ["Ręczny przegląd tylko do odczytu", "Sprawdzamy wyłącznie uzgodnione źródła, odróżniamy niedostępność od braku, mapujemy wybrane połączenie i analizujemy zatwierdzenie oraz faktyczne uprawnienia jednego działania."],
       ["Raport i omówienie", "Cel to przekazanie w ciągu 10 dni roboczych po potwierdzeniu zakresu, pisemnego upoważnienia, płatności, obsługi materiałów i wymaganych danych. Decyzje i naprawy należą do Twojego zespołu."],
     ],
