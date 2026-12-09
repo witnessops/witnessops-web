@@ -163,6 +163,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      { source: "/review/request", destination: "/contact", permanent: true },
+      { source: "/pl/review/request", destination: "/pl/contact", permanent: true },
       {
         // Homepage + footer cleanup (2026-11-13): one review page, no pricing page in navigation.
         source: "/pricing",

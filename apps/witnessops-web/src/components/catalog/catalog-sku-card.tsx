@@ -94,16 +94,15 @@ export function CatalogSkuCard({
   const detailHref = `/catalog/${sku.id.toLowerCase()}`;
   const primaryCta = sku.cta.primary;
   const normalizedPrimaryCta =
-    primaryCta === "https://witnessops.com/review/request"
-      ? "/review/request"
-      : primaryCta;
+    primaryCta?.replace(/^https:\/\/witnessops\.com(?=\/review\/request(?:[?#]|$))/, "")
+      .replace(/^\/review\/request(?=[?#]|$)/, "/contact");
   const isMailto = normalizedPrimaryCta?.startsWith("mailto:");
   const isExternal =
     normalizedPrimaryCta?.startsWith("http://") ||
     normalizedPrimaryCta?.startsWith("https://");
   const ctaLabel = isMailto
     ? "Email"
-    : normalizedPrimaryCta === "/review/request"
+    : normalizedPrimaryCta === "/contact"
       ? "Request"
       : isExternal
         ? "Open"

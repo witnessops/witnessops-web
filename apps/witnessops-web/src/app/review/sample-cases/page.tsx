@@ -85,7 +85,7 @@ const nextSteps = [
     title: "Request a security assessment",
     description:
       "Describe one situation without secrets. We confirm fit, scope, fee and evidence handling before work starts.",
-    href: "/review/request",
+    href: "/contact",
     label: "Request a security assessment",
   },
 ] as const;

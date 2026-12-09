@@ -40,15 +40,15 @@ test("public footprint audit has the exact request-only commercial contract", ()
 
 test("historical footprint identity stays intact while new discovery uses the two-review projection", () => {
   assert.equal(audit.productId, undefined);
-  assert.equal(buyerRequestHref("en"), "/review/request");
-  assert.equal(buyerRequestHref("pl"), "/pl/review/request");
+  assert.equal(buyerRequestHref("en"), "/contact");
+  assert.equal(buyerRequestHref("pl"), "/pl/contact");
   assert.match(
     buyerServiceRequestHref("en", audit),
-    /^\/review\/request\?offerId=professional-public-footprint-audit&/,
+    /^\/contact\?offerId=professional-public-footprint-audit&/,
   );
   assert.match(
     buyerServiceRequestHref("pl", audit),
-    /^\/pl\/review\/request\?offerId=professional-public-footprint-audit&/,
+    /^\/pl\/contact\?offerId=professional-public-footprint-audit&/,
   );
   assert.doesNotMatch(JSON.stringify(audit), /stripe|checkout|payment[_-]?link/i);
   assert.match(catalogueSource, /buyerServiceRequestHref\(locale, service\)/);

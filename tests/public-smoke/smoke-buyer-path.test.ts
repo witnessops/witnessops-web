@@ -129,7 +129,7 @@ test("evaluateBuyerPathRoute fails when old public markers are still present", (
 
 test("the free check remains usable without a paid enquiry while shared navigation can link to one", () => {
   const route = routeContract("/check");
-  const sales = '<a href="/review/request?offerId=agent-action-security-review">Request a security assessment</a>';
+  const sales = '<a href="/contact?offerId=agent-action-security-review">Request a security assessment</a>';
   const main = route.requiredMarkers.join(" ");
   for (const [body, expected] of [
     [`<nav>${sales}</nav><main id="main-content">${main}</main>`, true],
@@ -154,7 +154,7 @@ test("access-change smoke contract does not fail on global request nav", () => {
     route,
     "https://witnessops.com",
     200,
-    'Bounded Access-Change Proof Run <a href="/review/request">Start a review</a>',
+    'Bounded Access-Change Proof Run <a href="/contact">Start a review</a>',
   );
 
   assert.equal(result.ok, true);
@@ -346,7 +346,7 @@ test("intake probes reject withdrawn identities before issuance and keep the two
 });
 
 test("request smoke markers use the current fit and start-work boundaries", () => {
-  const generic = routeContract("/review/request");
+  const generic = routeContract("/contact");
   assert.ok(generic.requiredMarkers.includes("Request a security assessment"));
   assert.ok(generic.requiredMarkers.includes("Next, confirm your email with a code."));
   assert.ok(
@@ -356,19 +356,19 @@ test("request smoke markers use the current fit and start-work boundaries", () =
   );
 
   assert.ok(
-    routeContract("/review/request?productId=OFFSEC-EXTERNAL-EXPOSURE").requiredMarkers.includes(
+    routeContract("/contact?productId=OFFSEC-EXTERNAL-EXPOSURE").requiredMarkers.includes(
       "No work or target-facing check starts from this page.",
     ),
   );
   assert.ok(
-    routeContract("/review/request?productId=OFFSEC-PILOT").requiredMarkers.includes(
+    routeContract("/contact?productId=OFFSEC-PILOT").requiredMarkers.includes(
       "No work or target-facing check starts from this page.",
     ),
   );
-  const agent = routeContract("/review/request?offerId=agent-action-security-review");
+  const agent = routeContract("/contact?offerId=agent-action-security-review");
   assert.ok(agent.requiredMarkers.includes('name="intent" value="agent-action-security-review"'));
   assert.ok(agent.prohibitedMarkers?.includes("productId=OFFSEC-EXTERNAL-EXPOSURE"));
-  const external = routeContract("/review/request?productId=OFFSEC-EXTERNAL-EXPOSURE");
+  const external = routeContract("/contact?productId=OFFSEC-EXTERNAL-EXPOSURE");
   assert.equal(external.requiredMarkers.includes('name="intent" value="OFFSEC-EXTERNAL-EXPOSURE"'), false);
   assert.ok(external.requiredMarkers.includes("offerId=agent-action-security-review"));
   const repair = routeContract("/catalog/automation-repair");
@@ -379,7 +379,7 @@ test("request smoke markers use the current fit and start-work boundaries", () =
 
 test("historical inventory request URLs stay closed while Agent Action intake is explicit", () => {
   const englishClosed = routeContract(
-    "/review/request?offerId=agent-tools-access-review",
+    "/contact?offerId=agent-tools-access-review",
   );
   assert.ok(englishClosed.requiredMarkers.includes("This link does not start a new review"));
   assert.ok(
@@ -391,7 +391,7 @@ test("historical inventory request URLs stay closed while Agent Action intake is
   assert.ok(englishClosed.prohibitedMarkers?.includes("Agent Risk &amp; Control Review"));
 
   const englishOpen = routeContract(
-    "/review/request?offerId=agent-action-security-review",
+    "/contact?offerId=agent-action-security-review",
   );
   assert.ok(englishOpen.requiredMarkers.includes(PUBLIC_AGENT_ACTION_OFFER.price.en));
   assert.ok(
@@ -402,7 +402,7 @@ test("historical inventory request URLs stay closed while Agent Action intake is
   assert.ok(englishOpen.prohibitedMarkers?.includes("Starting at €2,500"));
 
   const polishClosed = routeContract(
-    "/pl/review/request?offerId=agent-tools-access-review",
+    "/pl/contact?offerId=agent-tools-access-review",
   );
   assert.ok(polishClosed.requiredMarkers.includes("Ten link nie rozpoczyna nowego przeglądu"));
   assert.ok(
@@ -414,7 +414,7 @@ test("historical inventory request URLs stay closed while Agent Action intake is
   assert.ok(polishClosed.prohibitedMarkers?.includes("Agent Risk &amp; Control Review"));
 
   const polishOpen = routeContract(
-    "/pl/review/request?offerId=agent-action-security-review",
+    "/pl/contact?offerId=agent-action-security-review",
   );
   assert.ok(polishOpen.requiredMarkers.includes(PUBLIC_AGENT_ACTION_OFFER.price.pl));
   assert.ok(
@@ -430,10 +430,10 @@ test("active primary surface smoke rejects former offer positioning", () => {
     "/catalog",
     "/catalog/workflows",
     "/pricing",
-    "/review/request?offerId=agent-tools-access-review",
+    "/contact?offerId=agent-tools-access-review",
     "/pl",
     "/pl/catalog",
-    "/pl/review/request?offerId=agent-tools-access-review",
+    "/pl/contact?offerId=agent-tools-access-review",
     "/review/sample-cases/ai-agent-action-proof-run",
   ]) {
     const route = routeContract(path);
@@ -474,7 +474,7 @@ test("removing signup, billing or enquiry limits fails the buyer smoke gate", ()
     ["/", "We don't test until you give written authority."],
     ["/docs", "Sign up and verify your email when you want your own workspace; no card is required."],
     ["/pricing", PUBLIC_AGENT_ACTION_OFFER.timing.en],
-    ["/review/request", "No work or target-facing check starts from this form."],
+    ["/contact", "No work or target-facing check starts from this form."],
   ]) {
     const route = routeContract(path);
     const body = route.requiredMarkers.filter(value => value !== marker).join("\n");

@@ -33,7 +33,7 @@ for (const viewport of [
     await expect(page.getByRole("button", { name: "Ask Sovereign", exact: true })).toHaveCount(0);
     await page.screenshot({ path: `artifacts/ui-proof/priorities/hero-${viewport.width}.png` });
     const primary = page.getByRole("region", { name: "Sovereign Human Playbook" }).getByRole("link", { name: "Request a security assessment", exact: true });
-    await expect(primary).toHaveAttribute("href", /\/review\/request\?offerId=agent-action-security-review/);
+    await expect(primary).toHaveAttribute("href", /\/contact\?offerId=agent-action-security-review/);
     await expect(primary).toBeInViewport({ ratio: 1 });
     await expect(hero.getByRole("link", { name: "Request an external review", exact: true })).toHaveCount(0);
 
@@ -64,7 +64,7 @@ test("Polish homepage carries the Playbook and five assessment sections and keep
   const hero = page.locator('[data-ui-proof-id="homepage-hero"]');
   await expect(hero).toContainText("Red teaming agentów AI");
   await expect(hero).toContainText(/Zakres i wynagrodzenie uzgadniamy pisemnie/);
-  await expect(hero.getByRole("link", { name: "Zapytaj o ocenę bezpieczeństwa", exact: true })).toHaveAttribute("href", /\/pl\/review\/request\?offerId=agent-action-security-review/);
+  await expect(hero.getByRole("link", { name: "Zapytaj o ocenę bezpieczeństwa", exact: true })).toHaveAttribute("href", /\/pl\/contact\?offerId=agent-action-security-review/);
   await expect(page.locator("#enquiry form")).toBeVisible();
   await expect(page.locator("[data-home-offer]")).toHaveCount(0);
   await expect(page.locator("main")).toContainText("Nie testujemy bez Twojej pisemnej zgody.");

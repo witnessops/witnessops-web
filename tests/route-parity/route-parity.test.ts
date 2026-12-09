@@ -174,3 +174,21 @@ test("app-paths-manifest matches the frozen baseline", () => {
   }
   assert.deepEqual(manifest, expectedManifest);
 });
+
+test("retired /review/request redirects are permanent, relative and keep the query string", async () => {
+  const configPath = resolve(repoRoot, "apps/witnessops-web/next.config.js");
+  delete require.cache[configPath];
+  const config = require(configPath) as { redirects: () => Promise<{ source: string; destination: string; permanent?: boolean; statusCode?: number }[]> };
+  const redirects = await config.redirects();
+  for (const [source, destination] of [["/review/request", "/contact"], ["/pl/review/request", "/pl/contact"]] as const) {
+    const rule = redirects.find(item => item.source === source);
+    assert.ok(rule, `${source}: redirect rule missing`);
+    assert.equal(rule.destination, destination, `${source}: wrong target`);
+    assert.equal(rule.permanent, true, `${source}: must be permanent (308)`);
+    assert.equal(rule.statusCode, undefined, `${source}: use permanent, not statusCode`);
+    // Relative path only: no scheme, no protocol-relative, no host, and no :param/query capture that could be abused.
+    assert.match(rule.destination, /^\/(?!\/)[a-z/]+$/, `${source}: target must be a relative path`);
+    // Next.js forwards the incoming query string on redirects unless the destination sets its own, so none may be set.
+    assert.equal(rule.destination.includes("?"), false, `${source}: destination must not override the query string`);
+  }
+});

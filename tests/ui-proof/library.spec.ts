@@ -14,7 +14,7 @@ const expectedDestinations = {
     "/pl/why-witnessops",
     "/pl/docs",
     "/pl/catalog",
-    "/pl/review/request",
+    "/pl/contact",
     "/pl/catalog",
     "/review/sample-cases",
     "/review/sample-cases/ai-agent-action-proof-run",

@@ -92,10 +92,10 @@ test("library surface includes English and Polish library paths", () => {
 
 test("footer classifies the source route before same-site URL resolution", () => {
   assert.equal(isExternalFooterHref("/privacy"), false);
-  assert.equal(isExternalFooterHref("/review/request"), false);
+  assert.equal(isExternalFooterHref("/contact"), false);
   assert.equal(isExternalFooterHref("https://github.com/witnessops"), true);
   assert.equal(isExternalFooterHref("https://academy.witnessops.com/"), true);
-  for (const href of ["/privacy", "/terms", "/security", "/docs", "/review/request"]) {
+  for (const href of ["/privacy", "/terms", "/security", "/docs", "/contact"]) {
     assert.equal(resolveFooterHref(href), href);
   }
 });
@@ -108,9 +108,9 @@ test("footer does not reintroduce canonical production URLs for internal routes"
 });
 
 test("selected-offer enquiry links are recognised as the footer request action", () => {
-  assert.equal(isFooterRequestHref("/review/request"), true);
-  assert.equal(isFooterRequestHref("/review/request?offerId=agent-tools-access-review"), true);
-  assert.equal(isFooterRequestHref("/pl/review/request?productId=OFFSEC-LOCAL-AUDIT"), true);
+  assert.equal(isFooterRequestHref("/contact"), true);
+  assert.equal(isFooterRequestHref("/contact?offerId=agent-tools-access-review"), true);
+  assert.equal(isFooterRequestHref("/pl/contact?productId=OFFSEC-LOCAL-AUDIT"), true);
   assert.equal(isFooterRequestHref("/review/sample-cases"), false);
   assert.equal(isFooterRequestHref("/review/request/confirmed"), false);
 });

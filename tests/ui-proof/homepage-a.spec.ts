@@ -25,7 +25,7 @@ for (const language of locales) {
       page.on("pageerror", error => errors.push(error.message));
       const home = language.prefix || "/";
       const service = language.prefix + "/reviews/" + offerId;
-      const enquiry = language.prefix + "/review/request";
+      const enquiry = language.prefix + "/contact";
       expect((await page.goto(home))?.status()).toBe(200);
       const hero = page.locator('[data-ui-proof-id="homepage-hero"]');
       await expect(hero.getByRole("heading", { level: 1 })).toHaveAccessibleName(language.headline);

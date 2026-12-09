@@ -37,7 +37,7 @@ export function SampleCaseBanner({
       {showActions ? (
         <div className="mt-4 flex flex-wrap gap-3">
           <CtaButton
-            href="/review/request"
+            href="/contact"
             variant="primary"
             label="Request a security assessment"
           />

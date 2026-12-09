@@ -9,7 +9,7 @@ WitnessOps
 Security and operational reviews
 
 engage@mail.witnessops.com
-https://witnessops.com/review/request
+https://witnessops.com/contact
 
 Proof beats memory.
 
@@ -35,7 +35,7 @@ Minimal HTML that stays readable on dark UI and light clients:
   <div style="margin-top:8px">
     <a href="mailto:engage@mail.witnessops.com" style="color:#2f7d82;text-decoration:none">engage@mail.witnessops.com</a>
     <span style="color:#999"> · </span>
-    <a href="https://witnessops.com/review/request" style="color:#2f7d82;text-decoration:none">Start a review</a>
+    <a href="https://witnessops.com/contact" style="color:#2f7d82;text-decoration:none">Start a review</a>
   </div>
   <div style="margin-top:10px;font-weight:600;color:#2f7d82">Proof beats memory.</div>
   <div style="margin-top:6px;font-size:11px;color:#777;max-width:28rem">

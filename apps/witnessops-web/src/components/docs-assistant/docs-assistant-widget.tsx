@@ -58,7 +58,7 @@ const HIDDEN_WIDGET_PATHS = [
   "/admin",
   "/assessment",
   "/design",
-  "/review/request",
+  "/contact",
   "/review/sample-cases/ai-agent-action-proof-run",
   "/runner-loop",
 ] as const;

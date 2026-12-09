@@ -45,7 +45,7 @@ function assertHistoricalStopSell(html: string, service: BuyerService, locale: B
   assert.equal(includesText(html, service.name[locale]), true, service.id);
   assert.equal(html.includes(`data-buyer-service-detail="${PUBLIC_AGENT_ACTION_REVIEW_ID}"`), false);
   for (const href of hrefs(html)) {
-    assert.equal(href.includes("/review/request"), false, `${service.id} ${href}`);
+    assert.equal(href.includes("/contact"), false, `${service.id} ${href}`);
     assert.equal(href.includes("offerId="), false, `${service.id} ${href}`);
     assert.equal(href.includes("productId="), false, `${service.id} ${href}`);
     assert.equal(href.includes(PUBLIC_AGENT_ACTION_REVIEW_ID), false, `${service.id} ${href}`);
@@ -64,7 +64,7 @@ test("legacy detail pages keep their service identity and do not start a new rev
       const html = markup(createElement(BuyerServiceDetail, {
         locale,
         service,
-        requestHref: `/review/request?offerId=${PUBLIC_AGENT_ACTION_REVIEW_ID}&productId=OFFSEC-EXTERNAL-EXPOSURE`,
+        requestHref: `/contact?offerId=${PUBLIC_AGENT_ACTION_REVIEW_ID}&productId=OFFSEC-EXTERNAL-EXPOSURE`,
       }));
       assertHistoricalStopSell(html, service, locale);
     }

@@ -33,7 +33,7 @@ async function expectSharedCopy(page: Page) {
   );
   const primary = page.locator('[data-ui-proof-id="homepage-hero-primary-cta"]');
   await expect(primary).toHaveText("Scope a review");
-  await expect(primary).toHaveAttribute("href", "/review/request");
+  await expect(primary).toHaveAttribute("href", "/contact");
   await expect(page.locator('[data-ui-proof-id="homepage-sample-review-cta"]')).toHaveAttribute(
     "href", "/review/sample-cases/ai-agent-action-proof-run",
   );
@@ -248,7 +248,7 @@ test("Polish homepage keeps its localized copy and Gap labels readable", async (
   await expect(page.locator('[data-ui-proof-id="homepage-hero-headline"]'))
     .toHaveText("Poznaj, co potrafią Twoi agenci i co ujawniają Twoje systemy.");
   await expect(page.locator('[data-ui-proof-id="homepage-hero-primary-cta"]'))
-    .toHaveAttribute("href", /\/pl\/review\/request\?offerId=agent-action-security-review/);
+    .toHaveAttribute("href", /\/pl\/contact\?offerId=agent-action-security-review/);
   await expectRefinedStructure(figure, 390);
   await expectReadableLabels(figure);
   await expectNoOverflow(page);

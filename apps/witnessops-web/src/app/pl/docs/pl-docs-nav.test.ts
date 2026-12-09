@@ -45,7 +45,7 @@ test("PL docs nav is buyer-oriented without a deep technical stub tree", () => {
 
   assert.ok(all.length <= 20, `nav still too large: ${all.length}`);
   assert.ok(
-    all.some((i) => i.href === "/pl/review/request"),
+    all.some((i) => i.href === "/pl/contact"),
     "buyer request path missing",
   );
 });

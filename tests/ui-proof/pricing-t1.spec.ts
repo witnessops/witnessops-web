@@ -20,9 +20,9 @@ for (const width of [390, 1440]) {
     expect((await agentCta.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await agentCta.click();
-    await expect(page).toHaveURL(/\/review\/request\?/);
+    await expect(page).toHaveURL(/\/contact\?/);
     const requestUrl = new URL(page.url());
-    expect(requestUrl.pathname).toBe("/review/request");
+    expect(requestUrl.pathname).toBe("/contact");
     expect(requestUrl.searchParams.get("offerId")).toBe(PUBLIC_AGENT_ACTION_REVIEW_ID);
     expect(requestUrl.searchParams.get("productId")).toBeNull();
     await expect(page.locator("main")).toContainText(PUBLIC_AGENT_ACTION_OFFER.name.en);
@@ -49,7 +49,7 @@ test("catalogue and withdrawn routes preserve their current dispositions", async
 });
 
 test("new-sales request accepts Agent Action and rejects parked or historical IDs", async ({ page }) => {
-  await page.goto(`/review/request?offerId=${PUBLIC_AGENT_ACTION_REVIEW_ID}`);
+  await page.goto(`/contact?offerId=${PUBLIC_AGENT_ACTION_REVIEW_ID}`);
   await expect(page.locator("main")).toContainText(PUBLIC_AGENT_ACTION_OFFER.name.en);
   await expect(page.locator("main form")).toHaveCount(1);
   await expect(page.locator("#enquiryPath")).toHaveCount(0);
@@ -58,7 +58,7 @@ test("new-sales request accepts Agent Action and rejects parked or historical ID
     ["productId=OFFSEC-EXTERNAL-EXPOSURE", "parked"],
     ["offerId=agent-tools-access-review", "historical"],
   ] as const) {
-    await page.goto(`/review/request?${query}`);
+    await page.goto(`/contact?${query}`);
     await expect(page.locator(`main[data-intake-rejection="${reason}"]`)).toBeVisible();
     await expect(page.locator("main form")).toHaveCount(0);
   }

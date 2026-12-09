@@ -97,7 +97,7 @@ export function DocsAssistantInline() {
       </form>
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-text-muted">
-        <Link href={response?.recommendation?.request_href ?? "/review/request?source=ask"} className="inline-flex min-h-11 items-center text-brand-accent underline underline-offset-4">Request a follow-up</Link>
+        <Link href={response?.recommendation?.request_href ?? "/contact?source=ask"} className="inline-flex min-h-11 items-center text-brand-accent underline underline-offset-4">Request a follow-up</Link>
         {(response || completedTurns.length > 0) && <button type="button" disabled={loading} className="min-h-11 underline underline-offset-4" onClick={() => {
           clearAskConversation(); setResponse(null); setError(null); setQuestion("");
         }}>Start over</button>}

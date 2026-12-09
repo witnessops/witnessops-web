@@ -13,8 +13,8 @@ const acceptedRoutes = [
   "/catalog/workflows",
   "/customer-security-review",
   "/pl/customer-security-review",
-  "/review/request",
-  "/pl/review/request",
+  "/contact",
+  "/pl/contact",
   "/library",
   "/pl/library",
   "/docs",
@@ -40,7 +40,7 @@ const languagePairs = [
   ["/", "/pl"],
   ["/catalog", "/pl/catalog"],
   ["/customer-security-review", "/pl/customer-security-review"],
-  ["/review/request", "/pl/review/request"],
+  ["/contact", "/pl/contact"],
   ["/library", "/pl/library"],
   ["/docs", "/pl/docs"],
   ["/verify", "/pl/verify"],
@@ -78,9 +78,9 @@ const activeNavigationHref = new Map<string, string>([
   ["/pl/catalog", "/pl/catalog"],
   ["/docs", "/docs"], // Docs is a header item again (footer bundle B, Design 2026-11-13).
   ["/pl/docs", "/pl/docs"], // PL Dokumentacja points at the Polish docs.
-  ["/review/request", "/review/request"],
+  ["/contact", "/contact"],
   ["/pl/why-witnessops", "/pl/why-witnessops"],
-  ["/pl/review/request", "/pl/review/request"],
+  ["/pl/contact", "/pl/contact"],
 ]);
 
 function parseRgb(value: string): [number, number, number] {
@@ -300,7 +300,7 @@ test("accepted public routes retain one consistent, accessible shared shell", as
       ).toBeGreaterThanOrEqual(4.5);
       if (viewport.width >= 1024 && !route.startsWith("/pl")) {
         expect(shell.desktopCtaLabel, `${route} desktop CTA label`).toBe("Request a security assessment");
-        expect(shell.desktopCtaHref, `${route} desktop CTA destination`).toBe("/review/request");
+        expect(shell.desktopCtaHref, `${route} desktop CTA destination`).toBe("/contact");
         if (signupUrl) {
           expect(shell.desktopCtaHref, `${route} signup is not the header action`).not.toBe(signupUrl);
         }
@@ -394,7 +394,7 @@ test("mobile navigation excludes closed content, manages focus, and restores scr
       '#witnessops-mobile-menu [aria-current="page"]',
     );
     const cta = document.querySelector<HTMLElement>(
-      '#witnessops-mobile-menu a[href="/pl/review/request"]',
+      '#witnessops-mobile-menu a[href="/pl/contact"]',
     );
     return {
       currentBackground: current ? getComputedStyle(current).backgroundColor : null,
@@ -524,7 +524,7 @@ test("mobile review request keeps the conversion form clear and legible", async 
   ]) {
     const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
     const page = await context.newPage();
-    const response = await page.goto("/review/request", { waitUntil: "networkidle" });
+    const response = await page.goto("/contact", { waitUntil: "networkidle" });
 
     expect(response?.status()).toBe(200);
     await expect(page.getByRole("heading", { name: "Request a security assessment" })).toBeVisible();

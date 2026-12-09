@@ -28,7 +28,7 @@ const PRIMARY_OFFER_DELIVERY_METHOD = "Agent Workflow Reconstruction";
 export const LEGACY_AGENT_ACTION_OFFER = {
   id: "bounded-workflow-review",
   route: "/catalog/workflows",
-  requestRoute: "/review/request",
+  requestRoute: "/contact",
   mailSubject: `WitnessOps request — ${HISTORICAL_AGENT_ACTION_NAME}`,
   name: {
     en: HISTORICAL_AGENT_ACTION_NAME,
@@ -203,7 +203,7 @@ export const READ_ONLY_AGENT_ACTION_OFFER = {
 export const PUBLIC_AGENT_ACTION_OFFER = {
   id: "agent-action-security-review",
   route: "/reviews/agent-action-security-review",
-  requestRoute: "/review/request",
+  requestRoute: "/contact",
   mailSubject: "WitnessOps request — AI Agent Red Teaming",
   name: { en: "AI Agent Red Teaming", pl: "Red teaming agentów AI" },
   unit: {
@@ -263,7 +263,7 @@ export const PUBLIC_AGENT_ACTION_OFFER = {
 export const PRIMARY_OFFER = {
   id: "agent-tools-access-review",
   route: "/catalog/workflows",
-  requestRoute: "/review/request",
+  requestRoute: "/contact",
   mailSubject: "WitnessOps request — AI Agent Tools & Access Review",
   name: {
     en: "AI Agent Tools & Access Review",
@@ -340,7 +340,7 @@ export const EXTERNAL_ATTACK_SURFACE_OFFER = {
     en: "/catalog/offsec-external-exposure",
     pl: "/pl/reviews/external-attack-surface-review",
   },
-  requestRoute: "/review/request",
+  requestRoute: "/contact",
   name: {
     en: "External Attack Surface Review",
     pl: "External Attack Surface Review",

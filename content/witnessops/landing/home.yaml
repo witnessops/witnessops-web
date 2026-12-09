@@ -41,7 +41,7 @@ navbar:
       href: "/docs"
   cta:
     label: "Request a security assessment"
-    href: "/review/request"
+    href: "/contact"
     variant: "primary"
 
 hero:
@@ -51,7 +51,7 @@ hero:
   supporting_points: []
   primary_cta:
     label: "Request a security assessment"
-    href: "/review/request"
+    href: "/contact"
     variant: "primary"
   secondary_cta:
     label: "View an example record"
@@ -107,15 +107,15 @@ sections:
     cards:
       - title: "Code patch"
         body: "A fix, pull request, dependency risk, auth boundary, or remediation lane that needs reviewable evidence."
-        proof_link: "/review/request"
+        proof_link: "/contact"
         proof_link_label: "Describe the patch"
       - title: "Security finding"
         body: "A finding, AI-assisted review, tool output, or agent action that needs claim control."
-        proof_link: "/review/request"
+        proof_link: "/contact"
         proof_link_label: "Describe the finding"
       - title: "Access or operations change"
         body: "An access decision, incident step, security handoff, or workflow where evidence must outlive the run."
-        proof_link: "/review/request"
+        proof_link: "/contact"
         proof_link_label: "Describe the action"
     surfaces:
       - title: "Scope map"
@@ -129,7 +129,7 @@ sections:
     internal_surfaces_disclosure: "Some operational surfaces remain internal, including policy authoring, receipt query, and operator administration."
     ctas:
       - label: "Request a security assessment"
-        href: "/review/request"
+        href: "/contact"
         variant: "primary"
       - label: "Inspect sample package"
         href: "/review/sample-cases/ai-agent-action-proof-run"
@@ -184,7 +184,7 @@ final_cta:
   body: "Tell us about the system and your concern. We’ll propose a scope and next step. Leave out credentials and customer data."
   ctas:
     - label: "Request a security assessment"
-      href: "/review/request"
+      href: "/contact"
       variant: "primary"
     - label: "View services"
       href: "/catalog"

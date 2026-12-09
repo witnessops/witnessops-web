@@ -50,7 +50,7 @@ export default function CatalogOperatorPlatformPage() {
             open public app signup, and does not turn sample dashboards into live customer evidence.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <CtaButton href="/review/request" variant="primary" label="Request preview access" />
+            <CtaButton href="/contact" variant="primary" label="Request preview access" />
             <CtaButton href="/catalog" variant="secondary" label="View services" />
           </div>
         </header>

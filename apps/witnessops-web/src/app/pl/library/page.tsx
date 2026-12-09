@@ -50,7 +50,7 @@ const secondaryGroups = [
       ],
       [
         "Zapytaj o ocenę bezpieczeństwa",
-        "/pl/review/request",
+        "/pl/contact",
         "Opisz potrzebę bez danych poufnych. Najpierw sprawdzimy, czy przegląd jest odpowiedni.",
       ],
     ],
@@ -145,7 +145,7 @@ export default function PolishLibraryPage() {
               label="Zweryfikuj zapis"
             />
             <CtaButton
-              href="/pl/review/request"
+              href="/pl/contact"
               variant="secondary"
               label="Zapytaj o ocenę bezpieczeństwa"
             />

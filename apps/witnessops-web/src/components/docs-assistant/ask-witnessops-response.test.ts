@@ -289,14 +289,14 @@ test("ask witnessops answer text prefers the deterministic template body", () =>
       status: "success",
       template: {
         template_id: "answer.fit_check.v1",
-        body: "Begin with a non-secret fit check at /review/request.",
+        body: "Begin with a non-secret fit check at /contact.",
         source_display: null,
       },
-      route: { route_id: "route.fit-check", href: "/review/request" },
+      route: { route_id: "route.fit-check", href: "/contact" },
       commercial_fit: unknownCommercialFit,
       presented_sources: [],
     }),
-    "Begin with a non-secret fit check at /review/request.",
+    "Begin with a non-secret fit check at /contact.",
   );
 });
 
@@ -517,11 +517,11 @@ test("ask witnessops same-site source links normalize to site-relative paths", (
   const source = {
     source_id: "source.fit-check.public-request",
     public_label: "Fit check request",
-    canonical_href: "https://witnessops.com/review/request",
+    canonical_href: "https://witnessops.com/contact",
     href_class: "same_site",
   };
 
-  assert.equal(askWitnessOpsSourceHref(source), "/review/request");
+  assert.equal(askWitnessOpsSourceHref(source), "/contact");
   assert.equal(askWitnessOpsSourceTarget(source), "same_site");
 });
 
@@ -599,9 +599,9 @@ test("ask witnessops fit-check routes carry the controlled product and source", 
   assert.equal(
     askWitnessOpsRouteHref({
       route_id: "route.fit-check",
-      href: "/review/request",
+      href: "/contact",
     }),
-    "/review/request?source=ask",
+    "/contact?source=ask",
   );
   assert.equal(
     askWitnessOpsRouteHref({ route_id: "route.support", href: "/support" }),

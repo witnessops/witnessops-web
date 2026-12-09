@@ -29,7 +29,7 @@ test("catalogue and pricing open the agent request path and withdrawn routes sta
   await expect(page.locator("article[data-engineering-offer]")).toHaveCount(3);
   const catalogueReview = page.locator('article[data-buyer-service="agent-action-security-review"]');
   await catalogueReview.getByRole("link", { name: "Request a security assessment", exact: true }).click();
-  await expect(page).toHaveURL(/\/review\/request\?offerId=agent-action-security-review(?:&|$)/);
+  await expect(page).toHaveURL(/\/contact\?offerId=agent-action-security-review(?:&|$)/);
   expect(new URL(page.url()).searchParams.get("productId")).toBeNull();
   await expect(page.locator('main form input[name="intent"]')).toHaveValue("agent-action-security-review");
   await expect(page.locator("main form")).toBeVisible();
@@ -43,7 +43,7 @@ test("catalogue and pricing open the agent request path and withdrawn routes sta
   await expect(page.locator("main")).not.toContainText("Private Pilot");
   await expect(page.locator("main")).not.toContainText("€950");
   await page.locator('[data-ui-proof-id="offer-in-page-cta"]').click();
-  await expect(page).toHaveURL(/\/review\/request\?offerId=agent-action-security-review(?:&|$)/);
+  await expect(page).toHaveURL(/\/contact\?offerId=agent-action-security-review(?:&|$)/);
   expect(new URL(page.url()).searchParams.get("productId")).toBeNull();
   await expect(page.locator('main form input[name="intent"]')).toHaveValue(
     "agent-action-security-review",
@@ -66,7 +66,7 @@ test("catalogue and pricing open the agent request path and withdrawn routes sta
     await expect(main).toContainText(polish ? "WitnessOps nie oferuje już tego przeglądu." : "WitnessOps no longer offers this review.");
     await expect(main.locator(polish ? 'a[href="/pl/reviews/agent-action-security-review"]' : 'a[href="/reviews/agent-action-security-review"]')).toHaveCount(1);
     await expect(main.locator('a[href="/reviews/external-attack-surface-review"]')).toHaveCount(0);
-    await expect(main.locator('a[href*="/review/request"]')).toHaveCount(0);
+    await expect(main.locator('a[href*="offerId="]')).toHaveCount(0);
     await expect(main.locator("form")).toHaveCount(0);
     if (withdrawn.includes("professional-public-footprint-audit")) {
       await expect(main).not.toContainText(/€4,900|4 900 EUR|Available by request|Dostępny na zapytanie/);
@@ -76,14 +76,14 @@ test("catalogue and pricing open the agent request path and withdrawn routes sta
     }
   }
 
-  await page.goto("/review/request?offerId=agent-tools-access-review&productId=OFFSEC-EXTERNAL-EXPOSURE", {
+  await page.goto("/contact?offerId=agent-tools-access-review&productId=OFFSEC-EXTERNAL-EXPOSURE", {
     waitUntil: "networkidle",
   });
   await expect(page.locator("main h1")).toContainText("This link does not start a new review");
   await expect(page.locator("main form")).toHaveCount(0);
   await shot(page, "conflicting-request-closed");
 
-  await page.goto("/review/request", { waitUntil: "networkidle" });
+  await page.goto("/contact", { waitUntil: "networkidle" });
   await expect(page.locator("main select")).toHaveCount(0);
   await expect(page.locator('main form input[name="intent"]')).toHaveValue("agent-action-security-review");
   await expect(page.locator("main")).not.toContainText("Private Pilot");

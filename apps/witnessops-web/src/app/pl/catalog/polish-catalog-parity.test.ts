@@ -132,7 +132,7 @@ test("catalogue details keep the primary canonical route and localized secondary
   for (const locale of ["en", "pl"] as const) {
     const requestHref = buyerServiceRequestHref(locale, agentAction);
     const request = new URL(requestHref, "https://witnessops.test");
-    assert.equal(request.pathname, locale === "pl" ? "/pl/review/request" : "/review/request");
+    assert.equal(request.pathname, locale === "pl" ? "/pl/contact" : "/contact");
     assert.equal(request.searchParams.get("offerId"), "agent-action-security-review");
     assert.equal(request.searchParams.get("productId"), null);
     assert.equal(request.searchParams.get("offer"), agentAction.name[locale]);

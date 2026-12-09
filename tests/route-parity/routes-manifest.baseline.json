@@ -12,6 +12,18 @@
       "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
     },
     {
+      "source": "/review/request",
+      "destination": "/contact",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/review/request(?:/)?$"
+    },
+    {
+      "source": "/pl/review/request",
+      "destination": "/pl/contact",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/pl/review/request(?:/)?$"
+    },
+    {
       "source": "/pricing",
       "destination": "/reviews/agent-action-security-review",
       "statusCode": 308,

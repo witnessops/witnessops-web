@@ -10,8 +10,8 @@ const axe = createRequire(path.resolve(__dirname, "../../apps/witnessops-web/pac
 const evidenceDir = path.resolve("artifacts/ui-proof/gate-one");
 // /pricing and /reviews 301 to the agent review (Design 2026-11-13).
 const commercialRoutes = [
-  "/", "/reviews/agent-action-security-review", "/review/request",
-  "/pl", "/pl/reviews", "/pl/reviews/agent-action-security-review", "/pl/review/request",
+  "/", "/reviews/agent-action-security-review", "/contact",
+  "/pl", "/pl/reviews", "/pl/reviews/agent-action-security-review", "/pl/contact",
 ] as const;
 
 test.beforeEach(async ({ page }) => {
@@ -80,7 +80,7 @@ for (const width of [1440, 390, 320]) {
       await expect(main).toContainText(PUBLIC_AGENT_ACTION_OFFER.price[route.startsWith("/pl") ? "pl" : "en"]);
       await expect(main).not.toContainText(/External Attack Surface Review|€1[,\s]?900|€950|€550|10 working days|3 working days/);
       await expect(main.locator('a[href*="OFFSEC-EXTERNAL-EXPOSURE"]')).toHaveCount(0);
-      await expect(main.locator('a[href*="/review/request"]:visible, form:visible').first()).toBeVisible();
+      await expect(main.locator('a[href*="/contact"]:visible, form:visible').first()).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), route).toBeLessThanOrEqual(1);
       const brokenImages = await page.locator("img").evaluateAll(images => images.filter(image => image.complete && image.naturalWidth === 0).map(image => image.src));
       expect(brokenImages, `${route} broken images`).toEqual([]);
@@ -112,7 +112,7 @@ test("Gate 1 commercial metadata, structured data, sitemap and local links agree
     await page.goto(route, { waitUntil: "networkidle" });
     await expect(page).toHaveTitle(/WitnessOps/);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /\S.{30}/);
-    const canonicalPath = route.endsWith("/review/request") ? route.replace("/review/request", "/contact") : route;
+    const canonicalPath = route;
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://witnessops.com${canonicalPath === "/" ? "" : canonicalPath}`);
     for (const href of await page.locator("nav a[href], main a[href], footer a[href]").evaluateAll(links => links.map(link => link.getAttribute("href") ?? ""))) {
       if (href.startsWith("/") && !href.startsWith("//")) localLinks.add(href.split("#")[0]);
@@ -153,13 +153,13 @@ test("Gate 1 retired sales links explain withdrawal and preserved utility routes
       await expect(main).toHaveAttribute("data-offer-status", "parked");
       await expect(main).toContainText(prefix ? "Red teaming agentów AI to odrębna usługa" : "AI Agent Red Teaming is a separate service");
       await expect(main).not.toContainText(/1[,\s\u00a0]?900/);
-      await expect(main.locator('form, a[href*="/review/request"]')).toHaveCount(0);
+      await expect(main.locator('form, a[href*="offerId="]')).toHaveCount(0);
     }
     for (const suffix of ["/customer-security-review", "/catalog/offsec-local-audit", "/catalog/automation-repair"]) {
       const response = await page.goto(`${prefix}${suffix}`, { waitUntil: "networkidle" });
       expect(response?.status()).toBe(410);
       await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(prefix ? "Ta oferta została wycofana" : "This offer has been withdrawn");
-      await expect(page.getByRole("main").locator('form, a[href*="/review/request"]')).toHaveCount(0);
+      await expect(page.getByRole("main").locator('form, a[href*="offerId="]')).toHaveCount(0);
     }
     for (const suffix of ["/support", "/privacy", "/security", "/terms", "/verify"]) {
       const response = await request.get(`${prefix}${suffix}`);
@@ -178,7 +178,7 @@ for (const width of [1440, 320]) {
     await expect(skip).toBeInViewport();
     await page.keyboard.press("Enter");
     await expect(page.locator("#main-content")).toBeFocused();
-    const cta = page.locator('main a[href*="/review/request"]').first();
+    const cta = page.locator('main a[href*="/contact"]').first();
     for (let step = 0; step < 30 && !(await cta.evaluate(element => element === document.activeElement)); step += 1) await page.keyboard.press("Tab");
     await expect(cta).toBeFocused();
     expect(await cta.evaluate(element => {
@@ -186,7 +186,7 @@ for (const width of [1440, 320]) {
       return (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== "none";
     }), "visible keyboard focus").toBe(true);
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/review\/request(?:\?|$)/);
+    await expect(page).toHaveURL(/\/contact(?:\?|$)/);
     await expect(page.getByLabel(/email/i).first()).toBeVisible();
     await expect(page.locator("main select")).toHaveCount(0);
     await expect(page.locator('main input[name="intent"]')).toHaveValue("agent-action-security-review");

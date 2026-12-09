@@ -31,7 +31,7 @@ public_surfaces:
     route: /review
     boundary: buyer-facing bounded review presentation
   review_request:
-    route: /review/request
+    route: /contact
     boundary: intake presentation; does not itself execute proof runs
   ai_agent_action_sample:
     route: /review/sample-cases/ai-agent-action-proof-run

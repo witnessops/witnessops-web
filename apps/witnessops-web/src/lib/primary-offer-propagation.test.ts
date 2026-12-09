@@ -137,7 +137,7 @@ test("one canonical record defines the primary paid entry point", () => {
   assert.equal(historical.productId, undefined);
   assert.equal(PRIMARY_OFFER.id, "agent-tools-access-review");
   assert.equal(PRIMARY_OFFER.route, "/catalog/workflows");
-  assert.equal(PRIMARY_OFFER.requestRoute, "/review/request");
+  assert.equal(PRIMARY_OFFER.requestRoute, "/contact");
   assert.equal(PRIMARY_OFFER.unit.en, "One agreed device and OS, one dated system-level inventory, one named agent setup, one selected connection and one consequential action");
   assert.equal(
     historical.cardSituation.en,
@@ -167,8 +167,8 @@ test("the historical primary contract retains its inclusions and exclusions", ()
 
 test("English and Polish historical links preserve the former offer ID", () => {
   for (const [locale, pathname] of [
-    ["en", "/review/request"],
-    ["pl", "/pl/review/request"],
+    ["en", "/contact"],
+    ["pl", "/pl/contact"],
   ] as const) {
     const href = buyerPublicOfferRequestHref(locale, PRIMARY_OFFER.id);
     const url = new URL(href, "https://witnessops.com");

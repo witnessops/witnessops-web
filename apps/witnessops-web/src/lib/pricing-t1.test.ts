@@ -10,7 +10,7 @@ test("Pricing T1 footprint terms create no intake identity or delivery contract"
     name: { en: "Early Bird — Internet Footprint Review" },
     price: { amount: "500", currency: "EUR", en: "€500 fixed · excluding VAT" },
   });
-  assert.equal(buyerRequestHref("en"), "/review/request");
+  assert.equal(buyerRequestHref("en"), "/contact");
   assert.equal(PRIMARY_OFFER.price.en, "Starting at €2,500 · excluding VAT");
   assert.equal(PRIMARY_OFFER.timing.en, "Target: 10 working days after accepted scope, authority, payment, handling and required inputs are confirmed");
   assert.match(buyerPublicOfferRequestHref("en", PRIMARY_OFFER.id), /offerId=agent-tools-access-review/);
@@ -24,8 +24,9 @@ test("English FAQ describes review pricing without changing signup boundaries", 
   const faq = readFileSync(resolve(__dirname, "../../../../content/witnessops/docs/faq.mdx"), "utf8");
   assert.ok(faq.includes("Creating an account is free. No card or subscription is required. The pricing page lists the current one-off review. Signup does not grant a paid app plan."));
   assert.doesNotMatch(faq, /Paid app plans on the pricing page are illustrative/);
-  assert.match(faq, /\/review\/request\?offerId=agent-action-security-review/);
-  assert.doesNotMatch(faq, /\/review\/request\?productId=OFFSEC-EXTERNAL-EXPOSURE/);
+  assert.match(faq, /\/contact\?offerId=agent-action-security-review/);
+  assert.doesNotMatch(faq, /\/contact\?productId=OFFSEC-EXTERNAL-EXPOSURE/);
+  assert.doesNotMatch(faq, /\/review\/request/);
   assert.match(faq, /scope and fee agreed in writing/i);
   assert.match(faq, /We don't test until you give written authority/);
   assert.match(faq, /explicit gaps/);

@@ -82,21 +82,17 @@ test(
       mismatches.push("/contact still asks for a name");
     }
 
-    const request = await read("/review/request");
-    if (request.response.status !== 200) mismatches.push(`/review/request status ${request.response.status}`);
-    if (request.response.headers.get("location")) mismatches.push("/review/request redirected");
-    if (canonicalHref(request.html) !== CANONICAL_CONTACT) mismatches.push("/review/request does not canonicalize to /contact");
-
     const polishContact = await read("/pl/contact");
-    const polishRequest = await read("/pl/review/request");
-    if (polishContact.response.status !== 200 || polishContact.response.headers.get("location")) {
-      mismatches.push("/pl/contact is not a direct 200");
+    if (polishContact.response.status !== 200 || polishContact.response.headers.get("location") || canonicalHref(polishContact.html) !== CANONICAL_PL_CONTACT) {
+      mismatches.push("/pl/contact is not a canonical direct 200");
     }
-    if (polishRequest.response.status !== 200 || polishRequest.response.headers.get("location")) {
-      mismatches.push("/pl/review/request is not a direct 200");
-    }
-    if (canonicalHref(polishContact.html) !== CANONICAL_PL_CONTACT || canonicalHref(polishRequest.html) !== CANONICAL_PL_CONTACT) {
-      mismatches.push("Polish request pages do not canonicalize to /pl/contact");
+    for (const [source, destination] of [["/review/request", "/contact"], ["/pl/review/request", "/pl/contact"]]) {
+      const query = "?offerId=agent-action-security-review&fitCall=1";
+      const { response } = await read(source + query);
+      const location = new URL(response.headers.get("location") ?? "/", base);
+      if (response.status !== 308 || location.pathname !== destination || location.search !== query) {
+        mismatches.push(`${source}: expected 308 to ${destination}${query}`);
+      }
     }
 
     assert.deepEqual(mismatches, []);

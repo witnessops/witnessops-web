@@ -174,7 +174,7 @@ test("specimen review CTA selects the current one-action review without expandin
   assert.doesNotMatch(page, /PRIMARY_OFFER|current review adds a dated/);
   assert.equal(
     buyerPublicOfferRequestHref("en", PUBLIC_AGENT_ACTION_OFFER.id),
-    "/review/request?offerId=agent-action-security-review&offer=AI+Agent+Red+Teaming",
+    "/contact?offerId=agent-action-security-review&offer=AI+Agent+Red+Teaming",
   );
   assert.equal(PUBLIC_AGENT_ACTION_OFFER.price.en, "Scope and fee are agreed in writing before any testing starts.");
   assert.equal(PUBLIC_AGENT_ACTION_OFFER.unit.en, "One consequential agent or automation action in one agreed workflow");
@@ -184,7 +184,7 @@ test("specimen review CTA selects the current one-action review without expandin
 test("historical inventory-review identity and commercial terms remain unchanged", () => {
   assert.equal(
     buyerPublicOfferRequestHref("en", "agent-tools-access-review"),
-    "/review/request?offerId=agent-tools-access-review&offer=AI+Agent+Tools+%26+Access+Review",
+    "/contact?offerId=agent-tools-access-review&offer=AI+Agent+Tools+%26+Access+Review",
   );
   assert.equal(PRIMARY_OFFER.id, "agent-tools-access-review");
   assert.equal(PRIMARY_OFFER.name.en, "AI Agent Tools & Access Review");

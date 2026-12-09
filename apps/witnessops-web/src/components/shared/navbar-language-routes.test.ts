@@ -19,7 +19,7 @@ test("primary navigation exposes the service catalogue and exploration groups wi
   }
   assert.deepEqual(PUBLIC_NAV_LINKS.map((link) => [link.label, link.href]), [["Research", "/research"], ["Docs", "/docs"]]);
   assert.deepEqual(PUBLIC_NAV_GROUPS.map((group) => [group.label, group.links.map((link) => link.href)]), [
-    ["Services", ["/catalog", "/reviews/agent-action-security-review", "/how-it-works", "/review/sample-cases", "/review/request"]],
+    ["Services", ["/catalog", "/reviews/agent-action-security-review", "/how-it-works", "/review/sample-cases", "/contact"]],
     ["Explore", [ACADEMY_PUBLIC_HREF, "/chronicles", "/company", "/security"]],
   ]);
   const destinations = PUBLIC_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href));
@@ -31,7 +31,7 @@ test("primary navigation exposes the service catalogue and exploration groups wi
   assert.equal(PRIMARY_OFFER.name.en, "AI Agent Tools & Access Review");
   assert.match(navbar, /POLISH_PUBLIC_NAV\.cta\.label/);
   assert.equal(POLISH_PUBLIC_NAV.cta.label, "Zapytaj o ocenę bezpieczeństwa");
-  assert.equal(POLISH_PUBLIC_NAV.cta.href, "/pl/review/request");
+  assert.equal(POLISH_PUBLIC_NAV.cta.href, "/pl/contact");
 });
 
 test("service discovery links target the Academy public entrance with localized access guidance", () => {
@@ -50,7 +50,7 @@ test("shared navigation preserves Polish destinations and labels English-only co
   assert.match(navbar, /href: POLISH_PUBLIC_NAV\.cta\.href/);
   assert.deepEqual(POLISH_NAV_LINKS.map((link) => link.href), ["/research", "/pl/docs"]);
   assert.deepEqual(POLISH_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href)), [
-    "/pl/catalog", "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases", "/pl/review/request",
+    "/pl/catalog", "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases", "/pl/contact",
     ACADEMY_PUBLIC_HREF, "/chronicles", "/pl/company", "/pl/security",
   ]);
   for (const group of POLISH_NAV_GROUPS) {
@@ -73,7 +73,7 @@ test("language switch preserves every approved paired buyer route", () => {
     ["/customer-security-review", "/pl/customer-security-review"],
     ["/library", "/pl/library"],
     ["/why-witnessops", "/pl/why-witnessops"],
-    ["/review/request", "/pl/review/request"],
+    ["/contact", "/pl/contact"],
     ["/privacy", "/pl/privacy"],
     ["/terms", "/pl/terms"],
     ["/security", "/pl/security"],
@@ -90,12 +90,12 @@ test("request language switch preserves current and historical offer queries", (
     "offerId=bounded-workflow-review&offer=Agent+Action+Security+Review",
   ]) {
     assert.equal(
-      localizedHref("/review/request", offerQuery, "pl"),
-      `/pl/review/request?${offerQuery}`,
+      localizedHref("/contact", offerQuery, "pl"),
+      `/pl/contact?${offerQuery}`,
     );
     assert.equal(
-      localizedHref("/pl/review/request", offerQuery, "en"),
-      `/review/request?${offerQuery}`,
+      localizedHref("/pl/contact", offerQuery, "en"),
+      `/contact?${offerQuery}`,
     );
   }
 });
@@ -187,7 +187,7 @@ test("mobile menu is a viewport-bounded scrolling sheet with one primary action"
 test("English public navigation uses Request a security assessment as the primary action", () => {
   assert.doesNotMatch(navbar, /homepageNativeChrome/);
   assert.match(navbar, /getDesktopCtaClassName/);
-  assert.match(navbar, /label: "Request a security assessment",\s+href: "\/review\/request",\s+variant: "primary"/);
+  assert.match(navbar, /label: "Request a security assessment",\s+href: "\/contact",\s+variant: "primary"/);
   assert.doesNotMatch(navbar, /label: "Discuss a review"/);
   assert.doesNotMatch(navbar, /bg-text-primary text-surface-bg/);
   assert.doesNotMatch(navbar, /#2b2b25|#37372f/);

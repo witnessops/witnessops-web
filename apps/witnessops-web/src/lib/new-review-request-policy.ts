@@ -140,7 +140,7 @@ export function newSalesEnquiryOptions(locale: "en" | "pl") {
 }
 
 export function newSalesRequestHref(locale: "en" | "pl"): string {
-  const base = locale === "pl" ? "/pl/review/request" : "/review/request";
+  const base = locale === "pl" ? "/pl/contact" : "/contact";
   return `${base}?offerId=${NEW_SALES_AGENT_ACTION_OFFER_ID}`;
 }
 

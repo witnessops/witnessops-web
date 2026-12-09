@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const SAMPLE_PATH = "/review/sample-cases/ai-agent-action-proof-run";
 const VERIFIER_PATH = "/samples/api-key-rotation/v1/verify.mjs";
 const REVIEW_HREF =
-  "/review/request?offerId=agent-action-security-review&offer=AI+Agent+Red+Teaming";
+  "/contact?offerId=agent-action-security-review&offer=AI+Agent+Red+Teaming";
 
 test("the proof page enforces its bounded claim, offer, metadata, and replay contract", async ({
   browser,

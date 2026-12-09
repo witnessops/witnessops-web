@@ -13,7 +13,7 @@ for (const width of [390, 1440]) {
     const account = width < 1024 ? nav.locator('[data-mobile-account-actions]') : nav;
     const cta = account.getByRole('link', { name: 'Request a security assessment', exact: true }).filter({ visible: true });
     await expect(cta).toHaveCount(1);
-    await expect(cta).toHaveAttribute('href', '/review/request');
+    await expect(cta).toHaveAttribute('href', '/contact');
     await expect(cta).toBeInViewport();
     const loginLink = account.getByRole('link', { name: 'Log in', exact: true }).filter({ visible: true });
     if (login) await expect(loginLink).toHaveAttribute('href', login);

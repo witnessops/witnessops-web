@@ -19,7 +19,7 @@ export const POLISH_PUBLIC_NAV = {
     { label: "Przykłady (EN)", href: "/review/sample-cases" },
     { label: "Dokumentacja", href: "/pl/docs" },
   ],
-  cta: { label: "Zapytaj o ocenę bezpieczeństwa", href: "/pl/review/request", variant: "primary" },
+  cta: { label: "Zapytaj o ocenę bezpieczeństwa", href: "/pl/contact", variant: "primary" },
 } as const;
 
 export type PolishOfferCopy = {
@@ -159,14 +159,14 @@ function isUnpairedPolishDocsLeaf(pathname: string): boolean {
 
 export function polishOfferRequestHref(productId: CanonicalOffsecProductId): string {
   const sku = getSku(productId);
-  if (!sku) return "/pl/review/request";
+  if (!sku) return "/pl/contact";
   const buyerService = buyerServiceByProductId(productId);
 
   const params = new URLSearchParams({
     productId: sku.id,
     offer: buyerService?.name.pl ?? sku.name,
   });
-  return `/pl/review/request?${params.toString()}`;
+  return `/pl/contact?${params.toString()}`;
 }
 
 export function getPolishSkus() {
