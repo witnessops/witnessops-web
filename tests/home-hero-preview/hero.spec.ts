@@ -33,7 +33,7 @@ async function expectSharedCopy(page: Page) {
   );
   const primary = page.locator('[data-ui-proof-id="homepage-hero-primary-cta"]');
   await expect(primary).toHaveText("Scope a review");
-  await expect(primary).toHaveAttribute("href", "/review/request");
+  await expect(primary).toHaveAttribute("href", "/contact");
   await expect(page.locator('[data-ui-proof-id="homepage-sample-review-cta"]')).toHaveAttribute(
     "href", "/review/sample-cases/ai-agent-action-proof-run",
   );

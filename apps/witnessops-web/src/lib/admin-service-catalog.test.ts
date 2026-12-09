@@ -64,7 +64,7 @@ test("admin services mirror the public agent review without inventing contracts"
   assert.ok(agentAction);
   assert.match(
     agentAction.requestHref,
-    /^\/review\/request\?offerId=agent-action-security-review(?:&|$)/,
+    /^\/contact\?offerId=agent-action-security-review(?:&|$)/,
   );
   assert.deepEqual(agentAction.requestContext, {
     kind: "public_offer",
@@ -118,7 +118,7 @@ test("admin services preserve the selected offer for every public service", () =
   assert.ok(
     services.some((service) =>
       service.requestHref.startsWith(
-        "/review/request?offerId=agent-action-security-review",
+        "/contact?offerId=agent-action-security-review",
       ),
     ),
   );

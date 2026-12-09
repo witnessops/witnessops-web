@@ -27,7 +27,7 @@ for (const width of [1280, 768, 390, 320]) {
   });
 }
 
-for (const pathname of ["/", "/pricing", "/review/request"]) test(`${pathname} enquiry submits the accepted contract and requires mailbox verification`, async ({ page }) => {
+for (const pathname of ["/", "/pricing", "/contact"]) test(`${pathname} enquiry submits the accepted contract and requires mailbox verification`, async ({ page }) => {
   let submitted: unknown;
   await page.route("**/api/review/request", async route => {
     submitted = route.request().postDataJSON();
@@ -44,5 +44,5 @@ for (const pathname of ["/", "/pricing", "/review/request"]) test(`${pathname} e
   expect(reviewRequestSchema.safeParse(submitted).success).toBe(true);
   expect(submitted).toMatchObject({ email: "buyer@example.com", intent: "agent-action-security-review" });
   expect(submitted).toMatchObject({ scope: expect.stringContaining("Offer: agent-action-security-review") });
-  expect(new URL(page.url()).pathname).toBe(pathname === "/pricing" ? "/review/request" : pathname);
+  expect(new URL(page.url()).pathname).toBe(pathname === "/pricing" ? "/contact" : pathname);
 });

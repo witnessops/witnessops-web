@@ -51,7 +51,7 @@ for (const locale of ["en", "pl"] as const) {
         expect(emailUrl.pathname).toBe(PUBLIC_CONTACT_EMAIL);
         expect([...emailUrl.searchParams.keys()]).toEqual(["subject"]);
         expect(emailUrl.searchParams.get("subject")).toBe(`WitnessOps request — ${offer.name}`);
-        await expect(card.locator('a[href*="/review/request"]')).toHaveCount(0);
+        await expect(card.locator('a[href*="/contact"]')).toHaveCount(0);
       }
 
       const serviceCards = page.locator("article[data-buyer-service]");
@@ -72,7 +72,7 @@ for (const locale of ["en", "pl"] as const) {
       await expect(reviewLinks).toHaveCount(2);
       const requestLink = reviewLinks.first();
       const requestUrl = new URL((await requestLink.getAttribute("href")) ?? "", "http://witnessops.test");
-      expect(requestUrl.pathname).toBe(locale === "pl" ? "/pl/review/request" : "/review/request");
+      expect(requestUrl.pathname).toBe(locale === "pl" ? "/pl/contact" : "/contact");
       expect(requestUrl.searchParams.get("offerId")).toBe(PUBLIC_AGENT_ACTION_REVIEW_ID);
       expect(requestUrl.searchParams.has("productId")).toBe(false);
       expect(requestUrl.searchParams.get("offer")).toBe(PUBLIC_AGENT_ACTION_OFFER.name[locale]);

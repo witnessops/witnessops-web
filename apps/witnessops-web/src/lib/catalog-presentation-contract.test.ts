@@ -76,7 +76,7 @@ test("presentation cleanup preserves locked names, ids, and price contracts", ()
   assert.equal(PRIMARY_OFFER.deliveryMethod.en, "Manual agent/tool observation and action reconstruction");
   assert.equal(PRIMARY_OFFER.id, "agent-tools-access-review");
   assert.equal(PRIMARY_OFFER.route, "/catalog/workflows");
-  assert.equal(PRIMARY_OFFER.requestRoute, "/review/request");
+  assert.equal(PRIMARY_OFFER.requestRoute, "/contact");
   assert.equal(PRIMARY_OFFER.commercialContract.price, "from_eur_2500_fixed_quote_after_scope");
   assert.equal(PRIMARY_OFFER.price.amount, "2500");
 

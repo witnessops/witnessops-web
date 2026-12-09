@@ -6,9 +6,9 @@ import { reviewRequestHrefForLocation } from "./review-request-context";
 
 test("shared sales CTAs use only the current agent offer on active and historical routes", () => {
   for (const locale of ["en", "pl"] as const) {
-    const expected = `${locale === "pl" ? "/pl" : ""}/review/request?offerId=agent-action-security-review`;
+    const expected = `${locale === "pl" ? "/pl" : ""}/contact?offerId=agent-action-security-review`;
     const paths = [
-      "/", "/review/request", "/reviews", "/withdrawn-offer",
+      "/", "/contact", "/reviews", "/withdrawn-offer",
       "/reviews/external-attack-surface-review", "/customer-security-review",
       ...BUYER_SERVICES.flatMap((service) => service.detailHref[locale] ? [service.detailHref[locale]!] : []),
     ];
@@ -29,8 +29,8 @@ test("request query text cannot revive a retired sales CTA or propagate arbitrar
     "offerId=unknown&token=secret",
   ]) {
     assert.equal(
-      reviewRequestHrefForLocation("en", "/review/request", new URLSearchParams(query)),
-      "/review/request?offerId=agent-action-security-review",
+      reviewRequestHrefForLocation("en", "/contact", new URLSearchParams(query)),
+      "/contact?offerId=agent-action-security-review",
       query,
     );
   }

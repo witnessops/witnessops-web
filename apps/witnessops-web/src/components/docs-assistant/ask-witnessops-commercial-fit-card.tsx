@@ -86,7 +86,7 @@ export function AskWitnessOpsCommercialFitCard({
     : undefined;
   const fitCheckHref = selectedService
     ? `${buyerServiceRequestHref(language, selectedService)}&source=ask&result=${fit.result}`
-    : `${language === "pl" ? "/pl" : ""}/review/request?source=ask`;
+    : `${language === "pl" ? "/pl" : ""}/contact?source=ask`;
   const heading = external
     ? likely
       ? pl

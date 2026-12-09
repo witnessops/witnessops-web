@@ -5,6 +5,18 @@
   "basePath": "",
   "redirects": [
     {
+      "source": "/review/request",
+      "destination": "/contact",
+      "statusCode": 301,
+      "regex": "^(?!/_next)/review/request(?:/)?$"
+    },
+    {
+      "source": "/pl/review/request",
+      "destination": "/pl/contact",
+      "statusCode": 301,
+      "regex": "^(?!/_next)/pl/review/request(?:/)?$"
+    },
+    {
       "source": "/:path+/",
       "destination": "/:path+",
       "internal": true,

@@ -40,7 +40,7 @@ test("ask_witnessops returns bounded public guidance without claiming verificati
   assert.equal(answer.status, "success");
   assert.ok(answer.answer.length > 0);
   assert.match(answer.limitation, /does not verify/i);
-  assert.equal(answer.route?.url, "https://witnessops.com/review/request");
+  assert.equal(answer.route?.url, "https://witnessops.com/contact");
   assert.ok(answer.sources.length > 0);
   assert.ok(
     answer.sources.every((source) => isPublicWitnessOpsUrl(source.url)),

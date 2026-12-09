@@ -174,7 +174,7 @@ export function ReviewRequestConfirmed({
           {text.missingBody}
         </p>
         <Link
-          href={locale === "pl" ? "/pl/review/request" : "/review/request"}
+          href={locale === "pl" ? "/pl/contact" : "/contact"}
           className="mt-7 inline-flex min-h-12 items-center rounded-[4px] border border-[var(--color-action-fill)] bg-[var(--color-action-fill)] px-5 text-sm font-medium text-[var(--color-action-on-fill)] transition hover:border-[var(--color-action-fill-hover)] hover:bg-[var(--color-action-fill-hover)]"
         >
           {text.restart}
@@ -309,7 +309,7 @@ export function RecordedReviewRequest({ confirmation }: { confirmation: ReviewRe
       </div>
 
       <div className="mt-10">
-        <PublicContactRoute locale={locale} subject="fit-check" compact primaryHref={locale === "pl" ? "/pl/review/request" : "/review/request"} />
+        <PublicContactRoute locale={locale} subject="fit-check" compact primaryHref={locale === "pl" ? "/pl/contact" : "/contact"} />
       </div>
     </main>
   );

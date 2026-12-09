@@ -49,7 +49,7 @@ async function expectWithdrawnShell(page: Page, path: string, sample = false) {
   const prefix = polish ? "/pl" : "";
   await expect(main.locator(`a[href="${prefix}/reviews/agent-action-security-review"]`)).toHaveCount(1);
   await expect(main.locator(`a[href="${prefix}/reviews/external-attack-surface-review"]`)).toHaveCount(0);
-  await expect(main.locator('a[href*="/review/request"]')).toHaveCount(0);
+  await expect(main.locator('a[href*="/contact"]')).toHaveCount(0);
   await expect(main.locator("form")).toHaveCount(0);
   if (sample) {
     await expect(main.locator('a[href="/review/sample-cases"]')).toHaveCount(1);
@@ -79,7 +79,7 @@ test("current review puts its price and fit-check CTA before long detail on narr
       await expect(commercial).toContainText(locale === "en" ? /€2,500\s+excl\.\s+VAT/ : /€2\s+500\s+bez\s+VAT/);
       const cta = commercial.getByRole("link");
       const target = new URL((await cta.getAttribute("href")) ?? "", "http://witnessops.test");
-      expect(target.pathname).toBe(`${locale === "pl" ? "/pl" : ""}/review/request`);
+      expect(target.pathname).toBe(`${locale === "pl" ? "/pl" : ""}/contact`);
       expect(target.searchParams.get("offerId")).toBe("agent-action-security-review");
       await expect(main).toContainText(locale === "en" ? "effective permissions" : "efektywne uprawnienia");
       await expect(main).toContainText(locale === "en" ? "actual saved change" : "faktycznie zapisaną zmianę");

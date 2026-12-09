@@ -165,7 +165,7 @@ export default function SampleReportPage() {
               ))}
             </div>
             <div className="flex flex-wrap gap-3 pt-2">
-              <CtaButton href="/review/request" variant="primary" label="Request a security assessment" />
+              <CtaButton href="/contact" variant="primary" label="Request a security assessment" />
               <CtaButton href="/review/sample-cases" variant="secondary" label="Browse all examples" />
             </div>
           </section>

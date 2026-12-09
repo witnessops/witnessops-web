@@ -84,8 +84,8 @@ test("legacy, pilot, ambiguous, and display-only request URLs do not open a form
       || (params.offerId === "OFFSEC-EXTERNAL-EXPOSURE" && !params.productId);
     assert.match(html, parked ? /no longer available/ : /This link does not start a new review/);
     assert.match(html, /Existing requests and issued agreements keep their original terms/);
-    assert.match(html, /href="\/review\/request\?offerId=agent-action-security-review"/);
-    assert.doesNotMatch(html, /href="\/review\/request\?productId=OFFSEC-EXTERNAL-EXPOSURE"/);
+    assert.match(html, /href="\/contact\?offerId=agent-action-security-review"/);
+    assert.doesNotMatch(html, /href="\/contact\?productId=OFFSEC-EXTERNAL-EXPOSURE"/);
     assert.doesNotMatch(html, /offerId=agent-tools-access-review/);
   }
 
@@ -96,7 +96,7 @@ test("legacy, pilot, ambiguous, and display-only request URLs do not open a form
   );
   assert.equal(polish.includes("<form"), false);
   assert.match(polish, /Ten link nie rozpoczyna nowego przeglądu/);
-  assert.match(polish, /href="\/pl\/review\/request\?offerId=agent-action-security-review"/);
+  assert.match(polish, /href="\/pl\/contact\?offerId=agent-action-security-review"/);
 });
 
 test("the unselected enquiry is the agent review and has no offer selector", async () => {

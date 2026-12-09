@@ -72,7 +72,7 @@ test("follow-ups and history retain a recommended service name without promoting
   const service = BUYER_SERVICES.find((entry) => entry.id === "customer-security-review-sprint")!;
   const response: AskWitnessOpsUiAnswer = { ...answer(), recommendation: {
     service_id: service.id, name: service.name.en, price_label: service.price.en,
-    delivery_label: service.timing.en, detail_href: service.detailHref.en!, request_href: "/review/request",
+    delivery_label: service.timing.en, detail_href: service.detailHref.en!, request_href: "/contact",
   } };
   const questions = askFollowUpQuestions(response);
   assert.equal(questions.length, 0);
@@ -81,7 +81,7 @@ test("follow-ups and history retain a recommended service name without promoting
   const history = askConversationHistory(getAskConversation());
   assert.ok(history[1].content.includes("scoped findings report"));
   assert.ok(!history[1].content.includes(service.price.en));
-  assert.ok(!history[1].content.includes("/review/request"));
+  assert.ok(!history[1].content.includes("/contact"));
 });
 
 
@@ -135,7 +135,7 @@ test("assembled paid fallback remains visible without becoming history or a prop
 test("card identity deduplicates generated recommendations and distinguishes assembled offers", () => {
   const fallback = paidFallback();
   const generated = { ...answer(), recommendation: { service_id: "agent-action-security-review", name: "AI Agent Red Teaming",
-    price_label: "€2,500\u00A0excl.\u00A0VAT", delivery_label: "Delivery timing agreed in the signed statement of work", detail_href: "/catalog", request_href: "/review/request?offerId=agent-action-security-review" } } satisfies AskWitnessOpsUiAnswer;
+    price_label: "€2,500\u00A0excl.\u00A0VAT", delivery_label: "Delivery timing agreed in the signed statement of work", detail_href: "/catalog", request_href: "/contact?offerId=agent-action-security-review" } } satisfies AskWitnessOpsUiAnswer;
   assert.equal(shouldShowServiceCard(generated), true);
   assert.equal(shouldShowServiceCard(generated, generated), false);
   assert.equal(shouldShowServiceCard(generated, fallback), false);

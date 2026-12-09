@@ -92,8 +92,8 @@ test("English and Polish footers list the agent review and the footer-linked pag
   assert.ok(enHrefs.includes("/catalog"));
   assert.ok(plHrefs.includes("/pl/catalog"));
   // Exactly one link to the request form per footer: the brand CTA.
-  assert.equal(enHrefs.filter((href) => href.split("?")[0] === "/review/request").length, 1);
-  assert.equal(plHrefs.filter((href) => href.split("?")[0] === "/pl/review/request").length, 1);
+  assert.equal(enHrefs.filter((href) => href.split("?")[0] === "/contact").length, 1);
+  assert.equal(plHrefs.filter((href) => href.split("?")[0] === "/pl/contact").length, 1);
   assert.equal(enHrefs.includes("/reviews/external-attack-surface-review"), false);
   assert.equal(plHrefs.includes("/pl/reviews/external-attack-surface-review"), false);
   assert.equal(enHrefs.includes(EXTERNAL_ATTACK_SURFACE_OFFER.route.en), false);
@@ -135,9 +135,9 @@ test("English and Polish footers list the agent review and the footer-linked pag
 });
 
 test("footer language switch keeps the request query on paired pages", () => {
-  const html = renderFooter("/review/request", "offerId=agent-action-security-review&fitCall=1");
+  const html = renderFooter("/contact", "offerId=agent-action-security-review&fitCall=1");
   const links = hrefs(html);
-  assert.ok(links.includes("/pl/review/request?offerId=agent-action-security-review&fitCall=1"), links.join("\n"));
-  const plHtml = renderFooter("/pl/review/request", "offerId=agent-action-security-review");
-  assert.ok(hrefs(plHtml).includes("/review/request?offerId=agent-action-security-review"));
+  assert.ok(links.includes("/pl/contact?offerId=agent-action-security-review&fitCall=1"), links.join("\n"));
+  const plHtml = renderFooter("/pl/contact", "offerId=agent-action-security-review");
+  assert.ok(hrefs(plHtml).includes("/contact?offerId=agent-action-security-review"));
 });

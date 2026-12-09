@@ -157,7 +157,7 @@ export function askWitnessOps(question: string) {
     route: assembled.route
       ? {
           id: assembled.route.route_id,
-          url: new URL(assembled.route.href, PUBLIC_ORIGIN).toString(),
+          url: new URL(assembled.route.route_id === "route.fit-check" ? "/contact" : assembled.route.href, PUBLIC_ORIGIN).toString(),
         }
       : null,
     sources: assembled.presented_sources.map((source) => ({

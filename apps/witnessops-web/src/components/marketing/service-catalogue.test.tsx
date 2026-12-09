@@ -48,7 +48,7 @@ for (const locale of ["en", "pl"] as const) {
     assert.ok(review);
     assert.ok(review.includes(PUBLIC_AGENT_ACTION_OFFER.name[locale]));
     assert.ok(review.includes(PUBLIC_AGENT_ACTION_OFFER.price[locale]));
-    assert.ok(review.includes(`${locale === "pl" ? "/pl" : ""}/review/request?offerId=agent-action-security-review`));
+    assert.ok(review.includes(`${locale === "pl" ? "/pl" : ""}/contact?offerId=agent-action-security-review`));
     assert.ok(review.includes(`${locale === "pl" ? "/pl" : ""}/reviews/agent-action-security-review`));
     assert.doesNotMatch(review, /AI Agent Architecture Review|€750|€1,500|mailto:/);
     assert.equal([...html.matchAll(/data-buyer-service=/g)].length, 1);

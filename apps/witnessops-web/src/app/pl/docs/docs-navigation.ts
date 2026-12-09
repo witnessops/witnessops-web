@@ -17,7 +17,7 @@ export const POLISH_DOCS_SECTIONS = [
       ["Zrozum usługę", "/pl/docs/understand-the-service"],
       ["Jak działa WitnessOps", "/pl/docs/how-witnessops-works"],
       ["Poznaj ofertę", "/pl/catalog"],
-      ["Zapytaj o ocenę bezpieczeństwa", "/pl/review/request"],
+      ["Zapytaj o ocenę bezpieczeństwa", "/pl/contact"],
       ["Najczęstsze pytania", "/pl/docs/faq"],
     ],
   },

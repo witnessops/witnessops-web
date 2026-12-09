@@ -4,14 +4,14 @@ const scenarios = [
   { path: "/", locale: "en", width: 390, height: 844 },
   { path: "/pl", locale: "pl", width: 1440, height: 900 },
   { path: "/pl", locale: "pl", width: 390, height: 844 },
-  { path: "/review/request", locale: "en", width: 1440, height: 1100 },
-  { path: "/review/request", locale: "en", width: 768, height: 1024 },
-  { path: "/review/request", locale: "en", width: 390, height: 844 },
-  { path: "/review/request", locale: "en", width: 320, height: 740 },
-  { path: "/pl/review/request", locale: "pl", width: 1440, height: 1100 },
-  { path: "/pl/review/request", locale: "pl", width: 768, height: 1024 },
-  { path: "/pl/review/request", locale: "pl", width: 390, height: 844 },
-  { path: "/pl/review/request", locale: "pl", width: 320, height: 740 },
+  { path: "/contact", locale: "en", width: 1440, height: 1100 },
+  { path: "/contact", locale: "en", width: 768, height: 1024 },
+  { path: "/contact", locale: "en", width: 390, height: 844 },
+  { path: "/contact", locale: "en", width: 320, height: 740 },
+  { path: "/pl/contact", locale: "pl", width: 1440, height: 1100 },
+  { path: "/pl/contact", locale: "pl", width: 768, height: 1024 },
+  { path: "/pl/contact", locale: "pl", width: 390, height: 844 },
+  { path: "/pl/contact", locale: "pl", width: 320, height: 740 },
 ] as const;
 
 const requiredFields = [
@@ -192,8 +192,8 @@ test("review request routes remain responsive, accessible, and usable", async ({
 
 test("historical one-action links do not select a new review", async ({ page }) => {
   for (const path of [
-    "/review/request?offerId=bounded-workflow-review",
-    "/pl/review/request?offerId=bounded-workflow-review",
+    "/contact?offerId=bounded-workflow-review",
+    "/pl/contact?offerId=bounded-workflow-review",
   ]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
@@ -208,7 +208,7 @@ test("historical one-action links do not select a new review", async ({ page }) 
 
 test("Polish enquiry explains an uncertain network failure without losing the form", async ({ page }) => {
   await page.route("**/api/review/request", (route) => route.abort("failed"));
-  await page.goto("/pl/review/request", { waitUntil: "networkidle" });
+  await page.goto("/pl/contact", { waitUntil: "networkidle" });
   const form = page.locator("main form");
   await form.locator("#email").fill("buyer@example.org");
   await form.locator("#workflow").fill("Przykładowy zwrot płatności");
@@ -230,7 +230,7 @@ test("Polish enquiry treats server errors and incomplete success responses as un
     { status: 201, body: "not-json" },
   ]) {
     await page.route("**/api/review/request", (route) => route.fulfill({ ...response, contentType: "application/json" }));
-    await page.goto("/pl/review/request", { waitUntil: "networkidle" });
+    await page.goto("/pl/contact", { waitUntil: "networkidle" });
     const form = page.locator("main form");
     await form.locator("#email").fill("buyer@example.org");
     await form.locator("#workflow").fill("Przykładowy zwrot płatności");
@@ -364,8 +364,8 @@ test("expert-time request asks for a time through email verification without cla
     // Design 2026-11-13); the expert-time request stays available by URL.
     await page.goto(prefix || "/", { waitUntil: "networkidle" });
     await expect(page.locator("#site-footer").getByRole("link", { name: cta, exact: true })).toHaveCount(0);
-    await page.goto(`${prefix}/review/request?offerId=agent-action-security-review&fitCall=1`, { waitUntil: "networkidle" });
-    await expect(page).toHaveURL(new RegExp(`${prefix}/review/request\\?.*fitCall=1`));
+    await page.goto(`${prefix}/contact?offerId=agent-action-security-review&fitCall=1`, { waitUntil: "networkidle" });
+    await expect(page).toHaveURL(new RegExp(`${prefix}/contact\\?.*fitCall=1`));
     await expect(page.locator("main h1")).toHaveText(cta);
     const form = page.locator("main form");
     await expect(form.locator("#workflow, #approvalBoundary, #decisionTiming")).toHaveCount(0);
@@ -416,7 +416,7 @@ test("AI Agent Red Teaming gathers one non-secret consequential action", async (
   for (const scenario of [
     {
       locale: "en",
-      path: "/review/request",
+      path: "/contact",
       fitTitle: "Start your AI Agent Red Teaming.",
       contractMarkers: [
         "AI Agent Red Teaming",
@@ -428,7 +428,7 @@ test("AI Agent Red Teaming gathers one non-secret consequential action", async (
     },
     {
       locale: "pl",
-      path: "/pl/review/request",
+      path: "/pl/contact",
       fitTitle: "Zapytaj o Red teaming agentów AI.",
       contractMarkers: [
         "Red teaming agentów AI",
@@ -560,7 +560,7 @@ test("supported request identities open a selling form and rejected identities s
     ["offerId=agent-action-security-review", "agent-action-security-review"],
     ["", "agent-action-security-review"],
   ] as const) {
-    const response = await page.goto(`/review/request${query ? `?${query}` : ""}`, {
+    const response = await page.goto(`/contact${query ? `?${query}` : ""}`, {
       waitUntil: "networkidle",
     });
     expect(response?.status(), query || "empty").toBe(200);
@@ -569,7 +569,7 @@ test("supported request identities open a selling form and rejected identities s
     await expect(form.locator('input[name="intent"]')).toHaveValue(intent);
   }
 
-  const parked = await page.goto("/review/request?productId=OFFSEC-EXTERNAL-EXPOSURE", {
+  const parked = await page.goto("/contact?productId=OFFSEC-EXTERNAL-EXPOSURE", {
     waitUntil: "networkidle",
   });
   expect(parked?.status()).toBe(200);
@@ -585,7 +585,7 @@ test("supported request identities open a selling form and rejected identities s
     "offerId=agent-tools-access-review&offer=Public+Exposure+Review",
     "offerId=agent-tools-access-review&offer=Buyer-edited+title&productId=OFFSEC-EXTERNAL-EXPOSURE",
   ]) {
-    const response = await page.goto(`/review/request?${query}`, {
+    const response = await page.goto(`/contact?${query}`, {
       waitUntil: "networkidle",
     });
     expect(response?.status(), query).toBe(200);
@@ -606,16 +606,16 @@ test("supported request identities open a selling form and rejected identities s
 test("External Attack Surface Review queries stay closed and do not sell that review", async ({ browser }) => {
   for (const scenario of [
     {
-      path: "/review/request?productId=OFFSEC-EXTERNAL-EXPOSURE",
+      path: "/contact?productId=OFFSEC-EXTERNAL-EXPOSURE",
       title: "External Attack Surface Review is no longer available",
       body: "AI Agent Red Teaming is a separate service.",
-      href: "/review/request?offerId=agent-action-security-review",
+      href: "/contact?offerId=agent-action-security-review",
     },
     {
-      path: "/pl/review/request?productId=OFFSEC-EXTERNAL-EXPOSURE",
+      path: "/pl/contact?productId=OFFSEC-EXTERNAL-EXPOSURE",
       title: "External Attack Surface Review nie jest już dostępny",
       body: "Red teaming agentów AI to odrębna usługa.",
-      href: "/pl/review/request?offerId=agent-action-security-review",
+      href: "/pl/contact?offerId=agent-action-security-review",
     },
   ] as const) {
     const context = await browser.newContext({
@@ -642,7 +642,7 @@ test("External Attack Surface Review queries stay closed and do not sell that re
 test("product query routes preserve exposure scope and unresolved pilot fallback", async ({ browser }) => {
   const routeScenarios = [
     {
-      path: "/review/request?productId=OFFSEC-EXTERNAL-EXPOSURE",
+      path: "/contact?productId=OFFSEC-EXTERNAL-EXPOSURE",
       heading: "External Attack Surface Review is no longer available",
       intent: null,
       selectedOffer: null,
@@ -650,7 +650,7 @@ test("product query routes preserve exposure scope and unresolved pilot fallback
       authorizationBoundary: null,
     },
     {
-      path: "/pl/review/request?productId=OFFSEC-EXTERNAL-EXPOSURE",
+      path: "/pl/contact?productId=OFFSEC-EXTERNAL-EXPOSURE",
       heading: "External Attack Surface Review nie jest już dostępny",
       intent: null,
       selectedOffer: null,
@@ -658,7 +658,7 @@ test("product query routes preserve exposure scope and unresolved pilot fallback
       authorizationBoundary: null,
     },
     {
-      path: "/review/request?productId=OFFSEC-PILOT",
+      path: "/contact?productId=OFFSEC-PILOT",
       heading: "This link does not start a new review",
       intent: null,
       selectedOffer: null,
@@ -666,7 +666,7 @@ test("product query routes preserve exposure scope and unresolved pilot fallback
       authorizationBoundary: null,
     },
     {
-      path: "/pl/review/request?productId=OFFSEC-PILOT",
+      path: "/pl/contact?productId=OFFSEC-PILOT",
       heading: "Ten link nie rozpoczyna nowego przeglądu",
       intent: null,
       selectedOffer: null,
@@ -735,13 +735,13 @@ test("confirmation routes fail closed without a browser-held request record", as
       path: "/review/request/confirmed",
       title: "No request record in this browser.",
       body: "No confirmed request record is present in this browser session.",
-      restart: "/review/request",
+      restart: "/contact",
     },
     {
       path: "/pl/review/request/confirmed",
       title: "Brak zapisu zgłoszenia w tej przeglądarce.",
       body: "W tej sesji przeglądarki nie ma potwierdzonego zapisu zgłoszenia.",
-      restart: "/pl/review/request",
+      restart: "/pl/contact",
     },
   ] as const;
 
@@ -894,5 +894,16 @@ test("historical confirmations preserve their saved label and carry no current f
       await expect(record).toContainText(offerLabel ?? "agent-action-security-review");
       await expect(confirmed).not.toContainText(/€[\s\d]|AI Agent Red Teaming|Red teaming agentów AI/);
     }
+  }
+});
+
+test("legacy request URLs redirect permanently to contact with query context", async ({ request }) => {
+  for (const [source, destination] of [["/review/request", "/contact"], ["/pl/review/request", "/pl/contact"]]) {
+    const query = "offerId=agent-action-security-review&fitCall=1&source=ask";
+    const response = await request.get(`${source}?${query}`, { maxRedirects: 0 });
+    expect(response.status()).toBe(301);
+    const location = new URL(response.headers().location, "http://localhost");
+    expect(location.pathname).toBe(destination);
+    expect(location.searchParams.toString()).toBe(query);
   }
 });

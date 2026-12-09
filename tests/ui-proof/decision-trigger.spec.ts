@@ -12,7 +12,7 @@ for (const locale of ["en", "pl"] as const) {
       await triggers.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `artifacts/ui-proof/decision-triggers/home-${locale}-${width}.png` });
       await triggers.getByRole("link").click();
-      await expect(page).toHaveURL(new RegExp(`${prefix}/review/request$`));
+      await expect(page).toHaveURL(new RegExp(`${prefix}/contact$`));
 
       const submissions: Record<string, unknown>[] = [];
       await page.route("**/api/review/request", async route => {

@@ -149,7 +149,7 @@ test("Ask WitnessOps does not cover the dedicated review request form", () => {
   const content = source("docs-assistant-widget.tsx");
 
   assert.match(content, /HIDDEN_WIDGET_PATHS/);
-  assert.match(content, /"\/review\/request"/);
+  assert.match(content, /"\/contact"/);
   assert.match(content, /"\/review\/sample-cases\/ai-agent-action-proof-run"/);
   assert.equal(
     content.includes("shouldShowDocsAssistantWidget") &&

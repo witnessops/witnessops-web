@@ -383,7 +383,7 @@ export function SupportIntake({ supportEmail }: { supportEmail: string }) {
             <p className="mt-3 text-xs leading-6 text-text-muted">
               For a new bounded review, use{" "}
               <Link
-                href="/review/request"
+                href="/contact"
                 className="font-semibold text-brand-accent underline-offset-4 hover:underline"
               >
                 Request a security assessment

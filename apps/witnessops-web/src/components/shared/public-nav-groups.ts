@@ -34,7 +34,7 @@ export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [
       { label: "AI Agent Red Teaming", href: "/reviews/agent-action-security-review", description: "What the review covers and delivers." },
       { label: "How it works", href: "/how-it-works", description: "From the first conversation to the findings." },
       { label: "Examples", href: "/review/sample-cases", description: "Published samples and their evidence." },
-      { label: "Request a security assessment", href: "/review/request", description: "Tell us about your agent and its action." },
+      { label: "Request a security assessment", href: "/contact", description: "Tell us about your agent and its action." },
     ],
   },
   {
@@ -63,7 +63,7 @@ export const POLISH_NAV_GROUPS: readonly PublicNavGroup[] = [
       { label: "Red teaming agentów AI", href: "/pl/reviews/agent-action-security-review", description: "Zakres przeglądu i materiały, które otrzymasz." },
       { label: "Podejście", href: "/pl/why-witnessops", description: "Od pierwszej rozmowy do ustaleń." },
       { label: "Przykłady (EN)", href: "/review/sample-cases", description: "Opublikowane przykłady i materiały do sprawdzenia." },
-      { label: "Zapytaj o ocenę bezpieczeństwa", href: "/pl/review/request", description: "Opisz agenta i jego działanie." },
+      { label: "Zapytaj o ocenę bezpieczeństwa", href: "/pl/contact", description: "Opisz agenta i jego działanie." },
     ],
   },
   {

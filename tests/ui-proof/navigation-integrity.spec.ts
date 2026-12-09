@@ -228,7 +228,7 @@ test("the withdrawn agent tools detail stays on its URL as a 410 and does not st
   await expect(page.locator('[data-buyer-service-detail="agent-tools-access-review"]')).toHaveCount(0);
   await expect(page.locator('[data-buyer-service-detail="agent-action-security-review"]')).toHaveCount(0);
   await expect(main.getByRole("link", { name: "Request a scope and fixed quote", exact: true })).toHaveCount(0);
-  await expect(main.locator('a[href*="/review/request"]')).toHaveCount(0);
+  await expect(main.locator('a[href*="/contact"]')).toHaveCount(0);
   await expect(main.locator("form")).toHaveCount(0);
   await expect(main).not.toContainText("Agent Risk & Control Review");
   await expect(main).not.toContainText("From €1,500");
@@ -523,7 +523,7 @@ test("grouped desktop navigation opens current destinations", async ({ page }) =
     ["AI Agent Red Teaming", "/reviews/agent-action-security-review"],
     ["How it works", "/how-it-works"],
     ["Examples", "/review/sample-cases"],
-    ["Request a security assessment", "/review/request"],
+    ["Request a security assessment", "/contact"],
   ]) {
     await expect(panel.getByRole("link", { name: new RegExp(name) })).toHaveAttribute("href", href);
   }

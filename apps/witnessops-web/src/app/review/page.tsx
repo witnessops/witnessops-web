@@ -149,7 +149,7 @@ export default function ReviewPage() {
         </div>
         <div className="mt-8 flex flex-wrap items-start gap-x-8 gap-y-6">
           <div>
-            <CtaButton href="/review/request" variant="primary" label="Request a security assessment" />
+            <CtaButton href="/contact" variant="primary" label="Request a security assessment" />
             <p className="mt-2 max-w-[300px] text-xs leading-relaxed text-text-muted">
               Send the non-secret fit check first.
             </p>
@@ -280,7 +280,7 @@ export default function ReviewPage() {
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
           <CtaButton
-            href="/review/request"
+            href="/contact"
             variant="primary"
             label="Request a security assessment"
           />

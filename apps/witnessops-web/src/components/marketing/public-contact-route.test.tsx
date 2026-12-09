@@ -11,7 +11,7 @@ test("Polish contact route localizes buyer guidance and preserves contact contra
   assert.match(html, /Ścieżka zgłoszenia:/);
   assert.match(
     html,
-    /href="\/pl\/review\/request"/,
+    /href="\/pl\/contact"/,
   );
   assert.match(html, /Kontakt zapasowy:/);
   assert.match(html, /href="mailto:engage@mail\.witnessops\.com\?subject=/);
@@ -29,7 +29,7 @@ test("English contact route leaves the service choice open", () => {
   assert.match(html, /Request path:/);
   assert.match(
     html,
-    /href="\/review\/request"/,
+    /href="\/contact"/,
   );
   assert.match(html, /Discuss a review:/);
   assert.match(html, /href="mailto:engage@mail\.witnessops\.com\?subject=/);
@@ -49,7 +49,7 @@ test("compact footer contact route exposes a clear primary action", () => {
   assert.doesNotMatch(html, /Primary paid entry point|Fallback contact:/);
   assert.match(
     html,
-    /href="\/review\/request"/,
+    /href="\/contact"/,
   );
   assert.match(html, /w-full/);
   assert.match(html, /border-brand-accent bg-brand-accent/);
@@ -67,7 +67,7 @@ test("Polish compact footer preserves checking, scope and contact semantics", ()
 
   assert.doesNotMatch(html, /Co wymaga sprawdzenia\?/);
   assert.doesNotMatch(html, /Zakres i cenę uzgodnimy przed rozpoczęciem pracy/);
-  assert.match(html, /href="\/pl\/review\/request"/);
+  assert.match(html, /href="\/pl\/contact"/);
   assert.match(html, /Pomoc eksperta/);
   assert.match(html, /Nie wysyłaj haseł/);
   assert.match(html, /href="mailto:engage@mail\.witnessops\.com\?subject=/);
@@ -77,19 +77,19 @@ test("Polish compact footer preserves checking, scope and contact semantics", ()
 
 test("contact route preserves an explicitly selected offer request", () => {
   const selectedHref =
-    "/review/request?offerId=agent-tools-access-review&offer=AI+Agent+Tools+%26+Access+Review";
+    "/contact?offerId=agent-tools-access-review&offer=AI+Agent+Tools+%26+Access+Review";
   const html = renderToStaticMarkup(
     <PublicContactRoute compact primaryHref={selectedHref} />,
   );
 
   assert.match(
     html,
-    /href="\/review\/request\?offerId=agent-tools-access-review&amp;offer=AI\+Agent\+Tools\+%26\+Access\+Review"/,
+    /href="\/contact\?offerId=agent-tools-access-review&amp;offer=AI\+Agent\+Tools\+%26\+Access\+Review"/,
   );
 });
 
 test("premium footer CTA opens the short expert form and preserves the selected offer", () => {
-  const selectedHref = "/review/request?offerId=agent-action-security-review&offer=Agent+Action+Security+Review";
+  const selectedHref = "/contact?offerId=agent-action-security-review&offer=Agent+Action+Security+Review";
   const english = renderToStaticMarkup(
     <PublicContactRoute compact premium primaryHref={selectedHref} />,
   );
@@ -98,14 +98,14 @@ test("premium footer CTA opens the short expert form and preserves the selected 
   );
 
   assert.match(english, /Talk to an expert/);
-  assert.match(english, /href="\/review\/request\?offerId=agent-action-security-review&amp;offer=Agent\+Action\+Security\+Review&amp;fitCall=1"/);
+  assert.match(english, /href="\/contact\?offerId=agent-action-security-review&amp;offer=Agent\+Action\+Security\+Review&amp;fitCall=1"/);
   assert.match(polish, /Porozmawiaj z ekspertem/);
-  assert.match(polish, /href="\/pl\/review\/request\?offerId=agent-action-security-review&amp;offer=Agent\+Action\+Security\+Review&amp;fitCall=1"/);
+  assert.match(polish, /href="\/pl\/contact\?offerId=agent-action-security-review&amp;offer=Agent\+Action\+Security\+Review&amp;fitCall=1"/);
 });
 
 test("non-compact contact route wraps a selected-offer URL on narrow screens", () => {
   const selectedHref =
-    "/review/request?offerId=customer-security-review-sprint&offer=Customer+Security+Review+Sprint";
+    "/contact?offerId=customer-security-review-sprint&offer=Customer+Security+Review+Sprint";
   const html = renderToStaticMarkup(
     <PublicContactRoute primaryHref={selectedHref} />,
   );

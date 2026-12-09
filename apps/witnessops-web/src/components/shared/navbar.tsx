@@ -42,7 +42,7 @@ export function Navbar({ announcement, signupUrl: _signupUrl = null, appUrl = nu
     variant: POLISH_PUBLIC_NAV.cta.variant,
   } : {
     label: "Request a security assessment",
-    href: "/review/request",
+    href: "/contact",
     variant: "primary",
   };
   const loginHref = appUrl ? new URL("/login", appUrl).href : null;

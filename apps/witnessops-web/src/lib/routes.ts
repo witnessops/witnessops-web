@@ -1,7 +1,7 @@
 export const routes = {
   home: "/",
   review: "/review",
-  reviewRequest: "/review/request",
+  reviewRequest: "/contact",
   contact: "/contact",
   verify: "/verify",
   whyOffsec: "/why-witnessops",

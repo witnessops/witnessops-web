@@ -114,11 +114,11 @@ test("English review intake can preserve the current workflow offer without revi
 
   assert.equal(
     buyerPublicOfferRequestHref("en", "agent-tools-access-review"),
-    "/review/request?offerId=agent-tools-access-review&offer=AI+Agent+Tools+%26+Access+Review",
+    "/contact?offerId=agent-tools-access-review&offer=AI+Agent+Tools+%26+Access+Review",
   );
   assert.equal(
     buyerServiceRequestHref("pl", offer!),
-    "/pl/review/request?offerId=agent-tools-access-review&offer=Przegl%C4%85d+narz%C4%99dzi+i+dost%C4%99pu+agenta+AI",
+    "/pl/contact?offerId=agent-tools-access-review&offer=Przegl%C4%85d+narz%C4%99dzi+i+dost%C4%99pu+agenta+AI",
   );
 });
 

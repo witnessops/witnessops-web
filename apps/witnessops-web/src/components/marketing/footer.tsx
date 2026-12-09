@@ -151,7 +151,7 @@ export function isExternalFooterHref(href: string): boolean {
 /** The enquiry belongs to the single footer action, including selected-offer URLs. */
 export function isFooterRequestHref(href: string): boolean {
   const path = href.split(/[?#]/)[0];
-  return path === "/review/request" || path === "/pl/review/request";
+  return path === "/contact" || path === "/pl/contact";
 }
 
 /** Footer navigation for a locale (exported for tests). */

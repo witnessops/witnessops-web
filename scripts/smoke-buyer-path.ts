@@ -159,7 +159,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     prohibitedMarkers: ["Naprawa i przejęcie automatyzacji", "€250 za diagnozę", "€750 łącznie z diagnozą tylko wtedy", "Opisz problem", 'name="intent" value="automation-repair-handover"'],
   },
   {
-    path: "/review/request?offerId=automation-repair-handover",
+    path: "/contact?offerId=automation-repair-handover",
     requiredMarkers: [
       "This link does not start a new review",
       "Existing requests and issued agreements keep their original terms.",
@@ -612,7 +612,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     ],
   },
   {
-    path: "/review/request",
+    path: "/contact",
     requiredMarkers: [
       "Leave out credentials, logs and customer data.",
       "Work email",
@@ -653,7 +653,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     ],
   },
   {
-    path: "/review/request?offerId=agent-action-security-review",
+    path: "/contact?offerId=agent-action-security-review",
     requiredMarkers: [
       "Leave out credentials, logs and customer data.",
       PUBLIC_AGENT_ACTION_OFFER.price.en,
@@ -678,7 +678,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     ],
   },
   {
-    path: "/review/request?productId=OFFSEC-EXTERNAL-EXPOSURE",
+    path: "/contact?productId=OFFSEC-EXTERNAL-EXPOSURE",
     requiredMarkers: [
       "External Attack Surface Review is no longer available",
       "AI Agent Red Teaming is a separate service.",
@@ -696,7 +696,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     ],
   },
   {
-    path: "/review/request?offerId=agent-tools-access-review",
+    path: "/contact?offerId=agent-tools-access-review",
     requiredMarkers: [
       "This link does not start a new review",
       "Existing requests and issued agreements keep their original terms.",
@@ -718,7 +718,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     ],
   },
   {
-    path: "/review/request?productId=OFFSEC-PILOT",
+    path: "/contact?productId=OFFSEC-PILOT",
     requiredMarkers: [
       "This link does not start a new review",
       "Existing requests and issued agreements keep their original terms.",
@@ -731,7 +731,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     ],
   },
   {
-    path: "/pl/review/request",
+    path: "/pl/contact",
     requiredMarkers: [
       "Pomiń hasła, logi i dane klientów.",
       "Służbowy adres e-mail",
@@ -745,7 +745,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     prohibitedMarkers: ["Opowiedz, co się wydarzyło"],
   },
   {
-    path: "/pl/review/request?productId=OFFSEC-EXTERNAL-EXPOSURE",
+    path: "/pl/contact?productId=OFFSEC-EXTERNAL-EXPOSURE",
     requiredMarkers: [
       "External Attack Surface Review nie jest już dostępny",
       "Red teaming agentów AI to odrębna usługa.",
@@ -758,7 +758,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     ],
   },
   {
-    path: "/pl/review/request?offerId=agent-action-security-review",
+    path: "/pl/contact?offerId=agent-action-security-review",
     requiredMarkers: [
       "Pomiń hasła, logi i dane klientów.",
       PUBLIC_AGENT_ACTION_OFFER.price.pl,
@@ -779,7 +779,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     ],
   },
   {
-    path: "/pl/review/request?offerId=agent-tools-access-review",
+    path: "/pl/contact?offerId=agent-tools-access-review",
     requiredMarkers: [
       "Ten link nie rozpoczyna nowego przeglądu",
       "Istniejące zgłoszenia i dotychczasowe uzgodnienia zachowują pierwotne warunki.",
@@ -798,7 +798,7 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     ],
   },
   {
-    path: "/pl/review/request?productId=OFFSEC-PILOT",
+    path: "/pl/contact?productId=OFFSEC-PILOT",
     requiredMarkers: [
       "Ten link nie rozpoczyna nowego przeglądu",
       "Istniejące zgłoszenia i dotychczasowe uzgodnienia zachowują pierwotne warunki.",

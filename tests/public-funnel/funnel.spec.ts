@@ -13,7 +13,7 @@ for (const route of ['/', '/review/sample-cases', '/check', '/research', '/docs'
 for(const width of [1440,390])test(`footer and research at ${width}`,async({page},info)=>{
  await page.setViewportSize({width,height:900});await page.goto('/research');await expect(page).toHaveTitle(/Research & articles/);await expect(page.getByRole('heading',{name:'Research & articles',exact:true})).toBeVisible();await page.screenshot({path:info.outputPath('research.png')});
  const footer=page.locator('#site-footer');await footer.scrollIntoViewIfNeeded();await page.screenshot({path:info.outputPath('footer.png')});
- const links={'AI Agent Red Teaming':'/reviews/agent-action-security-review','Request a security assessment':'/review/request?offerId=agent-action-security-review','How it works':'/how-it-works','Examples':'/review/sample-cases','Docs':'/docs','Privacy':'/privacy','Terms':'/terms','Security':'/security','Company details':'/company'};
+ const links={'AI Agent Red Teaming':'/reviews/agent-action-security-review','Request a security assessment':'/contact?offerId=agent-action-security-review','How it works':'/how-it-works','Examples':'/review/sample-cases','Docs':'/docs','Privacy':'/privacy','Terms':'/terms','Security':'/security','Company details':'/company'};
  for(const [name,href] of Object.entries(links))await expect(footer.getByRole('link',{name,exact:true})).toHaveAttribute('href',href);
  for(const name of ['External Attack Surface Review','Pricing','Repair and handover','Talk to an expert'])await expect(footer.getByRole('link',{name,exact:true})).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -22,7 +22,7 @@ for(const width of [1440,390])test(`footer and research at ${width}`,async({page
 });
 test('Polish footer uses supported destinations and labels English-only surfaces',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/pl');const footer=page.locator('#site-footer');
- for(const [label,href] of [['Red teaming agentów AI','/pl/reviews/agent-action-security-review'],['Zapytaj o ocenę bezpieczeństwa','/pl/review/request?offerId=agent-action-security-review'],['Podejście','/pl/why-witnessops'],['Przykłady (EN)','/review/sample-cases'],['Dokumentacja','/pl/docs'],['Prywatność','/pl/privacy'],['Warunki','/pl/terms'],['Bezpieczeństwo','/pl/security'],['Dane spółki','/pl/company']])await expect(footer.getByRole('link',{name:label,exact:true})).toHaveAttribute('href',href);
+ for(const [label,href] of [['Red teaming agentów AI','/pl/reviews/agent-action-security-review'],['Zapytaj o ocenę bezpieczeństwa','/pl/contact?offerId=agent-action-security-review'],['Podejście','/pl/why-witnessops'],['Przykłady (EN)','/review/sample-cases'],['Dokumentacja','/pl/docs'],['Prywatność','/pl/privacy'],['Warunki','/pl/terms'],['Bezpieczeństwo','/pl/security'],['Dane spółki','/pl/company']])await expect(footer.getByRole('link',{name:label,exact:true})).toHaveAttribute('href',href);
  await expect(footer.getByRole('link',{name:'External Attack Surface Review',exact:true})).toHaveCount(0);
  await expect(footer.getByRole('link',{name:'Badania i artykuły (EN)',exact:true})).toHaveCount(0);
  await expect(footer.getByRole('link',{name:'Narzędzie, nie przegląd',exact:true})).toHaveCount(0);
