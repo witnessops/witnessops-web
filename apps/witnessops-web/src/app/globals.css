@@ -728,6 +728,7 @@ html[data-theme="dark"] .wo-watermark--white { display: block; }
   align-items: center;
   gap: 10px;
 }
+@media (max-width: 767px) { .kb-section-tag { font-size: 12px; } }
 
 .kb-section-tag::before {
   content: "";
