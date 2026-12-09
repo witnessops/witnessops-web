@@ -48,7 +48,7 @@ const FOOTER_COPY = {
   en: {
     subline: "We test one agent action and show you what changed, which controls held and what to fix first.",
     cta: "Request a security assessment",
-    emailLead: "or email",
+    emailLead: "Or email",
     groups: [
       { id: "footer-review-heading", label: "Services", links: [
         { label: "Service catalogue", href: "/catalog" },
@@ -165,6 +165,7 @@ export function Footer({ build_label }: FooterProps) {
   const path = pathname || "/";
   const locale = isPolishPath(path) ? "pl" : "en";
   const copy = FOOTER_COPY[locale];
+  const hasRequestForm = ["/", "/pl", "/contact", "/pl/contact", "/review/request", "/pl/review/request"].includes(path.replace(/\/$/, "") || "/");
   const reviewRequestHref = reviewRequestHrefForLocation(locale, path, searchParams);
   // Keep the query on paired pages so a selected-offer or fit-call request survives the switch.
   const search = searchParams?.toString() ?? "";
@@ -185,11 +186,12 @@ export function Footer({ build_label }: FooterProps) {
             <Link
               href={locale === "pl" ? "/pl" : "/"}
               aria-label={copy.home}
-              className="mb-2 inline-flex min-h-11 items-center gap-0 rounded-xs"
+              className="footer-logo mb-2 inline-flex min-h-11 items-center gap-0 rounded-xs"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/brand/witnessops-logo-system-v1/svg/witnessops-horizontal-black.svg"
+                draggable={false}
                 alt="WitnessOps"
                 width={1500}
                 height={420}
@@ -199,19 +201,24 @@ export function Footer({ build_label }: FooterProps) {
               <img
                 src="/brand/witnessops-logo-system-v1/svg/witnessops-horizontal-white.svg"
                 alt=""
+                draggable={false}
                 width={1500}
                 height={420}
                 className="wo-lockup wo-lockup--footer wo-lockup--white"
               />
             </Link>
             <p className="footer-subline">{copy.subline}</p>
-            <Link href={reviewRequestHref} prefetch={false} className="footer-cta" data-footer-review-cta>
-              {copy.cta}
-            </Link>
-            <p className="footer-email" data-footer-email>
-              {copy.emailLead}{" "}
-              <a href={salesReviewMailto()} className="footer-email-link">{PUBLIC_SALES_REVIEW_EMAIL}</a>
-            </p>
+            {!hasRequestForm && (
+              <>
+                <Link href={reviewRequestHref} prefetch={false} className="footer-cta" data-footer-review-cta>
+                  {copy.cta}
+                </Link>
+                <p className="footer-email" data-footer-email>
+                  <span>{copy.emailLead}</span>
+                  <a href={salesReviewMailto()} className="footer-email-link">{PUBLIC_SALES_REVIEW_EMAIL}</a>
+                </p>
+              </>
+            )}
           </div>
 
           {footerGroups(locale).map((group) => (
@@ -242,6 +249,7 @@ export function Footer({ build_label }: FooterProps) {
             <li>
               <a href={XAI_HREF} target="_blank" rel="noopener noreferrer" aria-label={copy.xai} title={copy.xai} className="footer-tested-link" data-footer-tested-mark="xai">
                 <svg aria-hidden="true" focusable="false" viewBox="40 0 2176 831" fill="currentColor" className="footer-tested-xai"><path d={XAI_MARK_PATH} /></svg>
+                <span>{copy.xai}</span>
               </a>
             </li>
             <li>
@@ -251,6 +259,7 @@ export function Footer({ build_label }: FooterProps) {
                     <path key={path.d.slice(0, 16)} d={path.d} fill="currentColor" fillRule={"evenOdd" in path ? "evenodd" : undefined} clipRule={"evenOdd" in path ? "evenodd" : undefined} />
                   ))}
                 </svg>
+                <span>{copy.codex}</span>
               </a>
             </li>
           </ul>
@@ -263,7 +272,7 @@ export function Footer({ build_label }: FooterProps) {
                 {link.label}
               </Link>
             ))}
-            <span data-company-copyright="" data-company-legal-line="">{COMPANY_LEGAL_LINE}</span>
+            <span data-company-copyright="" data-company-legal-line="">{COMPANY_LEGAL_LINE.split(" · ").map((part, index) => <span key={part}>{index > 0 && <br />}{part}</span>)}</span>
             {isPublicBuildLabel(build_label) ? <span>{build_label}</span> : null}
           </div>
           <div className="footer-legal-end">
