@@ -125,8 +125,8 @@ export function CatalogSkuCard({
       <p className="mt-4 text-base leading-7 text-text-secondary">{sku.summary}</p>
       <dl className="mt-7 grid gap-4 border-t border-surface-border pt-5 text-sm sm:grid-cols-2">
         <div>
-          <dt className="font-semibold text-text-primary">Price</dt>
-          <dd className="mt-1 leading-6 text-text-muted">{sku.price.display}</dd>
+          <dt className="font-semibold text-text-primary">Scope</dt>
+          <dd className="mt-1 leading-6 text-text-muted">Scope and fee are agreed in writing before any testing starts.</dd>
         </div>
         {frame ? (
           <div>
@@ -139,8 +139,9 @@ export function CatalogSkuCard({
         <p className="mt-4 text-sm leading-6 text-text-muted">{frame.doubt}</p>
       ) : null}
       <div className="mt-auto flex flex-wrap gap-3 pt-6">
+        <CtaButton href="/contact" variant="primary" label="Request a scoped quote" />
         {showDetailLink ? (
-          <CtaButton href={detailHref} variant="primary" label="Learn more" />
+          <CtaButton href={detailHref} variant="secondary" label="Learn more" />
         ) : null}
         {normalizedPrimaryCta ? (
           isMailto ? (

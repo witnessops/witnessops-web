@@ -16,7 +16,7 @@ function RefundToken({ mobile = false }: { mobile?: boolean }) {
   return <g className={mobile ? styles.tokenMobile : styles.tokenDesktop} data-hero-token>
     <path d={mobile ? 'M0-19V-35' : 'M-19 0H-40'} className={styles.tokenTrail} />
     <circle r="16" className={styles.tokenDisc} />
-    <text textAnchor="middle" y="6" className={styles.tokenCurrency}>€</text>
+    <text textAnchor="middle" y="6" className={styles.tokenCurrency}>✓</text>
   </g>;
 }
 
@@ -29,7 +29,7 @@ export function HeroGap({ locale = 'en' }: { locale?: BuyerLocale }) {
       <span className={styles.contextConnector} aria-hidden="true" />
       <span>{pl ? 'Narzędzie zwrotów' : 'Refund tool'}</span>
     </div>
-    <p className={styles.action}>{pl ? 'ZWROT' : 'REFUND'} <strong>{pl ? '4 800 €' : '€4,800'}</strong></p>
+    <p className={styles.action}>{pl ? 'ZWROT' : 'REFUND'} <strong>{pl ? 'WYMAGA ZGODY' : 'APPROVAL REQUIRED'}</strong></p>
     <div className={styles.traceStage}>
       <p className={styles.policy} data-hero-policy>{pl ? 'Wymagane zatwierdzenie' : 'Approval required'}</p>
       <svg className={`${styles.trace} ${styles.traceDesktop}`} data-hero-trace="horizontal" viewBox="0 0 600 224" aria-hidden="true">
