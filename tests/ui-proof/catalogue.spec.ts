@@ -1,3 +1,4 @@
+import { PUBLIC_CONTACT_EMAIL } from "../../apps/witnessops-web/src/lib/public-contact";
 import { expect, test } from "@playwright/test";
 import { buyerServiceById } from "../../apps/witnessops-web/src/lib/buyer-services";
 import { PUBLIC_AGENT_ACTION_OFFER } from "../../apps/witnessops-web/src/lib/commercial-truth";
@@ -45,7 +46,11 @@ for (const locale of ["en", "pl"] as const) {
         const email = card.getByRole("link", { name: `${emailLabel}: ${offer.name}`, exact: true });
         await expect(email).toHaveText(emailLabel);
         await expect(email).toHaveAccessibleName(`${emailLabel}: ${offer.name}`);
-        await expect(email).toHaveAttribute("href", locale === "pl" ? "/pl/contact" : "/contact");
+        const emailUrl = new URL((await email.getAttribute("href")) ?? "");
+        expect(emailUrl.protocol).toBe("mailto:");
+        expect(emailUrl.pathname).toBe(PUBLIC_CONTACT_EMAIL);
+        expect([...emailUrl.searchParams.keys()]).toEqual(["subject"]);
+        expect(emailUrl.searchParams.get("subject")).toBe(`WitnessOps request — ${offer.name}`);
         await expect(card.locator('a[href*="/review/request"]')).toHaveCount(0);
       }
 
@@ -145,7 +150,8 @@ test("pricing opens the agent review and the external review URL stays parked", 
   await expect(detail).toHaveAttribute("data-offer-status", "parked");
   await expect(detail.locator("h1")).toHaveText("External Attack Surface Review is no longer available");
   await expect(detail).toContainText("AI Agent Red Teaming is a separate service.");
-  await expect(detail).toContainText("Scope and fee are agreed in writing");
+  await expect(detail).toContainText("Issued agreements keep their original terms.");
+  await expect(detail).not.toContainText(/[€£$]\s*\d/);
   await expect(detail).not.toContainText("€1,900");
   await expect(detail).not.toContainText(/3 working days|three working days|€550|550 €/);
   const fit = detail.getByRole("link", { name: "Explore AI Agent Red Teaming", exact: true });

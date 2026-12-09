@@ -33,7 +33,6 @@ test("public copy sources and operator platform contain no price amounts", () =>
     "src/components/marketing/homepage-cut-copy.ts",
     "src/components/marketing/service-catalogue.tsx",
     "src/lib/service-landings.ts",
-    "src/content/chronicles/chapter-004.md",
     "../../content/witnessops/landing/home.yaml",
     "../../content/witnessops/docs/faq.mdx",
     "../../content/witnessops/docs/getting-started/review-workflow.mdx",

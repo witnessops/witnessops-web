@@ -303,9 +303,13 @@ test("catalogue smoke requires engineering enquiries without reviving the former
       assert.equal(missingCard.ok, false, `${path} must detect the missing ${id} card`);
       assert.ok(missingCard.missingMarkers.includes(marker));
     }
-    const quoteMarker = `href="${path.startsWith("/pl") ? "/pl/contact" : "/contact"}"`;
-    assert.ok(route.requiredMarkers.includes(quoteMarker));
-    assert.equal(evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body.replace(quoteMarker, "")).ok, false);
+    const emailMarkers = route.requiredMarkers.filter(marker => marker.startsWith('href="mailto:'));
+    assert.equal(emailMarkers.length, 3, `${path} needs three service-specific email links`);
+    for (const marker of emailMarkers) {
+      const missingEmail = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body.replace(marker, ""));
+      assert.equal(missingEmail.ok, false, `${path} must detect the missing email handoff`);
+      assert.ok(missingEmail.missingMarkers.includes(marker));
+    }
     for (const marker of [oldPrice, 'data-buyer-service="agent-tools-access-review"', "offerId=agent-tools-access-review"]) {
       assert.ok(route.prohibitedMarkers?.includes(marker), `${path} must reject ${marker}`);
       const staleOffer = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, `${body}\n${marker}`);

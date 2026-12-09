@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { AGENT_ENGINEERING_OFFERS } from "@/lib/agent-engineering-offers";
+import { AGENT_ENGINEERING_OFFERS, engineeringEnquiryHref } from "@/lib/agent-engineering-offers";
 import { buyerServiceById, buyerServiceRequestHref, type BuyerLocale } from "@/lib/buyer-services";
 import { PUBLIC_AGENT_ACTION_REVIEW_ID } from "@/lib/public-paid-reviews";
 import { PUBLIC_CONTACT_EMAIL } from "@/lib/public-contact";
@@ -79,7 +79,7 @@ export function ServiceCatalogue({ locale }: { locale: BuyerLocale }) {
                 <p className="wo-body mt-5 text-text-secondary">{offer.description[locale]}</p>
                 <div className="mt-auto pt-6">
                   <a
-                    href={locale === "pl" ? "/pl/contact" : "/contact"}
+                    href={engineeringEnquiryHref(offer)}
                     aria-label={`${text.emailCta}: ${offer.name}`}
                     className={`${primaryActionClass} w-full`}
                   >{text.emailCta}</a>

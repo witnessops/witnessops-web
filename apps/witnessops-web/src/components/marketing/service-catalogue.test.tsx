@@ -1,3 +1,4 @@
+import { PUBLIC_CONTACT_EMAIL } from "@/lib/public-contact";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement } from "react";
@@ -29,7 +30,11 @@ for (const locale of ["en", "pl"] as const) {
       assert.ok(card.includes(locale === "en" ? englishTiming : polishTiming));
       const links = [...card.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
       assert.equal(links.length, 1);
-      assert.equal(links[0][1], locale === "pl" ? "/pl/contact" : "/contact");
+      const enquiry = new URL(links[0][1].replaceAll("&amp;", "&"));
+      assert.equal(enquiry.protocol, "mailto:");
+      assert.equal(enquiry.pathname, PUBLIC_CONTACT_EMAIL);
+      assert.equal(enquiry.searchParams.get("subject"), `WitnessOps request — ${name}`);
+      assert.equal(enquiry.searchParams.has("body"), false);
       const label = locale === "en" ? "Request a scoped quote" : "Poproś o wycenę zakresu";
       assert.ok(links[0][0].includes(`aria-label="${label}: ${name}"`));
       assert.equal(buyerServiceFromRequestOffer(id, name), undefined, "An engineering anchor must not select the security-review intake");

@@ -1,3 +1,4 @@
+import { productContactSubject, publicContactMailto } from "../apps/witnessops-web/src/lib/public-contact";
 import { EXTERNAL_ATTACK_SURFACE_OFFER, PUBLIC_AGENT_ACTION_OFFER } from "../apps/witnessops-web/src/lib/commercial-truth";
 
 type FetchLike = (
@@ -75,7 +76,9 @@ const catalogueMarkers = (locale: "en" | "pl") => [
   'data-engineering-offer="ai-agent-architecture-review"',
   'data-engineering-offer="ai-agent-implementation-sprint"',
   'data-engineering-offer="ai-agent-infrastructure"',
-  `href="${locale === "pl" ? "/pl/contact" : "/contact"}"`,
+  ...["AI Agent Architecture Review", "AI Agent Implementation Sprint", "AI Agent Infrastructure"].map(
+    name => `href="${publicContactMailto(productContactSubject(name))}"`,
+  ),
   ...(locale === "en" ? [
     "AI agent services",
     "Architecture, implementation and infrastructure for business automation. Security testing for an agent action.",
