@@ -5,6 +5,13 @@
   "basePath": "",
   "redirects": [
     {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    },
+    {
       "source": "/review/request",
       "destination": "/contact",
       "statusCode": 308,
@@ -15,13 +22,6 @@
       "destination": "/pl/contact",
       "statusCode": 308,
       "regex": "^(?!/_next)/pl/review/request(?:/)?$"
-    },
-    {
-      "source": "/:path+/",
-      "destination": "/:path+",
-      "internal": true,
-      "statusCode": 308,
-      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
     },
     {
       "source": "/pricing",
