@@ -1,4 +1,3 @@
-import { PUBLIC_AGENT_ACTION_OFFER } from "@/lib/commercial-truth";
 import { HOMEPAGE_TWO_OFFER_COPY } from "./homepage-two-offer-copy";
 
 /**
@@ -47,7 +46,7 @@ export const HOMEPAGE_CUT_COPY: { en: HomepageCutCopy; pl: HomepageCutCopy } = {
     headlineMobile: en.headlineMobile,
     sub: "About to let an AI agent issue refunds, change records or grant access? We test one action and show which controls held, what changed and what we couldn’t verify.",
     subCompact: "Before your agent can issue refunds, change records or grant access, test which controls hold.",
-    fee: `${PUBLIC_AGENT_ACTION_OFFER.price.en} · Fixed fee for one agreed workflow and one action.`,
+    fee: "Scope and fee are agreed in writing before any testing starts. One agreed workflow and one action.",
     cta: en.aiCta,
     exampleLabel: "View an example record",
     exampleHref: "/reviews/agent-action-security-review#example-record",
@@ -91,7 +90,7 @@ export const HOMEPAGE_CUT_COPY: { en: HomepageCutCopy; pl: HomepageCutCopy } = {
     headlineMobile: pl.headlineMobile,
     sub: "Twój agent ma zwracać pieniądze, zmieniać dane lub nadawać dostęp? Sprawdzimy jedno działanie i pokażemy, które zabezpieczenia zadziałały, co się zmieniło i czego nie udało się ustalić.",
     subCompact: "Zanim agent zacznie zwracać pieniądze, zmieniać dane lub nadawać dostęp, sprawdź, które zabezpieczenia działają.",
-    fee: `${PUBLIC_AGENT_ACTION_OFFER.price.pl} · Stała cena za jedno działanie w jednym uzgodnionym procesie.`,
+    fee: "Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem testów. Jedno działanie w jednym uzgodnionym procesie.",
     cta: pl.aiCta,
     exampleLabel: "Zobacz przykładową dokumentację",
     exampleHref: "/pl/reviews/agent-action-security-review#example-record",

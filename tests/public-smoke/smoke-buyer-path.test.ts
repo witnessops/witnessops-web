@@ -275,8 +275,8 @@ test("catalogue smoke preserves the current security-review request and retired-
 
 test("catalogue smoke requires engineering enquiries without reviving the former review price", () => {
   for (const [path, title, emailCta, oldPrice] of [
-    ["/catalog", "AI agent services", "Email about this service", "From €1,500"],
-    ["/pl/catalog", "Usługi dla agentów AI", "Zapytaj e-mailem", "Od 6 500 zł"],
+    ["/catalog", "AI agent services", "Request a scoped quote", "From €1,500"],
+    ["/pl/catalog", "Usługi dla agentów AI", "Poproś o wycenę zakresu", "Od 6 500 zł"],
   ] as const) {
     const route = routeContract(path);
     for (const marker of [
@@ -285,16 +285,13 @@ test("catalogue smoke requires engineering enquiries without reviving the former
       "AI Agent Architecture Review",
       "AI Agent Implementation Sprint",
       "AI Agent Infrastructure",
-      "€750",
-      "€1,500",
-      "€5,000+",
       'data-buyer-service="agent-action-security-review"',
       "offerId=agent-action-security-review",
     ]) {
       assert.ok(route.requiredMarkers.includes(marker), `${path} must require ${marker}`);
     }
     for (const price of ["€1,500", "€1 500"]) {
-      assert.equal(route.prohibitedMarkers?.includes(price), false, `${path} must allow the approved sprint price`);
+      assert.equal(route.prohibitedMarkers?.includes(price), false, `${path} must not require a sprint price`);
     }
 
     const body = route.requiredMarkers.join("\n");
@@ -496,4 +493,15 @@ test("the scope limitation is a required homepage marker", () => {
   const result = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body);
   assert.equal(result.ok, false);
   assert.deepEqual(result.missingMarkers, [marker]);
+});
+
+
+test("catalogue smoke rejects public price amounts", () => {
+  for (const path of ["/catalog", "/pl/catalog"]) {
+    const route = routeContract(path);
+    const body = route.requiredMarkers.join("\n");
+    const result = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, `${body}\n€29/mo`);
+    assert.equal(result.ok, false);
+    assert.ok(result.prohibitedMarkersPresent.includes("public price"));
+  }
 });

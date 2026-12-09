@@ -51,7 +51,7 @@ function askRequest(question: string, ip: string, context: Record<string, unknow
 
 const CURRENT_AGENT_ACTION_OFFER = {
   name: "AI Agent Red Teaming",
-  price_label: "€2,500 excl. VAT",
+  price_label: "Scope and fee are agreed in writing before any testing starts.",
   unit_label: "One consequential agent or automation action in one agreed workflow",
   fit_check_label: "Non-secret fit check first",
   delivery_label: "Scope, fee, capacity and timing are confirmed in the signed statement of work. Testing requires written authorisation.",
@@ -76,7 +76,7 @@ for (const providerEnabled of [false, true]) {
         assert.equal(answer.authority_answer.schema, "witnessops.ask.assembled-answer.v1");
         assert.doesNotMatch(answer.template.body, /One Server|dwa dni|Workflow [SML]/);
         if (index === 0) assert.match(answer.template.body, /Aktualnie oferujemy jeden płatny przegląd/);
-        if (index === 1) assert.match(answer.template.body, /€2\u00A0500\u00A0bez\u00A0VAT/);
+        if (index === 1) assert.match(answer.template.body, /Zakres i wynagrodzenie uzgadniamy pisemnie/i);
         if (index === 2) assert.match(answer.template.body, /Testy wymagają pisemnego upoważnienia/);
         if (index === 3) assert.equal(answer.recommendation, null);
         else assert.equal(answer.recommendation.service_id, "agent-action-security-review");
@@ -357,7 +357,7 @@ test("public Ask answers ordinary buyer questions with canonical service routing
   enableTestOpenAiRuntime();
   const originalFetch = globalThis.fetch;
   const cases = [
-    { question: "What does AI Agent Red Teaming cost?", id: "agent-action-security-review", price: "€2,500 excl. VAT", words: "The listed price below covers one consequential action.", deterministic: true },
+    { question: "What does AI Agent Red Teaming cost?", id: "agent-action-security-review", price: "Scope and fee are agreed in writing before any testing starts.", words: "The listed price below covers one consequential action.", deterministic: true },
     { question: "What does the External Attack Surface Review cost?", id: null, price: undefined, words: "External Attack Surface Review is no longer available. AI Agent Red Teaming is a separate service.", deterministic: true, parked: true },
     { question: "What does One Server Security Check cost?", id: null, price: undefined, words: "That service is not part of a new paid request.", deterministic: false },
     { question: "What review would help our company?", id: null, price: undefined, words: "What is prompting the review: one agent action, or an internet-facing system? A non-secret outline is enough.", deterministic: false },
@@ -799,7 +799,7 @@ test("public Ask keeps broad-scope and unrelated-price signals honest", async ()
   assert.equal(broadPayload.commercial_fit?.result, "needs_boundary");
   assert.equal(
     broadPayload.commercial_fit?.offer?.price_label,
-    "€2,500 excl. VAT",
+    "Scope and fee are agreed in writing before any testing starts.",
   );
 
   const multiResponse = await POST(
@@ -814,7 +814,7 @@ test("public Ask keeps broad-scope and unrelated-price signals honest", async ()
   assert.equal(multiPayload.commercial_fit?.result, "needs_boundary");
   assert.equal(
     multiPayload.commercial_fit?.offer?.price_label,
-    "€2,500 excl. VAT",
+    "Scope and fee are agreed in writing before any testing starts.",
   );
 
   const unrelatedResponse = await POST(

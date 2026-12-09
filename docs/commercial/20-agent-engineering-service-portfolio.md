@@ -18,6 +18,8 @@ The approval covers source preparation and the scoped PR. It does not authorize
 merge or production deployment. It establishes no completed delivery, customer
 acceptance, demonstrated demand or delivery-readiness claim.
 
+As of 9 December 2026 each public catalog card offers a service-specific quote by email. Operators use the proposed prices below when preparing that quote.
+
 ## Approved service descriptions
 
 | Service | Description | Price | Timing and scope qualifier |

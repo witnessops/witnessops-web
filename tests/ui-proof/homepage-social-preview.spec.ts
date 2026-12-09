@@ -18,7 +18,7 @@ test("homepages publish the canonical WitnessOps Editorial A preview", async ({ 
   );
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
     "content",
-    "Independent AI Agent Security Testing for one agreed workflow and one consequential action. €2,500 excl. VAT.",
+    "Independent AI Agent Security Testing for one agreed workflow and one consequential action. Scope and fee are agreed in writing before testing starts.",
   );
   await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute("content", "1200");
   await expect(page.locator('meta[property="og:image:height"]')).toHaveAttribute("content", "630");

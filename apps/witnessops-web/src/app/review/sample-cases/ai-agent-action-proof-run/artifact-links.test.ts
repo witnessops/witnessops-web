@@ -176,7 +176,7 @@ test("specimen review CTA selects the current one-action review without expandin
     buyerPublicOfferRequestHref("en", PUBLIC_AGENT_ACTION_OFFER.id),
     "/review/request?offerId=agent-action-security-review&offer=AI+Agent+Red+Teaming",
   );
-  assert.equal(PUBLIC_AGENT_ACTION_OFFER.price.en, "€2,500\u00A0excl.\u00A0VAT");
+  assert.equal(PUBLIC_AGENT_ACTION_OFFER.price.en, "Scope and fee are agreed in writing before any testing starts.");
   assert.equal(PUBLIC_AGENT_ACTION_OFFER.unit.en, "One consequential agent or automation action in one agreed workflow");
   assert.equal(PUBLIC_AGENT_ACTION_OFFER.timing.en, "Scope, fee, capacity and timing are confirmed in the signed statement of work. Testing requires written authorisation.");
 });

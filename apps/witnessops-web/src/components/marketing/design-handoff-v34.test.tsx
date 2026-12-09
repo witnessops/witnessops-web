@@ -52,7 +52,7 @@ function headings(html: string) {
   return html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) ?? [];
 }
 
-test("rendered buyer copy and JSON-LD show the public fee and no parked price", () => {
+test("rendered buyer copy and JSON-LD preserve scoped pricing and omit numeric fees", () => {
   const html = [
     render(createElement(SimpleHomepage)),
     render(createElement(SimpleHomepage, { locale: "pl" })),
@@ -68,9 +68,10 @@ test("rendered buyer copy and JSON-LD show the public fee and no parked price", 
     publicExposureServiceJsonLd("en"),
     publicExposureServiceJsonLd("pl"),
   ]);
-  assert.match(html, /€2,500\u00A0excl\.\u00A0VAT/);
-  assert.match(html, /€2\u00A0500\u00A0bez\u00A0VAT/);
-  assert.match(json, /€2,500 excl\. VAT|€2,500\u00A0excl\.\u00A0VAT/);
+  assert.match(html, /Scope and fee are agreed in writing/i);
+  assert.match(html, /Zakres i wynagrodzenie uzgadniamy pisemnie/i);
+  assert.doesNotMatch(json, /€\s*\d/);
+  assert.doesNotMatch(html, /€\s*\d/);
   assert.doesNotMatch(html, PARKED_FEE);
   assert.doesNotMatch(json, PARKED_FEE);
   assert.doesNotMatch(html, /Starting at €2,500|€2,500 fixed/);
