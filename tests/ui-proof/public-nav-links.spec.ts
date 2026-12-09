@@ -14,7 +14,7 @@ for (const group of [...PUBLIC_NAV_GROUPS, ...POLISH_NAV_GROUPS]) for (const lin
 for (const link of [...PUBLIC_NAV_LINKS, ...POLISH_NAV_LINKS]) hrefs.add(link.href);
 for (const rows of Object.values(MOBILE_EDUCATION_LINKS)) for (const link of rows) hrefs.add(link.href);
 
-for (const href of [...hrefs].filter((value) => value.startsWith("/")).sort()) {
+for (const href of [...hrefs].filter((value) => /^\/(?!\/)/.test(value)).sort()) {
   test(`public navigation link ${href} resolves`, async ({ request }) => {
     const response = await request.get(href.split("#")[0] || "/", { maxRedirects: 5 });
     expect(response.status(), href).toBeLessThan(400);
