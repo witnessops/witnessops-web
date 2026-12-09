@@ -80,8 +80,8 @@ function routeFileExists(href: string): boolean {
 }
 
 test("English and Polish footers list the agent review and the footer-linked pages", () => {
-  const en = renderFooter("/");
-  const pl = renderFooter("/pl");
+  const en = renderFooter("/catalog");
+  const pl = renderFooter("/pl/catalog");
   const enHrefs = hrefs(en);
   const plHrefs = hrefs(pl);
 
@@ -111,8 +111,8 @@ test("English and Polish footers list the agent review and the footer-linked pag
   for (const href of ["/pl/privacy", "/pl/terms", "/pl/security", "/pl/company", "/pl/docs", "/pl/why-witnessops"]) {
     assert.ok(plHrefs.includes(href), `missing PL footer href ${href}`);
   }
-  assert.ok(enHrefs.includes("/pl"), "EN footer links the Polish home");
-  assert.ok(plHrefs.includes("/"), "PL footer links the English home");
+  assert.ok(enHrefs.includes("/pl/catalog"), "EN footer links the Polish page");
+  assert.ok(plHrefs.includes("/catalog"), "PL footer links the English page");
   assert.ok(enHrefs.some((href) => href === "https://github.com/witnessops"));
   assert.ok(plHrefs.some((href) => href === "https://github.com/witnessops"));
   assert.ok(enHrefs.includes("/docs") && !enHrefs.includes("/pl/docs"), "EN Docs links /docs");
@@ -140,4 +140,31 @@ test("footer language switch keeps the request query on paired pages", () => {
   assert.ok(links.includes("/pl/review/request?offerId=agent-action-security-review&fitCall=1"), links.join("\n"));
   const plHtml = renderFooter("/pl/review/request", "offerId=agent-action-security-review");
   assert.ok(hrefs(plHtml).includes("/review/request?offerId=agent-action-security-review"));
+});
+
+
+test("footer omits the repeated request and email on form pages only", () => {
+  for (const path of ["/", "/pl", "/contact", "/pl/contact", "/review/request", "/pl/review/request"]) {
+    const html = renderFooter(path);
+    assert.doesNotMatch(html, /data-footer-review-cta|data-footer-email/);
+    assert.match(html, /footer-subline/);
+  }
+  for (const path of ["/catalog", "/pl/catalog", "/review/request/confirmed"]) {
+    const html = renderFooter(path);
+    assert.match(html, /data-footer-review-cta/);
+    assert.match(html, /data-footer-email/);
+    assert.match(html, /mailto:engage@mail\.witnessops\.com/);
+    assert.match(html, path.startsWith("/pl") ? /<span>Lub napisz:<\/span>/ : /<span>Or email<\/span>/);
+  }
+});
+
+test("footer exposes named tested marks, non-draggable logos, and language state", () => {
+  for (const path of ["/catalog", "/pl/catalog"]) {
+    const html = renderFooter(path);
+    assert.match(html, /aria-label="xAI"[^>]*data-footer-tested-mark="xai"[^>]*>.*?<span>xAI<\/span>/);
+    assert.match(html, /aria-label="OpenAI Codex"[^>]*data-footer-tested-mark="codex"[^>]*>.*?<span>OpenAI Codex<\/span>/);
+    assert.equal((html.match(/draggable="false"/g) ?? []).length, 2);
+    assert.match(html, /KRS 0001271405<\/span><span><br\/>NIP 8262233962/);
+    assert.match(html, path.startsWith("/pl") ? /aria-current="true" lang="pl"/ : /aria-current="true" lang="en"/);
+  }
 });

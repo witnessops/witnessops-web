@@ -67,7 +67,7 @@ test("footer links the service catalogue in two columns and preserves retired-ro
 
 test("footer legal line names the company, KRS and NIP from company details", () => {
   assert.equal(COMPANY_LEGAL_LINE, "© 2026 Witnessops P.S.A. · KRS 0001271405 · NIP 8262233962");
-  assert.match(source(), /\{COMPANY_LEGAL_LINE\}/);
+  assert.match(source(), /COMPANY_LEGAL_LINE\.split/);
 });
 
 test("footer bottom row: language switch and GitHub, no theme control and no X link (bundle B)", () => {
@@ -126,4 +126,21 @@ test("footer carries a labelled 'Tested on agents built with' strip with xAI and
   assert.match(footer, /codex: "OpenAI Codex"/);
   assert.ok(footer.indexOf("data-footer-tested") < footer.indexOf("data-footer-legal"), "strip sits above the legal divider");
   assert.doesNotMatch(footer, /Partners?\b|Official/);
+});
+
+
+test("footer selection, responsive lockup and legal sizing preserve the requested states", () => {
+  const css = globals();
+  assert.match(css, /background: rgba\(184, 155, 98, 0\.35\);\s*color: #F5F1E8/);
+  assert.match(css, /#book-heading\) ::selection/);
+  assert.match(css, /nav a, \.footer-heading, \.footer-logo, \.footer-cta, \.footer-tested-marks\) \{ user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;/);
+  assert.match(css, /\.simple-public-footer a \{ -webkit-tap-highlight-color: transparent;/);
+  assert.match(css, /\.footer-logo \{ display: none;/);
+  assert.match(css, /\.footer-logo \{ display: inline-flex;/);
+  assert.match(css, /\.footer-email \{ margin: 16px 0 0;/);
+  assert.match(css, /\.footer-email span \{ display: block;/);
+  assert.match(css, /\.footer-tested-xai \{[^}]*height: 24px/);
+  assert.match(css, /\.footer-tested-codex \{[^}]*height: 24px/);
+  assert.match(css, /\.footer-legal span \{ font-size: 14px/);
+  assert.match(css, /\[data-footer-language\] \[aria-current\]/);
 });
