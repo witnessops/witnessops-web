@@ -186,7 +186,7 @@ for (const width of [1440, 320]) {
       return (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== "none";
     }), "visible keyboard focus").toBe(true);
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/review\/request(?:\?|$)/);
+    await expect(page).toHaveURL(/\/contact(?:\?|$)/);
     await expect(page.getByLabel(/email/i).first()).toBeVisible();
     await expect(page.locator("main select")).toHaveCount(0);
     await expect(page.locator('main input[name="intent"]')).toHaveValue("agent-action-security-review");

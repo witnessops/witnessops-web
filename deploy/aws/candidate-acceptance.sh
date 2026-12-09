@@ -245,13 +245,13 @@ assert_local_disposition() {
 assert_local_disposition \
   "Caddy apex HTTP" \
   witnessops.com \
-  http://127.0.0.1/review/request?source=aws-candidate \
-  "308|https://witnessops.com/review/request?source=aws-candidate"
+  http://127.0.0.1/contact?source=aws-candidate \
+  "308|https://witnessops.com/contact?source=aws-candidate"
 assert_local_disposition \
   "Caddy www HTTP" \
   www.witnessops.com \
-  http://127.0.0.1/review/request?source=aws-candidate \
-  "308|https://witnessops.com/review/request?source=aws-candidate"
+  http://127.0.0.1/contact?source=aws-candidate \
+  "308|https://witnessops.com/contact?source=aws-candidate"
 assert_local_disposition \
   "Caddy legacy-docs HTTP" \
   docs.witnessops.com \

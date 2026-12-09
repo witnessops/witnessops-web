@@ -90,8 +90,8 @@ test(
       const query = "?offerId=agent-action-security-review&fitCall=1";
       const { response } = await read(source + query);
       const location = new URL(response.headers.get("location") ?? "/", base);
-      if (response.status !== 301 || location.pathname !== destination || location.search !== query) {
-        mismatches.push(`${source}: expected 301 to ${destination}${query}`);
+      if (response.status !== 308 || location.pathname !== destination || location.search !== query) {
+        mismatches.push(`${source}: expected 308 to ${destination}${query}`);
       }
     }
 

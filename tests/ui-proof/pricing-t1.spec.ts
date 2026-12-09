@@ -20,7 +20,7 @@ for (const width of [390, 1440]) {
     expect((await agentCta.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await agentCta.click();
-    await expect(page).toHaveURL(/\/review\/request\?/);
+    await expect(page).toHaveURL(/\/contact\?/);
     const requestUrl = new URL(page.url());
     expect(requestUrl.pathname).toBe("/contact");
     expect(requestUrl.searchParams.get("offerId")).toBe(PUBLIC_AGENT_ACTION_REVIEW_ID);

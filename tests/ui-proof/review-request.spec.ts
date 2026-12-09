@@ -901,7 +901,7 @@ test("legacy request URLs redirect permanently to contact with query context", a
   for (const [source, destination] of [["/review/request", "/contact"], ["/pl/review/request", "/pl/contact"]]) {
     const query = "offerId=agent-action-security-review&fitCall=1&source=ask";
     const response = await request.get(`${source}?${query}`, { maxRedirects: 0 });
-    expect(response.status()).toBe(301);
+    expect(response.status()).toBe(308);
     const location = new URL(response.headers().location, "http://localhost");
     expect(location.pathname).toBe(destination);
     expect(location.searchParams.toString()).toBe(query);

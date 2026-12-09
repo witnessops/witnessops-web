@@ -49,7 +49,7 @@ async function expectWithdrawnShell(page: Page, path: string, sample = false) {
   const prefix = polish ? "/pl" : "";
   await expect(main.locator(`a[href="${prefix}/reviews/agent-action-security-review"]`)).toHaveCount(1);
   await expect(main.locator(`a[href="${prefix}/reviews/external-attack-surface-review"]`)).toHaveCount(0);
-  await expect(main.locator('a[href*="/contact"]')).toHaveCount(0);
+  await expect(main.locator('a[href*="offerId="]')).toHaveCount(0);
   await expect(main.locator("form")).toHaveCount(0);
   if (sample) {
     await expect(main.locator('a[href="/review/sample-cases"]')).toHaveCount(1);
