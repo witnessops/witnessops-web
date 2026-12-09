@@ -66,8 +66,8 @@ test("English mobile navigation keeps login in the panel footer below the single
 });
 
 for (const [locale, academy, playbook, description] of [
-  ["/", "WitnessOps Academy", "/books/sovereign-human-playbook", "Explore ideas for working with AI."],
-  ["/pl", "WitnessOps Academy (EN)", "/pl/books/sovereign-human-playbook", "Poznaj idee dotyczące pracy z AI."],
+  ["/", "WitnessOps Academy", "/#book-heading", "Explore ideas for working with AI."],
+  ["/pl", "WitnessOps Academy (EN)", "/pl#book-heading", "Poznaj idee dotyczące pracy z AI."],
 ]) {
   test(`mobile education links are top-level for ${locale}`, () => {
     const mobile = mobileMenu(renderNavbar(locale, null));

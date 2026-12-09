@@ -71,7 +71,7 @@ for (const viewport of [{ width: 320, height: 740 }, { width: 390, height: 844 }
     await expect(menu).not.toHaveAttribute("inert", "");
     await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
     await expect(menu.locator("[data-mobile-account-actions] a").first()).toBeFocused();
-    for (const [name, href] of [["WitnessOps Academy", "https://academy.witnessops.com/"], ["The Playbook", "/books/sovereign-human-playbook"]]) {
+    for (const [name, href] of [["WitnessOps Academy", "https://academy.witnessops.com/"], ["The Playbook", "/#book-heading"]]) {
       const link = menu.getByRole("link", { name: new RegExp(name) });
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", href);
@@ -118,7 +118,7 @@ test("Polish mobile groups use Polish destinations and label English content", a
   await page.getByRole("button", { name: "Otwórz główną nawigację" }).click();
   const menu = page.locator("#witnessops-mobile-menu");
   await expect(menu.getByRole("link", { name: /WitnessOps Academy \(EN\)/ })).toBeVisible();
-  await expect(menu.getByRole("link", { name: /The Playbook/ })).toHaveAttribute("href", "/pl/books/sovereign-human-playbook");
+  await expect(menu.getByRole("link", { name: /The Playbook/ })).toHaveAttribute("href", "/pl#book-heading");
   await menu.getByRole("button", { name: "Usługi", exact: true }).click();
   await expect(menu.getByRole("link", { name: /Red teaming agentów AI/ })).toHaveAttribute("href", "/pl/reviews/agent-action-security-review");
   await menu.getByRole("button", { name: "Odkrywaj", exact: true }).click();
