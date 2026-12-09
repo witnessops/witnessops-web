@@ -1,3 +1,4 @@
+import { AGENT_PRICE_EN, AGENT_PRICE_PL } from "@/lib/offer-price-unit";
 import test, { afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, readdir } from "node:fs/promises";
@@ -104,8 +105,8 @@ for (const [name, handler] of [["review", review], ["engage", engage], ["contact
     assert.equal(snapshot.offerId, PUBLIC_AGENT_ACTION_OFFER.id);
     assert.equal(snapshot.scopeRevision, "one_action_adversarial_testing_v2");
     assert.equal(snapshot.price.basis, PUBLIC_AGENT_ACTION_OFFER.commercialContract.price);
-    assert.equal(snapshot.price.en, PUBLIC_AGENT_ACTION_OFFER.price.en);
-    assert.equal(snapshot.price.pl, PUBLIC_AGENT_ACTION_OFFER.price.pl);
+    assert.equal(snapshot.price.en, AGENT_PRICE_EN);
+    assert.equal(snapshot.price.pl, AGENT_PRICE_PL);
     assert.equal(snapshot.timing.basis, PUBLIC_AGENT_ACTION_OFFER.commercialContract.timing);
     assert.equal(snapshot.timing.pl, PUBLIC_AGENT_ACTION_OFFER.timing.pl);
     assert.equal(snapshot.capturedAt, issued.createdAt);

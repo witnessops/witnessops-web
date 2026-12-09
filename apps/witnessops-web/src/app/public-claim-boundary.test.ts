@@ -245,7 +245,7 @@ function claimSurfaces(): Array<{ path: string; content: string }> {
 
 function boundaryMarkersFor(path: string): readonly string[] {
   if (path === "src/components/marketing/service-catalogue.tsx") {
-    return ["All prices are proposed, excluding VAT.", "We confirm scope, access requirements and timing before work begins."];
+    return ["Scope and fee are agreed in writing before any testing starts.", "We confirm scope, access requirements and timing before work begins."];
   }
   if (path === "src/lib/agent-engineering-offers.ts") {
     return ["5 working days · proposed scope", "Individually scoped"];
