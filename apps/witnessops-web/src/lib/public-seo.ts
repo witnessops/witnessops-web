@@ -16,6 +16,7 @@ export type PublicLanguagePair = {
 export const PUBLIC_LANGUAGE_PAIRS: readonly PublicLanguagePair[] = [
   { en: "/", pl: "/pl" },
   { en: "/catalog", pl: "/pl/catalog" },
+  { en: "/books/sovereign-human-playbook", pl: "/pl/books/sovereign-human-playbook" },
   // /reviews 301s to the agent action review (2026-11-13), so /pl/reviews has no EN pair.
   {
     en: "/reviews/agent-action-security-review",

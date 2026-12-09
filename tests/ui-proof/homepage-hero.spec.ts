@@ -244,7 +244,7 @@ test("English and Polish homepages preserve bounded entry points and evidence li
       const box = await primary.boundingBox();
       expect(box).not.toBeNull();
       expect(box!.y + box!.height).toBeLessThanOrEqual(900);
-      await expect(page.locator('#enquiry form input[name="intent"]')).toHaveValue(PUBLIC_AGENT_ACTION_REVIEW_ID);
+      await expect(page.locator('#enquiry a[href*="offerId=agent-action-security-review"]')).toBeVisible();
       await expect(page.locator("[data-review-finding]")).toHaveCount(0);
       await expect(page.locator("[data-agent-action-specimen]")).toHaveCount(0);
       await expect(page.locator('[data-ui-proof-id="homepage-hero"] img, [data-hero-gap]')).toHaveCount(0);
@@ -256,7 +256,7 @@ test("English and Polish homepages preserve bounded entry points and evidence li
       await expect(page.locator('main a[href="/pl/catalog/automation-repair"]')).toHaveCount(0);
       await expect(page.locator("main").getByRole("link", { name: "Zgłoś przegląd ekspozycji", exact: true })).toHaveCount(0);
       await expect(page.locator("#home-process-heading")).toBeVisible();
-      await expect(page.locator("#enquiry form")).toBeVisible();
+      await expect(page.locator('main input[name="code"], main form[aria-label*="Playbook"]')).toHaveCount(0);
       if (path === "/pl") {
         await expect(page.locator("main").getByRole("link", { name: "Zapytaj o ocenę bezpieczeństwa", exact: true }).first()).toHaveAttribute(
           "href",

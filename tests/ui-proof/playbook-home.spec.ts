@@ -1,4 +1,3 @@
-import { buyerPublicOfferRequestHref } from "../../apps/witnessops-web/src/lib/buyer-services";
 import { expect, test } from "@playwright/test";
 import { createHash, randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
@@ -23,9 +22,9 @@ for (const locale of ["en", "pl"]) {
       test.skip(!fixture, "Uses a dedicated local file mailbox.");
       const pl = locale === "pl";
       await page.setViewportSize({ width, height: width === 390 ? 844 : 960 });
-      await page.goto(pl ? "/pl" : "/");
+      await page.goto((pl ? "/pl" : "") + root);
       const feature = page.getByRole("region", { name: "Sovereign Human Playbook" });
-      await expect(page.locator("main > :first-child")).toHaveAttribute("aria-labelledby", "book-heading");
+      await expect(page.locator("main h1")).toHaveCount(1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       if (evidence) await page.screenshot({ path: join(evidence, locale + "-" + width + ".png") });
       const email = "reader-" + randomUUID() + "@example.test";
@@ -68,7 +67,7 @@ test("expired code and resend recover in the requesting browser", async ({ page,
   const state = process.env.PLAYBOOK_TEST_STATE;
   test.skip(!fixture || !state || state !== process.env.PLAYBOOK_STATE_DIR, "Requires a dedicated test database.");
   const { DatabaseSync } = await import("node:sqlite");
-  await page.goto("/");
+  await page.goto(root);
   const form = page.getByRole("region", { name: "Sovereign Human Playbook" });
   const email = "recovery-" + randomUUID() + "@example.test";
   await form.getByLabel("Email address").fill(email);
@@ -113,24 +112,18 @@ test("expired code and resend recover in the requesting browser", async ({ page,
 });
 
 for (const locale of ["en", "pl"]) {
-  for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
-    test(`playbook email form fits the first viewport on ${locale} at ${viewport.width}px`, async ({ page }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+    test(`home leads with the assessment and links to the Playbook: ${locale} ${viewport.width}`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.goto(locale === "pl" ? "/pl" : "/");
-      const book = page.getByRole("region", { name: "Sovereign Human Playbook" });
-      const cover = book.locator("img");
-      await cover.evaluate(async (element) => {
-        await Promise.all([document.fonts.ready, (element as HTMLImageElement).decode()]);
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
-      });
-      const email = book.getByLabel(locale === "pl" ? "Adres e-mail" : "Email address");
-      for (const item of [cover, book.getByRole("heading"), book.locator("label"), email, book.getByRole("button")]) {
-        await expect(item).toBeInViewport({ ratio: 1 });
-      }
-      const assessment = book.getByRole("link", { name: locale === "pl" ? "Zapytaj o ocenę bezpieczeństwa" : "Request a security assessment", exact: true });
-      await expect(assessment).toHaveAttribute("href", buyerPublicOfferRequestHref(locale === "pl" ? "pl" : "en", "agent-action-security-review"));
-      await expect(assessment).toBeInViewport({ ratio: 1 });
-      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      await expect(page.locator("main :is(h1,h2,h3)").first()).toHaveJSProperty("tagName", "H1");
+      await expect(page.locator("main h1")).toHaveCount(1);
+      await expect(page.locator('main input[name="code"], main [aria-labelledby="book-heading"]')).toHaveCount(0);
+      await expect(page.locator("main h1")).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('[data-ui-proof-id="homepage-hero-primary-cta"]')).toBeInViewport({ ratio: 1 });
+      const teaser = page.locator('[aria-labelledby="playbook-teaser-heading"]');
+      await expect(teaser.getByRole("link")).toHaveAttribute("href", (locale === "pl" ? "/pl" : "") + root);
+      if (viewport.width === 390) expect((await teaser.locator("img").boundingBox())!.width).toBeLessThanOrEqual(56);
     });
   }
 }

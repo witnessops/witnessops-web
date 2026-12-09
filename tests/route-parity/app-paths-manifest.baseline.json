@@ -159,6 +159,8 @@
   "/admin/(console)/products/page": "app/admin/(console)/products/page.js",
   "/admin/(console)/proof-runs/page": "app/admin/(console)/proof-runs/page.js",
   "/admin/(console)/proof-runs/[id]/page": "app/admin/(console)/proof-runs/[id]/page.js",
+  "/(marketing)/books/sovereign-human-playbook/page": "app/(marketing)/books/sovereign-human-playbook/page.js",
+  "/pl/books/sovereign-human-playbook/page": "app/pl/books/sovereign-human-playbook/page.js",
   "/(marketing)/books/sovereign-human-playbook/access/route": "app/(marketing)/books/sovereign-human-playbook/access/route.js",
   "/(marketing)/books/sovereign-human-playbook/download/route": "app/(marketing)/books/sovereign-human-playbook/download/route.js"
 }
