@@ -138,7 +138,7 @@ const AGENT_ACTION_FIT = {
 
 const EXTERNAL_FIT = {
   name: EXTERNAL_ATTACK_SURFACE_OFFER.name.en,
-  price_label: plainOfferPrice(EXTERNAL_ATTACK_SURFACE_OFFER.price.en),
+  price_label: "No longer available for new engagements.",
   unit_label:
     "One authorised public-facing system. One focused retest within 30 calendar days of initial report handover.",
   fit_check_label: "Non-secret fit check first. This is not a penetration test.",

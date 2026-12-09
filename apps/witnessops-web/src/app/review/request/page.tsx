@@ -1,10 +1,10 @@
+import { PUBLIC_AGENT_ACTION_OFFER } from "@/lib/commercial-truth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/app/(marketing)/contact/contact-form";
 import { ContactCompanyDetails } from "@/components/marketing/company-details";
 import { buyerServiceByPublicOfferId } from "@/lib/buyer-services";
 import { linkedinPremiumCampaignAttribution } from "@/lib/marketing-attribution";
-import { PUBLIC_AGENT_ACTION_OFFER } from "@/lib/commercial-truth";
 import { NewSalesIntakeClosed } from "@/components/review-request/new-sales-intake-closed";
 import { resolveNewSalesPageQuery } from "@/lib/new-review-request-policy";
 import {
@@ -94,7 +94,7 @@ export default async function ReviewRequestPage({ searchParams }: Props) {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent">{PUBLIC_AGENT_ACTION_OFFER.name.en}</p>
               <h1 className="mt-3 text-balance text-4xl font-semibold leading-[1.03] tracking-[-0.04em] text-text-primary md:text-5xl">Talk to an expert</h1>
               <p className="mt-4 text-base leading-7 text-text-muted">Request a 20-minute conversation. Share only a short, non-secret topic, your work email, time zone and two preferred times. The times are requests, not a booking.</p>
-              <p className="mt-3 text-sm leading-6 text-text-secondary">After you confirm your email, we’ll send an invitation or suggest another time. The fixed fee of {PUBLIC_AGENT_ACTION_OFFER.price.en} covers the assessment of one action in one agreed workflow. Requesting a call does not start the assessment.</p>
+              <p className="mt-3 text-sm leading-6 text-text-secondary">After you confirm your email, we’ll send an invitation or suggest another time. Scope and fee are agreed in writing before any testing starts. The assessment covers one action in one agreed workflow. Requesting a call does not start the assessment.</p>
             </header>
             <section className="border border-surface-border-strong bg-surface-bg-alt p-4 sm:p-6 md:p-8">
               <ContactForm compact fitCall intent={decision.intent} campaignAttribution={campaignAttribution} />
@@ -151,7 +151,7 @@ export default async function ReviewRequestPage({ searchParams }: Props) {
         {selectedOffer ? (
           <div className="mt-4 border-l-2 border-brand-accent pl-4 text-sm leading-6 text-text-secondary">
             <p className="sr-only">Selected offer: {selectedOffer.name.en}</p>
-            <p>{selectedOffer.price.en}</p>
+            <p>Scope and fee are agreed in writing before any testing starts.</p>
             <p>{selectedOffer.timing.en}</p>
           </div>
         ) : null}

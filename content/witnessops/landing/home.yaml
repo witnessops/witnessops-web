@@ -10,12 +10,12 @@ status:
 
 seo:
   title: "AI Agent Red Teaming & AI Agent Security Testing | WitnessOps"
-  description: "Independent AI Agent Security Testing for one agreed workflow and one consequential action. €2,500 excl. VAT."
+  description: "Independent AI Agent Security Testing for one agreed workflow and one consequential action. Scope and fee are agreed in writing before testing starts."
   canonical_url: "https://witnessops.com/"
   robots: "index,follow"
   og_image: "/og/witnessops-home-editorial-a-2026-10.png"
   og_title: "AI Agent Red Teaming | WitnessOps"
-  og_description: "Independent AI Agent Security Testing for one agreed workflow and one consequential action. €2,500 excl. VAT."
+  og_description: "Independent AI Agent Security Testing for one agreed workflow and one consequential action. Scope and fee are agreed in writing before testing starts."
   twitter_card: "summary_large_image"
 
 theme:

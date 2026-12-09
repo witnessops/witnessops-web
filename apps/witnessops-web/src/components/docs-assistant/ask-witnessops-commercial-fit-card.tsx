@@ -152,7 +152,7 @@ export function AskWitnessOpsCommercialFitCard({
       <div className="mt-4 border-t border-brand-accent/30 pt-3">
         <p className="text-xs font-semibold text-text-primary">{selectedService?.name[language] ?? offer.name}</p>
         <p className="mt-1 text-[11px] text-text-muted">
-          <PriceText text={selectedService?.price[language] ?? offer.price_label} /> · {external
+          <PriceText text={external ? (pl ? "Nie jest już dostępny dla nowych zleceń." : "No longer available for new engagements.") : PUBLIC_AGENT_ACTION_OFFER.price[language]} /> · {external
             ? (pl
               ? "Jeden autoryzowany system dostępny z internetu. Jedno sprawdzenie poprawek w ciągu 30 dni kalendarzowych od przekazania raportu."
               : offer.unit_label)

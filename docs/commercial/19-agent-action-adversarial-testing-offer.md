@@ -1,5 +1,9 @@
 # AI Agent Red Teaming
 
+## Pricing update of 9 December 2026
+
+Public buying pages and the public assistant invite buyers to request a scoped quote. Operators retain the approved fee for preparing the written scope. The 28 November decision below records the earlier public presentation.
+
 ## Founder decision of 28 November 2026
 
 **Adopted for new enquiries.** In the attended instruction *Adopt Commercial Direction and Complete Website Repair*, the Founder accepted the website positioning brief and resolved public pricing. This decision supersedes the 14 November policy of disclosing the numeric fee only in the signed statement of work.
@@ -100,7 +104,7 @@ specimens are not completed customer adversarial tests. Public `/verify` and
 
 ## Commercial status and earlier agreements
 
-The public fixed fee is **€2,500 excluding VAT** (`eur_2500_ex_vat`) for one agreed workflow and one consequential action. Confirm scope, fee, capacity and timing in the signed SOW. Specify any retest allowance there. An enquiry does not reserve capacity.
+The approved fee for preparing a written quote is **€2,500 excluding VAT** (`eur_2500_ex_vat`) for one agreed workflow and one consequential action. Confirm scope, fee, capacity and timing in the signed SOW. Specify any retest allowance there. An enquiry does not reserve capacity.
 
 The earlier public Agent Action Security Review used the same amount for read,
 inspect, reconstruct and report, under `eur_2500_fixed`. It excluded executing
