@@ -39,7 +39,7 @@ for (const viewport of [
 
     const enquiry = page.locator("#enquiry");
     await enquiry.scrollIntoViewIfNeeded();
-    await expect(enquiry.getByRole("link", { name: "Request a security assessment" })).toBeVisible();
+    await expect(enquiry.getByRole("button", { name: "Request a security assessment", exact: true })).toBeVisible();
     await page.screenshot({ path: `artifacts/ui-proof/priorities/enquiry-${viewport.width}.png` });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 

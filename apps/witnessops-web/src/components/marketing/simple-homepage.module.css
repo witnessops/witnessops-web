@@ -236,8 +236,9 @@
 
 .teaser { padding-block: 24px; border-block: 1px solid var(--color-surface-border); }
 .teaser > .frame { display: flex; align-items: center; gap: 20px; }
+.teaser > .frame > div { min-width: 0; }
 .teaser img { width: 56px; height: 84px; object-fit: contain; flex: none; }
-.page .teaser h2 { margin: 0; max-width: none; font-size: var(--type-body-size); line-height: var(--type-body-lh); }
+:global(body:has(nav[data-public-presentation="quiet"]) #main-content) .teaser h2 { margin: 0; max-width: none; font-size: var(--type-body-size); line-height: var(--type-body-lh); }
 .teaserLink { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-text-primary); text-decoration: underline; text-underline-offset: 4px; }
 .teaserLink:hover { color: var(--color-brand-accent); }
 .teaserLink:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }

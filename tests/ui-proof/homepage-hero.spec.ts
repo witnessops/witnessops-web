@@ -244,7 +244,7 @@ test("English and Polish homepages preserve bounded entry points and evidence li
       const box = await primary.boundingBox();
       expect(box).not.toBeNull();
       expect(box!.y + box!.height).toBeLessThanOrEqual(900);
-      await expect(page.locator('#enquiry a[href*="offerId=agent-action-security-review"]')).toBeVisible();
+      await expect(page.locator("#enquiry form").getByRole("button", { name: path === "/pl" ? "Zapytaj o ocenę bezpieczeństwa" : "Request a security assessment", exact: true })).toBeVisible();
       await expect(page.locator("[data-review-finding]")).toHaveCount(0);
       await expect(page.locator("[data-agent-action-specimen]")).toHaveCount(0);
       await expect(page.locator('[data-ui-proof-id="homepage-hero"] img, [data-hero-gap]')).toHaveCount(0);
