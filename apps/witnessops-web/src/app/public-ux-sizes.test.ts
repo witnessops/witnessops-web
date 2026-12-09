@@ -14,7 +14,9 @@ test("public information links have inline and standalone target sizes", () => {
 test("mobile labels, docs toolbar, placeholders and sample video retain their bounds", () => {
   const docs = read("../components/docs/docs-chrome.module.css");
   assert.match(docs, /\.searchButton, \.browseButton[^}]+min-height: 44px/);
-  assert.match(docs, /\.utilityLinks, \.searchButton \{ display: none; \}/);
+  // Below 1024px the utility links collapse, but full docs search stays reachable from the toolbar.
+  assert.match(docs, /\.utilityLinks, \.searchButton kbd \{ display: none; \}/);
+  assert.doesNotMatch(docs, /\.searchButton \{ display: none; \}|\.utilityLinks, \.searchButton \{ display: none; \}/);
   assert.match(docs, /text-\[10px\][\s\S]*font-size: 12px/);
   const library = read("(library)/library/skill-library.module.css");
   assert.match(library, /\.cardTop[^}]+\.cardCta[^}]+font-size: 12px/);
