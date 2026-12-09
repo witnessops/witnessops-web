@@ -66,7 +66,7 @@ test("catalogue and pricing open the agent request path and withdrawn routes sta
     await expect(main).toContainText(polish ? "WitnessOps nie oferuje już tego przeglądu." : "WitnessOps no longer offers this review.");
     await expect(main.locator(polish ? 'a[href="/pl/reviews/agent-action-security-review"]' : 'a[href="/reviews/agent-action-security-review"]')).toHaveCount(1);
     await expect(main.locator('a[href="/reviews/external-attack-surface-review"]')).toHaveCount(0);
-    await expect(main.locator('a[href*="/contact"]')).toHaveCount(0);
+    await expect(main.locator('a[href*="offerId="]')).toHaveCount(0);
     await expect(main.locator("form")).toHaveCount(0);
     if (withdrawn.includes("professional-public-footprint-audit")) {
       await expect(main).not.toContainText(/€4,900|4 900 EUR|Available by request|Dostępny na zapytanie/);

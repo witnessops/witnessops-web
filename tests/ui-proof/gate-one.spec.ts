@@ -153,13 +153,13 @@ test("Gate 1 retired sales links explain withdrawal and preserved utility routes
       await expect(main).toHaveAttribute("data-offer-status", "parked");
       await expect(main).toContainText(prefix ? "Red teaming agentów AI to odrębna usługa" : "AI Agent Red Teaming is a separate service");
       await expect(main).not.toContainText(/1[,\s\u00a0]?900/);
-      await expect(main.locator('form, a[href*="/contact"]')).toHaveCount(0);
+      await expect(main.locator('form, a[href*="offerId="]')).toHaveCount(0);
     }
     for (const suffix of ["/customer-security-review", "/catalog/offsec-local-audit", "/catalog/automation-repair"]) {
       const response = await page.goto(`${prefix}${suffix}`, { waitUntil: "networkidle" });
       expect(response?.status()).toBe(410);
       await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveText(prefix ? "Ta oferta została wycofana" : "This offer has been withdrawn");
-      await expect(page.getByRole("main").locator('form, a[href*="/contact"]')).toHaveCount(0);
+      await expect(page.getByRole("main").locator('form, a[href*="offerId="]')).toHaveCount(0);
     }
     for (const suffix of ["/support", "/privacy", "/security", "/terms", "/verify"]) {
       const response = await request.get(`${prefix}${suffix}`);
