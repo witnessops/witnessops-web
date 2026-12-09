@@ -53,7 +53,7 @@
 .figureTitle time { color: var(--muted); font-size: 12px; }
 .figurePlate { position: relative; background: #232924; margin: 12px 0; overflow: hidden; border-radius: 2px; }
 .figurePlate img { width: 100%; height: auto; }
-.diagramLabel { position: absolute; left: 74%; transform: translateY(-50%); color: #e1e3dc; font: 400 clamp(10px,.85vw,12px)/1.25 var(--font-mono); letter-spacing: -.02em; }
+.diagramLabel { position: absolute; left: 74%; transform: translateY(-50%); color: #e1e3dc; font: 400 12px/1.25 var(--font-mono); letter-spacing: -.02em; }
 .diagramLabel.document { top: 16.57%; }
 .diagramLabel.boundary { top: 42.29%; color: var(--gold); }
 .diagramLabel.receiver { top: 70.86%; }
@@ -69,7 +69,7 @@
 .record p:not(.recordDate) { color: var(--copy); line-height: 1.6; max-width: 65ch; }
 .record p.limit { color: var(--muted); margin-top: 10px; font-size: 14px; }
 .evidenceFile { margin-top: 6px; }
-.fileFormat { font-size: 11px; color: var(--muted); }
+.fileFormat { font-size: 12px; color: var(--muted); }
 
 .publicationSpread { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px 40px; }
 .pubNote,.pubEssay { min-width: 0; border-top: 1px solid var(--rule); padding-top: 16px; }

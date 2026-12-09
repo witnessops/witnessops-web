@@ -34,7 +34,7 @@ export default async function SignalsPage() {
   const signals = await listSignals();
 
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-[960px] px-6 py-20">
+    <main data-sized-links id="main-content" tabIndex={-1} className="mx-auto max-w-[960px] px-6 py-20">
       <header className="border-b border-surface-border pb-10">
         <div className="kb-section-tag">Signals</div>
         <h1

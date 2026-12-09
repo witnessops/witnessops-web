@@ -60,7 +60,7 @@ export function SampleCasesHeaderAnimation() {
           loop
           playsInline
           aria-hidden="true"
-          className="h-full w-full object-cover md:translate-x-[22%]"
+          className="h-full w-full max-w-full object-cover"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onError={() => setPlaying(false)}
@@ -74,7 +74,7 @@ export function SampleCasesHeaderAnimation() {
           sizes="100vw"
           unoptimized
           priority
-          className="object-cover md:translate-x-[22%]"
+          className="object-cover"
         />}
       </div>
       <button
