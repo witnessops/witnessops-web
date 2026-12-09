@@ -79,7 +79,7 @@ export function SimpleHomepage({ locale = "en" }: { locale?: BuyerLocale }) {
         <ul className={styles.principles}>{text.get.map(([title, body]) => <li key={title}><h3>{title}</h3><p>{body}</p></li>)}</ul>
       </div>
     </section>
-    <section className={styles.teaser} aria-labelledby="playbook-teaser-heading"><div className={styles.frame}>
+    <section id="book-heading" className={styles.teaser} aria-labelledby="playbook-teaser-heading"><div className={styles.frame}>
       <Image src="/images/playbook-cover-v7b-decf4f59.png" alt="" width={56} height={84} />
       <div><h2 id="playbook-teaser-heading">{locale === "pl" ? "Bezpłatny Playbook: jak określać zakres i opisywać wyniki testów bezpieczeństwa" : "Free Playbook: how bounded security tests are scoped and reported"}</h2>
         <Link className={styles.teaserLink} href={locale === "pl" ? "/pl/books/sovereign-human-playbook" : "/books/sovereign-human-playbook"} aria-label={locale === "pl" ? "Pobierz Sovereign Human Playbook (PDF po angielsku, bezpłatnie)" : "Get the Sovereign Human Playbook (PDF, free)"}>{locale === "pl" ? "Otwórz Playbook" : "Get the Playbook"}</Link></div>
