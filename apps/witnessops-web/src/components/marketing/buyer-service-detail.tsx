@@ -14,13 +14,12 @@ import { POLISH_NO_SECRETS_NOTE } from "@/lib/public-i18n";
 import { getServiceLanding } from "@/lib/service-landings";
 import { servicePreparation } from "@/lib/service-preparation";
 import { AUTOMATION_REPAIR_OFFER } from "@/lib/commercial-truth";
-import { PriceText } from "@/lib/price-unit";
 import { isPublicPaidReviewId } from "@/lib/public-paid-reviews";
 import { ReviewerProfile } from "./reviewer-profile";
 
 const ui = {
   en: {
-    back: "All services", price: "Price", timing: "Delivery", whoFor: "Who it is for",
+    back: "All services", price: "Scope and fee", timing: "Delivery", whoFor: "Who it is for",
     receive: "What you get", fixedScope: "Scope and limits", how: "How the engagement works",
     claim: "What the result supports", boundaries: "Full scope and exclusions",
     notIncluded: "Not included", verification: "How to inspect the result",
@@ -30,7 +29,7 @@ const ui = {
     withdrawn: "This review is not offered for new engagements. This page remains as the historical record of this service.",
   },
   pl: {
-    back: "Wszystkie usługi", price: "Cena", timing: "Termin", whoFor: "Dla kogo",
+    back: "Wszystkie usługi", price: "Zakres i wynagrodzenie", timing: "Termin", whoFor: "Dla kogo",
     receive: "Co otrzymasz", fixedScope: "Zakres i ograniczenia", how: "Jak przebiega współpraca",
     claim: "Co potwierdza wynik", boundaries: "Pełny zakres i wyłączenia",
     notIncluded: "Czego oferta nie obejmuje", verification: "Jak sprawdzić wynik",
@@ -98,11 +97,11 @@ export function BuyerServiceDetail({
             className="border border-brand-accent/40 bg-brand-accent/5 p-5 md:p-6" aria-label={text.price}>
             <dl>
               <dt className="text-xs font-semibold uppercase tracking-wider text-text-muted">{text.price}</dt>
-              <dd className="mt-1 text-xl font-semibold leading-7 text-text-primary md:text-2xl"><PriceText text={service.price[locale]} /></dd>
+              <dd className="mt-1 text-xl font-semibold leading-7 text-text-primary md:text-2xl">{locale === "pl" ? "Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem testów." : "Scope and fee are agreed in writing before any testing starts."}</dd>
               <dt className="mt-3 text-xs font-semibold uppercase tracking-wider text-text-muted">{text.timing}</dt>
               <dd className="mt-1 text-sm leading-6 text-text-secondary">{service.timing[locale]}</dd>
             </dl>
-            {service.id === AUTOMATION_REPAIR_OFFER.id ? <p className="mt-4 text-sm leading-6 text-text-secondary">{AUTOMATION_REPAIR_OFFER.repairPrice[locale]}. {locale === "pl" ? "Diagnoza nie zobowiązuje do naprawy." : "Diagnosis does not commit you to a repair."}</p> : null}
+            {service.id === AUTOMATION_REPAIR_OFFER.id ? <p className="mt-4 text-sm leading-6 text-text-secondary">{locale === "pl" ? "Diagnoza nie zobowiązuje do naprawy." : "Diagnosis does not commit you to a repair."}</p> : null}
             {selling ? (
               <CtaButton href={requestHref} variant="primary" label={primaryCta} className="mt-5 w-full !min-h-11 !px-3 !text-sm !tracking-normal" />
             ) : (

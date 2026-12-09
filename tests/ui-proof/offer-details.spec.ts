@@ -76,7 +76,7 @@ test("current review puts its price and fit-check CTA before long detail on narr
       await expect(main.locator("h1")).toHaveText(locale === "en" ? "AI Agent Red Teaming" : "Red teaming agentów AI");
       await expect(main.locator("header")).toContainText(locale === "en" ? "AI Agent Red Teaming" : "Red teaming agentów AI");
       const commercial = main.getByRole("complementary");
-      await expect(commercial).toContainText(locale === "en" ? /€2,500\s+excl\.\s+VAT/ : /€2\s+500\s+bez\s+VAT/);
+      await expect(commercial).toContainText(locale === "en" ? /Scope and fee are agreed in writing/ : /Zakres i wynagrodzenie uzgadniamy pisemnie/);
       const cta = commercial.getByRole("link");
       const target = new URL((await cta.getAttribute("href")) ?? "", "http://witnessops.test");
       expect(target.pathname).toBe(`${locale === "pl" ? "/pl" : ""}/contact`);

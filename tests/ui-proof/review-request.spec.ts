@@ -420,7 +420,7 @@ test("AI Agent Red Teaming gathers one non-secret consequential action", async (
       fitTitle: "Start your AI Agent Red Teaming.",
       contractMarkers: [
         "AI Agent Red Teaming",
-        "€2,500 excl. VAT",
+        "Scope and fee are agreed in writing before any testing starts.",
         "Tell us the action, the systems it touches and when you need to decide.",
         "Submitting this form opens fit review only",
         "Testing requires written authorisation.",
@@ -432,7 +432,7 @@ test("AI Agent Red Teaming gathers one non-secret consequential action", async (
       fitTitle: "Zapytaj o Red teaming agentów AI.",
       contractMarkers: [
         "Red teaming agentów AI",
-        "€2 500 bez VAT",
+        "Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem testów.",
         "Pomiń hasła, logi i dane klientów.",
         "Opisz działanie, systemy, których dotyczy, oraz termin decyzji.",
         "Testy wymagają pisemnego upoważnienia.",
@@ -538,7 +538,7 @@ test("AI Agent Red Teaming gathers one non-secret consequential action", async (
     expect(submittedPayload?.scope).toContain("permitted actions");
     expect(submittedPayload?.scope).toContain("stop conditions, recovery");
     expect(submittedPayload?.scope).toContain("any retest cases, window and allowance");
-    expect(submittedPayload?.scope).toContain("€2,500 excl. VAT");
+    expect(submittedPayload?.scope).toContain("Scope and fee are agreed in writing before any testing starts.");
     expect(submittedPayload?.scope).not.toMatch(/€1[, \u00a0]900|Starting at €2,500|€2,500 fixed/);
     expect(submittedPayload?.scope).not.toContain("Unintended effect:");
     expect(submittedPayload?.scope).not.toContain("dated system-level inventory");

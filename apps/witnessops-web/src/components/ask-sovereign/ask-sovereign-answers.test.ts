@@ -12,7 +12,7 @@ test("simulated answers use the current review and park the external review", ()
   const external = sovereignAnswer("What does the external attack surface review cost?", "en");
   const handoff = sovereignAnswer("Where is the data stored and which model do you use?", "en");
   assert.equal(agent.kind, "agent");
-  assert.match(agent.text, /€2,500\u00A0excl\.\u00A0VAT/);
+  assert.match(agent.text, /Scope and fee are agreed in writing/i);
   assert.match(agent.text, /retest can be included.*original agreement/);
   assert.match(agent.text, /Authorization must be enforced before the system changes/);
   assert.doesNotMatch(agent.text, /Starting at €2,500|€2,500 fixed|read, inspect, reconstruct/);
@@ -32,7 +32,7 @@ test("simulated answers use the current review and park the external review", ()
   const polishAgent = sovereignAnswer("ile kosztuje przegląd agenta za 2500", "pl").text;
   assert.match(polishExternal, /nie jest już dostępny/);
   assert.doesNotMatch(polishExternal, /€1\u00A0900/);
-  assert.match(polishAgent, /€2\u00A0500\u00A0bez\u00A0VAT/);
+  assert.match(polishAgent, /Zakres i wynagrodzenie uzgadniamy pisemnie/i);
   assert.match(polishAgent, /Aktywnie testujemy uzgodnione niedozwolone skutki/);
   assert.match(polishAgent, /zapisaną zmianę i dowody/);
   assert.match(polishAgent, /Upoważnienie musi być egzekwowane przed zmianą/);

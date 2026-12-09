@@ -524,7 +524,7 @@ export function validatePhase3Sources(sources) {
     "NEXT_PUBLIC_OS_SITE_URL=https://witnessops.com",
     "WITNESSOPS_VERIFY_BASE_URL=https://witnessops.com",
     "gcompat=1.1.0-r4",
-    "python3=3.14.10-r2",
+    "python3=3.14.11-r0",
     "make=4.4.1-r4",
     "g++=15.2.0-r5",
     "libcrypto3=3.5.10-r0",

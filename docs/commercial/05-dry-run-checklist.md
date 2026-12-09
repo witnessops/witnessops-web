@@ -9,7 +9,7 @@ customer access or testing.
 - [ ] New-sales discovery and request selection identify only AI Agent Red Teaming. The free hostname check has its own path. The parked external review, retired offers and private pilot remain outside new sales.
 - [ ] Request identity is `agent-action-security-review`. Historical IDs,
   including `OFFSEC-EXTERNAL-EXPOSURE`, retain their old meaning.
-- [ ] The listed public fee is €2,500 excluding VAT (`eur_2500_ex_vat`). Delivery
+- [ ] The approved fee for preparing the written quote is €2,500 excluding VAT (`eur_2500_ex_vat`). Delivery
   capacity and any retest cases, window and allowance stay in the signed SOW.
   Earlier read-only agreements keep `eur_2500_fixed` and their accepted terms.
 - [ ] The [current scope block](./06-scope-agreement-skeleton.md) matches the

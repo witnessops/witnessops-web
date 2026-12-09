@@ -90,7 +90,7 @@ test("Ask WitnessOps presents the paid commercial-fit contract", () => {
 
   assert.match(card, /Commercial fit/);
   assert.match(card, /Request scope for this action/);
-  assert.match(card, /offer\.price_label/);
+  assert.match(card, /PUBLIC_AGENT_ACTION_OFFER\.price/);
   assert.match(card, /offer\.unit_label/);
   assert.match(card, /offer\.fit_check_label/);
   assert.match(card, /offer\.delivery_label/);
@@ -102,7 +102,7 @@ test("Ask WitnessOps presents the paid commercial-fit contract", () => {
   assert.doesNotMatch(response, /Agent Risk & Control Review|From €1,500/);
 
   assert.equal(PUBLIC_AGENT_ACTION_OFFER.name.en, "AI Agent Red Teaming");
-  assert.equal(PUBLIC_AGENT_ACTION_OFFER.price.en, "€2,500\u00A0excl.\u00A0VAT");
+  assert.equal(PUBLIC_AGENT_ACTION_OFFER.price.en, "Scope and fee are agreed in writing before any testing starts.");
   assert.equal(
     PUBLIC_AGENT_ACTION_OFFER.unit.en,
     "One consequential agent or automation action in one agreed workflow",

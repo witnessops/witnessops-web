@@ -18,8 +18,8 @@ const expectedPrices = {
     pl: "Od €2 500 · bez VAT",
   },
   "agent-action-security-review": {
-    en: "€2,500\u00A0excl.\u00A0VAT",
-    pl: "€2\u00A0500\u00A0bez\u00A0VAT",
+    en: "Scope and fee are agreed in writing before any testing starts.",
+    pl: "Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem testów.",
   },
   "one-server-security-check": {
     en: "€950 standard · excluding VAT",
@@ -47,7 +47,7 @@ const expectedPrices = {
   },
 } as const;
 
-test("every live buyer offer uses the canonical EN and PL VAT display", () => {
+test("buyer service records preserve the scoped quote and historical EN and PL prices", () => {
   assert.equal(BUYER_SERVICES.length, Object.keys(expectedPrices).length);
 
   for (const service of BUYER_SERVICES) {
@@ -57,8 +57,8 @@ test("every live buyer offer uses the canonical EN and PL VAT display", () => {
     );
     if (service.id === "agent-action-security-review") {
       assert.equal(service.commercialContract.price, "eur_2500_ex_vat");
-      assert.equal(service.price.en, "€2,500\u00A0excl.\u00A0VAT");
-      assert.equal(service.price.pl, "€2\u00A0500\u00A0bez\u00A0VAT");
+      assert.equal(service.price.en, "Scope and fee are agreed in writing before any testing starts.");
+      assert.equal(service.price.pl, "Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem testów.");
       assert.equal(Object.hasOwn(service.price, "amount"), false);
     } else if (service.id === "external-exposure-assessment") {
       assert.match(service.price.en, /^€(?:2,500|1,900)\u00A0excl\.\u00A0VAT$/);

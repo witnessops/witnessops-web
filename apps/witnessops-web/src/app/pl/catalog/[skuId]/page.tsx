@@ -121,10 +121,7 @@ export default async function PolishOfferPage({ params }: PageProps) {
           </div>
           <aside className="border border-brand-accent/40 bg-brand-accent/5 p-6 sm:p-7">
             <p className="text-sm font-semibold text-text-muted">Warunki handlowe</p>
-            <p className="mt-3 text-3xl font-semibold text-text-primary">{copy.price}</p>
-            {copy.priceDetail ? (
-              <p className="mt-2 text-sm leading-6 text-text-secondary">{copy.priceDetail}</p>
-            ) : null}
+            <p className="mt-3 text-3xl font-semibold text-text-primary">Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem testów.</p>
             <p className="mt-5 border-t border-surface-border pt-5 text-sm leading-6 text-text-secondary">
               {copy.timing}
             </p>

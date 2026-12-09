@@ -1,5 +1,5 @@
-import { EXTERNAL_ATTACK_SURFACE_OFFER, PUBLIC_AGENT_ACTION_OFFER } from "../apps/witnessops-web/src/lib/commercial-truth";
 import { productContactSubject, publicContactMailto } from "../apps/witnessops-web/src/lib/public-contact";
+import { EXTERNAL_ATTACK_SURFACE_OFFER, PUBLIC_AGENT_ACTION_OFFER } from "../apps/witnessops-web/src/lib/commercial-truth";
 
 type FetchLike = (
   input: string,
@@ -73,9 +73,6 @@ const catalogueMarkers = (locale: "en" | "pl") => [
   "AI Agent Architecture Review",
   "AI Agent Implementation Sprint",
   "AI Agent Infrastructure",
-  "€750",
-  "€1,500",
-  "€5,000+",
   'data-engineering-offer="ai-agent-architecture-review"',
   'data-engineering-offer="ai-agent-implementation-sprint"',
   'data-engineering-offer="ai-agent-infrastructure"',
@@ -91,8 +88,8 @@ const catalogueMarkers = (locale: "en" | "pl") => [
     "1–2 working days",
     "5 working days · proposed scope",
     "Individually scoped",
-    "All prices are proposed, excluding VAT.",
-    "Email about this service",
+    "Scope and fee are agreed in writing before any testing starts.",
+    "Request a scoped quote",
     "Test one consequential action before launch or handover.",
     "Request a security assessment",
     'href="/reviews/agent-action-security-review"',
@@ -105,8 +102,8 @@ const catalogueMarkers = (locale: "en" | "pl") => [
     "1–2 dni robocze",
     "5 dni roboczych · proponowany zakres",
     "Zakres ustalany indywidualnie",
-    "Wszystkie ceny są proponowane, bez VAT.",
-    "Zapytaj e-mailem",
+    "Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem testów.",
+    "Poproś o wycenę zakresu",
     "Sprawdź jedno istotne działanie przed uruchomieniem lub przekazaniem agenta.",
     "Zapytaj o ocenę bezpieczeństwa",
     'href="/pl/reviews/agent-action-security-review"',
@@ -1033,6 +1030,10 @@ export function evaluateBuyerPathRoute(
   const prohibitedMarkersPresent = (route.prohibitedMarkers ?? []).filter(
     (marker) => surface.includes(marker),
   );
+
+  if (["/", "/pl", "/catalog", "/pl/catalog"].includes(route.path) && /[€$£]\s?\d|\d\s?(?:€|zł|PLN|EUR)|excl\.? VAT|\/mo\b|per month/i.test(surface)) {
+    prohibitedMarkersPresent.push("public price");
+  }
 
   return {
     path: route.path,

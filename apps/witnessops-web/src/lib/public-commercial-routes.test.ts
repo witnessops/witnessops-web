@@ -55,7 +55,7 @@ test("English review intake can preserve the current workflow offer without revi
   assert.match(source, /resolveNewSalesPageQuery\(/);
   assert.match(source, /PUBLIC_AGENT_ACTION_OFFER/);
   assert.match(source, /Selected offer: \{selectedOffer\.name\.en\}/);
-  assert.match(source, /\{selectedOffer\.price\.en\}/);
+  assert.match(source, /Scope and fee are agreed in writing/);
   assert.doesNotMatch(source, /offerId === LEGACY_AGENT_ACTION_OFFER\.id/);
 
   const offer = buyerServiceByPublicOfferId("agent-tools-access-review");
