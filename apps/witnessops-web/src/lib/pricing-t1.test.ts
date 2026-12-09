@@ -24,7 +24,7 @@ test("English FAQ describes review pricing without changing signup boundaries", 
   const faq = readFileSync(resolve(__dirname, "../../../../content/witnessops/docs/faq.mdx"), "utf8");
   assert.ok(faq.includes("Creating an account is free. No card or subscription is required. The pricing page lists the current one-off review. Signup does not grant a paid app plan."));
   assert.doesNotMatch(faq, /Paid app plans on the pricing page are illustrative/);
-  assert.match(faq, /\/review\/request\?offerId=agent-action-security-review/);
+  assert.match(faq, /\/contact\?offerId=agent-action-security-review/);
   assert.doesNotMatch(faq, /\/review\/request\?productId=OFFSEC-EXTERNAL-EXPOSURE/);
   assert.match(faq, /scope and fee agreed in writing/i);
   assert.match(faq, /We don't test until you give written authority/);
