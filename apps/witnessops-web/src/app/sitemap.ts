@@ -32,6 +32,7 @@ const staticRoutes: StaticRoute[] = [
   { route: "/chronicles/2040-the-scope-escalation", sourcePath: "src/app/(marketing)/chronicles/[slug]/page.tsx" },
   ...editorialArticles.map(entry => ({ route: entry.href, sourcePath: entry.contentReference })),
   { route: "" },
+  { route: "/books/sovereign-human-playbook", sourcePath: "src/app/(marketing)/books/sovereign-human-playbook/page.tsx" },
   { route: "/catalog", sourcePath: "src/app/(marketing)/catalog/page.tsx" },
   { route: "/library", sourcePath: "src/app/(library)/library/page.tsx" },
   ...listSkills().map(({ slug }) => ({
@@ -107,6 +108,7 @@ const REDIRECTED_POLISH_CATALOG = new Set([
 
 const polishRoutes: StaticRoute[] = [
   { route: "/pl", sourcePath: "src/app/pl/page.tsx" },
+  { route: "/pl/books/sovereign-human-playbook", sourcePath: "src/app/pl/books/sovereign-human-playbook/page.tsx" },
   { route: "/pl/catalog", sourcePath: "src/app/pl/catalog/page.tsx" },
   { route: "/pl/reviews", sourcePath: "src/app/pl/reviews/page.tsx" },
   {

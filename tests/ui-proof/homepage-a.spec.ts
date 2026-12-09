@@ -33,9 +33,9 @@ for (const language of locales) {
       await expect(page.locator("main")).toContainText(language.authority);
       await expect(page.locator("[data-agent-action-specimen]")).toHaveCount(0);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", language.searchLanguage);
-      const book = page.getByRole("region", { name: "Sovereign Human Playbook" });
-      await expect(book.getByLabel(language.locale === "pl" ? "Adres e-mail" : "Email address")).toBeInViewport({ ratio: 1 });
-      const primary = book.getByRole("link", { name: language.primary, exact: true });
+      const teaser = page.getByRole("link", { name: /Sovereign Human Playbook.*PDF/i });
+      await expect(teaser).toHaveAttribute("href", language.prefix + "/books/sovereign-human-playbook");
+      const primary = hero.getByRole("link", { name: language.primary, exact: true });
       await expect(primary).toHaveAttribute("href", buyerPublicOfferRequestHref(language.locale, offerId));
       expect(await page.evaluate(() => window.scrollY)).toBe(0);
       await expect(primary).toBeInViewport({ ratio: 1 });

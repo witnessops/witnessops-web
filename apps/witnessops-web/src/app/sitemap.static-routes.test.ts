@@ -75,6 +75,15 @@ const EXCLUDED_SITEMAP_ROUTES = [
   "/pl/review/request",
 ] as const;
 
+test("sitemap includes both Playbook pages with language alternates", async () => {
+  const entries = await sitemap();
+  for (const path of ["/books/sovereign-human-playbook", "/pl/books/sovereign-human-playbook"]) {
+    const entry = entries.find(item => item.url === `https://witnessops.com${path}`);
+    assert.ok(entry);
+    assert.equal(entry.alternates?.languages?.pl, "https://witnessops.com/pl/books/sovereign-human-playbook");
+  }
+});
+
 test("sitemap includes canonical public buyer routes", async () => {
   const entries = await sitemap();
   const urls = new Set(entries.map(({ url }) => url));

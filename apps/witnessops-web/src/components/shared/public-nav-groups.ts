@@ -43,6 +43,7 @@ export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [
     description: "Lessons, stories, ideas and the people behind them.",
     links: [
       ...publicServiceLinks("en"),
+      { label: "The Playbook", href: "/books/sovereign-human-playbook", description: "Learn how security tests are scoped and reported." },
       { label: "The Sovereign Chronicles", href: "/chronicles", description: "Stories from the WitnessOps desk. Read or listen." },
       { label: "Company details", href: "/company", description: "Who we are and how to reach us." },
       { label: "Security", href: "/security", description: "Security practices and disclosure." },
@@ -72,6 +73,7 @@ export const POLISH_NAV_GROUPS: readonly PublicNavGroup[] = [
     description: "Lekcje, historie, artykuły i ludzie stojący za WitnessOps.",
     links: [
       ...publicServiceLinks("pl"),
+      { label: "The Playbook", href: "/pl/books/sovereign-human-playbook", description: "Materiały o zakresie testów i raportowaniu wyników." },
       { label: "The Sovereign Chronicles (EN)", href: "/chronicles", description: "Historie z biurka WitnessOps. Czytaj lub słuchaj." },
       { label: "Dane firmy", href: "/pl/company", description: "Kim jesteśmy i jak się z nami skontaktować." },
       { label: "Bezpieczeństwo", href: "/pl/security", description: "Zasady bezpieczeństwa i zgłaszanie podatności." },

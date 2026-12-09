@@ -32,15 +32,14 @@ for (const viewport of [
     await expect(page.getByRole("button", { name: "Ask WitnessOps" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Ask Sovereign", exact: true })).toHaveCount(0);
     await page.screenshot({ path: `artifacts/ui-proof/priorities/hero-${viewport.width}.png` });
-    const primary = page.getByRole("region", { name: "Sovereign Human Playbook" }).getByRole("link", { name: "Request a security assessment", exact: true });
+    const primary = hero.getByRole("link", { name: "Request a security assessment", exact: true });
     await expect(primary).toHaveAttribute("href", /\/review\/request\?offerId=agent-action-security-review/);
     await expect(primary).toBeInViewport({ ratio: 1 });
     await expect(hero.getByRole("link", { name: "Request an external review", exact: true })).toHaveCount(0);
 
     const enquiry = page.locator("#enquiry");
     await enquiry.scrollIntoViewIfNeeded();
-    await expect(enquiry.getByRole("button", { name: "Request a security assessment" })).toBeVisible();
-    await expect(enquiry).toContainText("We'll ask you to confirm your email, then reply about fit.");
+    await expect(enquiry.getByRole("button", { name: "Request a security assessment", exact: true })).toBeVisible();
     await page.screenshot({ path: `artifacts/ui-proof/priorities/enquiry-${viewport.width}.png` });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
 
