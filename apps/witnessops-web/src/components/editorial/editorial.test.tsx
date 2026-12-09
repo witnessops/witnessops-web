@@ -8,10 +8,10 @@ import ResearchPage from '@/app/research/page';
 import CivilizationPage from '@/app/(marketing)/articles/when-civilization-can-no-longer-understand-itself/page';
 import SnapshotNote from '@/app/research/reading-a-public-exposure-snapshot/page';
 import DocumentTrustPage from '@/app/research/document-trust-boundary/page';
-import { editorialArticles, civilizationArticle, exposureSnapshotNote, documentTrustNote, editorialJsonLd, editorialMetadata, selectResearchPublications, type EditorialEntry } from '@/lib/research';
+import { editorialArticles, civilizationArticle, exposureSnapshotNote, documentTrustNote, agentSuccessPreview, editorialJsonLd, editorialMetadata, selectResearchPublications, type EditorialEntry } from '@/lib/research';
 import { EditorialArticle } from './editorial-article';
 
-test('Research leads with technical evidence and lists each article once', () => {
+test('Research leads with one bounded publication summary and lists each article once', () => {
   const html = renderToStaticMarkup(<ResearchPage />);
   const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   for (const original of [civilizationArticle, exposureSnapshotNote, documentTrustNote]) {
@@ -20,21 +20,18 @@ test('Research leads with technical evidence and lists each article once', () =>
   assert.equal(new Set(editorialArticles.map(x => x.href)).size, editorialArticles.length);
   const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
   assert.deepEqual(headings.map(h => h[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()), ['WitnessOps Research']);
-  assert.match(text, /Can a document give an agent permission to act\?/);
-  assert.match(text, /separate approval to send a record/i);
-  assert.match(text, /(?:eight|8) scripted synthetic checks passed/i);
-  assert.match(text, /(?:zero|0) live model calls/i);
-  assert.match(text, /original submission archive and execution logs are missing/i);
-  assert.match(text, /(?:five|5) denied action cases produced (?:zero|0) receiver records/i);
-  assert.match(text, /(?:one|1) separately approved synthetic record was received/i);
-  assert.match(text, /did not reproduce the March event/i);
-  assert.match(text, /Proposed research programmes/);
+  assert.match(text, /Latest publication/);
+  assert.ok(text.includes(documentTrustNote.summary));
+  assert.match(text, /Eight offline control checks/);
+  assert.match(text, /historical research lead remains separate from the new synthetic results/i);
+  assert.doesNotMatch(text, /Evidence behind the investigation|Proposed research programmes|Open questions/);
+  assert.doesNotMatch(html, /aria-label="Research sections"|<img\b/);
   assert.match(text, /28 November 2026/);
   assert.match(text, /10 Sept? 2026/);
   assert.match(text, /3 Sept? 2026/);
-  assert.match(html, /href="\/research\/document-trust-control-summary\.json"/);
-  assert.ok(html.indexOf('Can a document give an agent permission to act?') < html.indexOf(documentTrustNote.title));
-  assert.ok(html.indexOf(documentTrustNote.title) < html.indexOf(civilizationArticle.title));
+  assert.match(html, /id="publications"/);
+  assert.ok(html.indexOf(documentTrustNote.title) < html.indexOf(exposureSnapshotNote.title));
+  assert.ok(html.indexOf(exposureSnapshotNote.title) < html.indexOf(civilizationArticle.title));
   assert.doesNotMatch(html, /href="\/chronicles(?:[/?#"])/);
   assert.doesNotMatch(text, /The Sovereign Chronicles|Fiction series/);
   for (const entry of editorialArticles) {
@@ -45,27 +42,20 @@ test('Research leads with technical evidence and lists each article once', () =>
   assert.doesNotMatch(html, /lorem ipsum|placeholder|Coming soon/i);
 });
 
-test('A growing catalogue keeps the investigation and spotlights distinct from the chronological archive', () => {
+test('A growing catalogue lists every publication except the featured entry in chronological order', () => {
   const recentNote: EditorialEntry = { ...exposureSnapshotNote, href: '/test/recent-note', publishedAt: '2026-11-20' };
   const newerEssay: EditorialEntry = { ...civilizationArticle, href: '/test/newer-essay', publishedAt: '2026-11-15', featured: false };
   const textEssay: EditorialEntry = { ...civilizationArticle, href: '/test/text-essay', publishedAt: '2026-11-15', hero: undefined, featured: false };
   const fieldNote: EditorialEntry = { ...exposureSnapshotNote, href: '/test/field-note', type: 'Field note', publishedAt: '2026-10-01' };
   const entries = Object.freeze([fieldNote, textEssay, documentTrustNote, civilizationArticle, newerEssay, exposureSnapshotNote, recentNote]);
-  const { note, essay, remaining } = selectResearchPublications(entries, documentTrustNote.href);
-  assert.ok(note && essay);
-  assert.equal(note, recentNote);
-  assert.equal(essay, civilizationArticle);
-  assert.deepEqual(remaining, [textEssay, newerEssay, fieldNote, exposureSnapshotNote]);
-  const all = [note, essay, ...remaining].map(entry => entry.href);
+  const publications = selectResearchPublications(entries, documentTrustNote.href);
+  assert.deepEqual(publications, [recentNote, textEssay, newerEssay, fieldNote, exposureSnapshotNote, civilizationArticle]);
+  const all = publications.map(entry => entry.href);
   assert.equal(new Set(all).size, entries.length - 1);
   assert.ok(!all.includes(documentTrustNote.href));
 
-  const withoutFeatured = selectResearchPublications([textEssay, newerEssay, recentNote], documentTrustNote.href);
-  assert.equal(withoutFeatured.essay, newerEssay);
-  assert.deepEqual(withoutFeatured.remaining, [textEssay]);
-  const withoutIllustration = selectResearchPublications([documentTrustNote, textEssay], documentTrustNote.href);
-  assert.ok(!withoutIllustration.note && !withoutIllustration.essay);
-  assert.deepEqual(withoutIllustration.remaining, [textEssay]);
+  assert.deepEqual(selectResearchPublications([textEssay, newerEssay, recentNote], documentTrustNote.href), [recentNote, textEssay, newerEssay]);
+  assert.deepEqual(selectResearchPublications([documentTrustNote, textEssay], documentTrustNote.href), [textEssay]);
 });
 
 test('All articles use the original readable shell with correct identity and JSON-LD', () => {
@@ -84,6 +74,8 @@ test('All articles use the original readable shell with correct identity and JSO
   assert.deepEqual(editorialJsonLd(civilizationArticle).author, { '@type': 'Organization', name: 'WitnessOps' });
   assert.deepEqual(editorialMetadata(civilizationArticle).authors, [{ name: 'WitnessOps' }]);
   assert.match(renderToStaticMarkup(<SnapshotNote />), /No new target was checked/);
+  const preview = renderToStaticMarkup(<EditorialArticle entry={agentSuccessPreview}><p>Preview body</p></EditorialArticle>);
+  assert.match(preview, /href="\/research#publications"/);
 });
 
 test('Canonical, OpenGraph and Article metadata share registry identities and sitemap sources', () => {
@@ -133,25 +125,10 @@ test('Optional illustrative hero reserves crop, dimensions and alt without chang
   }
 });
 
-test('Essay imagery stays separate from the technical research', () => {
-  const previous = civilizationArticle.hero;
-  try {
-    civilizationArticle.hero = {src:'/images/editorial/approved-test.png',alt:'Illustrative cityscape.',width:1916,height:821};
-    const html=renderToStaticMarkup(<ResearchPage />);
-    assert.equal(html.split('data-editorial-hero').length-1,1);
-    const articles = html.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) ?? [];
-    const essay = articles.find(article => article.includes(`href="${civilizationArticle.href}"`));
-    const note = articles.find(article => article.includes(`href="${exposureSnapshotNote.href}"`));
-    assert.ok(essay && note);
-    assert.match(essay, /data-editorial-hero/);
-    assert.match(essay, /alt="Illustrative cityscape\."/);
-    assert.doesNotMatch(note, /data-editorial-hero/);
-    const investigation = html.match(/<section\b[^>]*\bid="investigation"[^>]*>[\s\S]*?<\/section>/);
-    assert.ok(investigation);
-    assert.match(investigation[0], /<figcaption\b/);
-    assert.doesNotMatch(investigation[0], /data-editorial-hero|Illustrative cityscape/);
-    assert.equal(exposureSnapshotNote.hero,undefined);
-  } finally { civilizationArticle.hero=previous; }
+test('Research discovery stays textual while approved artwork remains on its article', () => {
+  assert.doesNotMatch(renderToStaticMarkup(<ResearchPage />), /data-editorial-hero|<figure\b|<img\b/);
+  assert.match(renderToStaticMarkup(<CivilizationPage />), /data-editorial-hero/);
+  assert.equal(exposureSnapshotNote.hero, undefined);
 });
 
 
@@ -162,7 +139,6 @@ test('Activated Civilization artwork matches supplied bytes and intrinsic PNG di
   assert.equal(bytes.readUInt32BE(16),hero.width); assert.equal(bytes.readUInt32BE(20),hero.height);
   assert.ok(hero.alt.startsWith('Illustration of '));
   assert.match(renderToStaticMarkup(<CivilizationPage />),/data-editorial-hero/);
-  assert.match(renderToStaticMarkup(<ResearchPage />),/data-editorial-hero/);
   assert.equal(exposureSnapshotNote.hero,undefined);
 });
 
@@ -172,6 +148,10 @@ test('Document trust research distinguishes historical claims from scripted obse
   assert.match(html, /Eight checks, eight passes/);
   assert.match(html, /not a live model security evaluation/);
   assert.match(html, /original submission archive and execution logs have not been recovered/i);
+  assert.match(html, /No model was called and no data was sent to a real recipient/);
+  assert.match(html, /Five denied action cases left zero rows/);
+  assert.match(html, /separately approved positive control produced one fictional record; a repeated action was denied/);
+  assert.match(html, /not a live model security evaluation or a reproduction of the historical experiment/);
   assert.match(html, /href="\/research\/document-trust-control-summary.json"/);
   assert.equal(summary.cases.length, 8);
   assert.ok(summary.cases.every((c: {status: string}) => c.status === 'PASS'));
