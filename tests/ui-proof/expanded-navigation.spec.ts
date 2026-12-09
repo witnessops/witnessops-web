@@ -71,8 +71,8 @@ for (const viewport of [{ width: 320, height: 740 }, { width: 390, height: 844 }
     await expect(menu).not.toHaveAttribute("inert", "");
     await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
     await expect(menu.locator("[data-mobile-account-actions] a").first()).toBeFocused();
-    for (const [name, href] of [["WitnessOps Academy", "https://academy.witnessops.com/"], ["The Playbook", "/#book-heading"]]) {
-      const link = menu.getByRole("link", { name: new RegExp(name) });
+    for (const { name, href } of [{ name: /WitnessOps Academy/, href: "https://academy.witnessops.com/" }, { name: /The Playbook/, href: "/#book-heading" }]) {
+      const link = menu.getByRole("link", { name });
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute("href", href);
       await expect(link.locator("span").first()).toHaveCSS("font-size", "16px");
