@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { buyerServiceById } from "../../apps/witnessops-web/src/lib/buyer-services";
 import { PUBLIC_AGENT_ACTION_OFFER } from "../../apps/witnessops-web/src/lib/commercial-truth";
-import { PUBLIC_CONTACT_EMAIL } from "../../apps/witnessops-web/src/lib/public-contact";
 import { PUBLIC_AGENT_ACTION_REVIEW_ID } from "../../apps/witnessops-web/src/lib/public-paid-reviews";
 
 const viewports = [
@@ -36,21 +35,17 @@ for (const locale of ["en", "pl"] as const) {
       const engineeringCards = page.locator("article[data-engineering-offer]");
       await expect(engineeringCards).toHaveCount(3);
       expect(await engineeringCards.evaluateAll(cards => cards.map(card => card.getAttribute("data-engineering-offer")))).toEqual(engineeringOffers.map(offer => offer.id));
-      const emailLabel = locale === "pl" ? "Zapytaj e-mailem" : "Email about this service";
+      const emailLabel = locale === "pl" ? "Poproś o wycenę zakresu" : "Request a scoped quote";
       for (const offer of engineeringOffers) {
         const card = page.locator(`article[data-engineering-offer="${offer.id}"]`);
         await expect(card.getByRole("heading", { name: offer.name, exact: true })).toBeVisible();
-        await expect(card.getByText(offer.price, { exact: true })).toBeVisible();
+        await expect(card).not.toContainText(offer.price);
         await expect(card.getByText(offer.timing[locale], { exact: true })).toBeVisible();
         await expect(card.locator("a")).toHaveCount(1);
         const email = card.getByRole("link", { name: `${emailLabel}: ${offer.name}`, exact: true });
         await expect(email).toHaveText(emailLabel);
         await expect(email).toHaveAccessibleName(`${emailLabel}: ${offer.name}`);
-        const emailUrl = new URL((await email.getAttribute("href")) ?? "");
-        expect(emailUrl.protocol).toBe("mailto:");
-        expect(emailUrl.pathname).toBe(PUBLIC_CONTACT_EMAIL);
-        expect([...emailUrl.searchParams.keys()]).toEqual(["subject"]);
-        expect(emailUrl.searchParams.get("subject")).toBe(`WitnessOps request — ${offer.name}`);
+        await expect(email).toHaveAttribute("href", locale === "pl" ? "/pl/contact" : "/contact");
         await expect(card.locator('a[href*="/review/request"]')).toHaveCount(0);
       }
 
@@ -150,7 +145,7 @@ test("pricing opens the agent review and the external review URL stays parked", 
   await expect(detail).toHaveAttribute("data-offer-status", "parked");
   await expect(detail.locator("h1")).toHaveText("External Attack Surface Review is no longer available");
   await expect(detail).toContainText("AI Agent Red Teaming is a separate service.");
-  await expect(detail).toContainText("€2,500 excl. VAT");
+  await expect(detail).toContainText("Scope and fee are agreed in writing");
   await expect(detail).not.toContainText("€1,900");
   await expect(detail).not.toContainText(/3 working days|three working days|€550|550 €/);
   const fit = detail.getByRole("link", { name: "Explore AI Agent Red Teaming", exact: true });

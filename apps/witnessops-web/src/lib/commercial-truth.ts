@@ -218,8 +218,8 @@ export const PUBLIC_AGENT_ACTION_OFFER = {
     timing: "delivery_timing_per_signed_sow",
   },
   price: {
-    en: AGENT_PRICE_EN,
-    pl: AGENT_PRICE_PL,
+    en: "Scope and fee are agreed in writing before any testing starts.",
+    pl: "Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem testów.",
   },
   timing: {
     en: "Scope, fee, capacity and timing are confirmed in the signed statement of work. Testing requires written authorisation.",

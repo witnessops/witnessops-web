@@ -136,7 +136,7 @@ This was alarming.
 
 The Agent Action Security Review was the company’s primary offer.
 
-It cost €2,500 fixed, excluding VAT.
+Scope and fee were agreed in writing.
 
 It had scope documentation.
 
@@ -664,9 +664,9 @@ WITNESSOPS — PRIMARY OFFER
 
 Agent Action Security Review
 
-€2,500
+Scope and fee agreed in writing
 
-Excluding VAT · One consequential agent or automation action · Proof-backed findings
+One consequential agent or automation action · Proof-backed findings
 ```
 
 Sovereign looked at the Founder.

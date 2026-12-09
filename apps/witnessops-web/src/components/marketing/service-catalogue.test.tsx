@@ -7,7 +7,6 @@ import { ServiceCatalogue } from "./service-catalogue";
 import { metadata as englishMetadata } from "@/app/(marketing)/catalog/page";
 import { metadata as polishMetadata } from "@/app/pl/catalog/page";
 import { PUBLIC_AGENT_ACTION_OFFER } from "@/lib/commercial-truth";
-import { PUBLIC_CONTACT_EMAIL } from "@/lib/public-contact";
 import { buyerServiceFromRequestOffer } from "@/lib/buyer-services";
 
 const approvedOffers = [
@@ -17,25 +16,21 @@ const approvedOffers = [
 ] as const;
 
 for (const locale of ["en", "pl"] as const) {
-  test(`${locale} catalogue preserves approved engineering prices and opens service-specific email enquiries`, () => {
+  test(`${locale} catalogue shows scope and links to a quote request`, () => {
     const html = renderToStaticMarkup(createElement(ServiceCatalogue, { locale }));
     const cards = [...html.matchAll(/<article\b[^>]*data-engineering-offer="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g)];
     assert.deepEqual(cards.map((card) => card[1]), approvedOffers.map(([id]) => id));
-    assert.ok(html.includes(locale === "en" ? "All prices are proposed, excluding VAT." : "Wszystkie ceny są proponowane, bez VAT."));
+    assert.ok(html.includes(locale === "en" ? "Scope and fee are agreed in writing before any testing starts." : "Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem testów."));
 
     for (const [index, [id, name, price, englishTiming, polishTiming]] of approvedOffers.entries()) {
       const card = cards[index][2];
       assert.ok(card.includes(name));
-      assert.ok(card.includes(price));
+      assert.ok(!card.includes(price));
       assert.ok(card.includes(locale === "en" ? englishTiming : polishTiming));
       const links = [...card.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>/g)];
       assert.equal(links.length, 1);
-      const enquiry = new URL(links[0][1].replaceAll("&amp;", "&"));
-      assert.equal(enquiry.protocol, "mailto:");
-      assert.equal(enquiry.pathname, PUBLIC_CONTACT_EMAIL);
-      assert.equal(enquiry.searchParams.get("subject"), `WitnessOps request — ${name}`);
-      assert.equal(enquiry.searchParams.has("body"), false);
-      const label = locale === "en" ? "Email about this service" : "Zapytaj e-mailem";
+      assert.equal(links[0][1], locale === "pl" ? "/pl/contact" : "/contact");
+      const label = locale === "en" ? "Request a scoped quote" : "Poproś o wycenę zakresu";
       assert.ok(links[0][0].includes(`aria-label="${label}: ${name}"`));
       assert.equal(buyerServiceFromRequestOffer(id, name), undefined, "An engineering anchor must not select the security-review intake");
     }

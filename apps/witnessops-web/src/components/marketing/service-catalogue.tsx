@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { AGENT_ENGINEERING_OFFERS, engineeringEnquiryHref } from "@/lib/agent-engineering-offers";
+import { AGENT_ENGINEERING_OFFERS } from "@/lib/agent-engineering-offers";
 import { buyerServiceById, buyerServiceRequestHref, type BuyerLocale } from "@/lib/buyer-services";
 import { PUBLIC_AGENT_ACTION_REVIEW_ID } from "@/lib/public-paid-reviews";
 import { PUBLIC_CONTACT_EMAIL } from "@/lib/public-contact";
@@ -13,11 +13,11 @@ const copy = {
     intro: "Architecture, implementation and infrastructure for business automation. Security testing for an agent action.",
     engineering: "WitnessOps Agent Engineering",
     engineeringIntro: "Choose the next step for your agent or automation.",
-    priceNote: "All prices are proposed, excluding VAT.",
+    priceNote: "Scope and fee are agreed in writing before any testing starts.",
     price: "Price",
-    emailCta: "Email about this service",
+    emailCta: "Request a scoped quote",
     enquiry: "Tell us what you want to automate, the systems involved and the result you need. We confirm scope, access requirements and timing before work begins.",
-    emailHint: "The buttons open your email app with the service in the subject. You can also write to",
+    emailHint: "You can also write to",
     noSecrets: "Start with a high-level description. Do not send credentials, logs or customer data.",
     security: "AI agent security testing",
     securityIntro: "Test one consequential action before launch or handover.",
@@ -30,11 +30,11 @@ const copy = {
     intro: "Architektura, wdrożenia i infrastruktura automatyzacji biznesowej. Testy bezpieczeństwa działania agenta.",
     engineering: "WitnessOps Agent Engineering",
     engineeringIntro: "Wybierz kolejny krok dla swojego agenta lub automatyzacji.",
-    priceNote: "Wszystkie ceny są proponowane, bez VAT.",
+    priceNote: "Zakres i wynagrodzenie uzgadniamy pisemnie przed rozpoczęciem testów.",
     price: "Cena",
-    emailCta: "Zapytaj e-mailem",
+    emailCta: "Poproś o wycenę zakresu",
     enquiry: "Opisz, co chcesz zautomatyzować, jakie systemy są zaangażowane i jaki wynik chcesz uzyskać. Przed rozpoczęciem pracy potwierdzamy zakres, wymagany dostęp i termin.",
-    emailHint: "Przyciski otwierają program pocztowy z nazwą usługi w temacie. Możesz też napisać na",
+    emailHint: "Możesz też napisać na",
     noSecrets: "Zacznij od ogólnego opisu. Nie przesyłaj danych dostępowych, logów ani danych klientów.",
     security: "Testy bezpieczeństwa agentów AI",
     securityIntro: "Sprawdź jedno istotne działanie przed uruchomieniem lub przekazaniem agenta.",
@@ -74,12 +74,12 @@ export function ServiceCatalogue({ locale }: { locale: BuyerLocale }) {
                 className="scroll-mt-28 flex min-w-0 flex-col rounded-md border border-surface-border bg-surface-card p-6"
               >
                 <h3 id={`${offer.id}-heading`} className="wo-h3 text-text-primary" lang="en">{offer.name}</h3>
-                <p className="wo-price mt-5 text-brand-accent"><span className="sr-only">{text.price}: </span><span className="whitespace-nowrap">{offer.price}</span></p>
+                <p className="wo-small mt-4 text-text-secondary">{text.priceNote}</p>
                 <p className="wo-small mt-2 text-text-secondary">{offer.timing[locale]}</p>
                 <p className="wo-body mt-5 text-text-secondary">{offer.description[locale]}</p>
                 <div className="mt-auto pt-6">
                   <a
-                    href={engineeringEnquiryHref(offer)}
+                    href={locale === "pl" ? "/pl/contact" : "/contact"}
                     aria-label={`${text.emailCta}: ${offer.name}`}
                     className={`${primaryActionClass} w-full`}
                   >{text.emailCta}</a>
