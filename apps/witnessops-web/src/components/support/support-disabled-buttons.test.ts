@@ -114,3 +114,11 @@ test("disabled support submits use a muted palette treatment that screen readers
   assert.match(supportStart, /disabled=\{!question\.trim\(\)\}[\s\S]{0,80}aria-disabled=\{!question\.trim\(\)\}|aria-disabled=\{!question\.trim\(\)\}[\s\S]{0,80}disabled=\{!question\.trim\(\)\}/);
   assert.match(supportIntake, /disabled=\{!email\.trim\(\)\}[\s\S]{0,200}aria-disabled=\{!email\.trim\(\)\}|aria-disabled=\{!email\.trim\(\)\}[\s\S]{0,200}disabled=\{!email\.trim\(\)\}/);
 });
+
+test("support overrides disabled submits with the legible muted text token in every state", () => {
+  assert.match(presentation, /#main-content\[data-sized-links\][\s\S]*color: var\(--color-text-muted\)/);
+  for (const theme of ["light", "dark"] as const) {
+    const block = themeBlock(theme);
+    assert.ok(contrast(hex(tokenHex(block, "--color-text-muted")), hex(tokenHex(block, "--color-surface-card"))) >= 4.5);
+  }
+});

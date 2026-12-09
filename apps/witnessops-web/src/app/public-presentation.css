@@ -197,3 +197,7 @@ body:has(nav[data-public-presentation="quiet"]) #main-content .glow-divider::aft
     box-shadow: none !important;
   }
 }
+
+/* Support disabled text remains legible in either public theme. */
+body:has(nav[data-public-presentation="quiet"]) #main-content[data-sized-links] button[type="submit"]:is(:disabled, [aria-disabled="true"]),
+body:has(nav[data-public-presentation="quiet"]) #main-content[data-sized-links] button[type="submit"]:is(:disabled, [aria-disabled="true"]):is(:hover, :focus, :focus-visible, :active) { color: var(--color-text-muted); }
