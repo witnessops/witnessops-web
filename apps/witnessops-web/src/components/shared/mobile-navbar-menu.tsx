@@ -184,7 +184,7 @@ export function MobileNavbarMenu({
             : "pointer-events-none max-h-0 border-t border-transparent opacity-0"
         }`}
       >
-        <div className="mx-auto flex max-w-content flex-col px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:px-6">
+        <div className="mx-auto flex max-w-content flex-col px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 [--type-ui-size:16px] [--type-ui-lh:24px] sm:px-6">
           {cta && <div data-mobile-account-actions className="border-b border-surface-border py-4">
             {cta && <CtaButton label={cta.label} href={cta.href} variant={(cta.variant as "primary" | "secondary" | "ghost") ?? "primary"} onClick={closeMenu} className="min-h-11" ariaCurrent={currentPath === cta.href ? "page" : undefined} labelClassName="inline-block -translate-y-px" />}
           </div>}
