@@ -1374,7 +1374,7 @@ body:has(nav[data-public-presentation="quiet"]) :is([data-public-primary-cta]:no
 [data-sized-links] a { overflow-wrap: anywhere; }
 [data-sized-links] p a:not(.inline-flex), [data-legal-page="security"] p a:not(.inline-flex), [data-docs-nav-surface="docs-index"] :is(p, li) a:not(.inline-flex) { display: inline-block; min-height: 24px; padding-block: 2px; }
 [data-sized-links] a:not(p a), [data-docs-nav-surface="docs-index"] a:not(p a) { min-height: 44px; }
-[data-sized-links] nav a, [data-sized-links] .sized-link-row a { display: inline-flex; align-items: center; min-height: 44px; }
+[data-sized-links] nav a, [data-sized-links] .sized-link-row a, [data-sized-links] p.sized-link-row a, [data-sized-links] .sized-link-row p a, [data-docs-nav-surface="docs-content"] .kb-related-link, [data-docs-nav-surface="pagination"] .kb-related-link { display: inline-flex; align-items: center; min-height: 44px; }
 [data-sized-links] a.inline-block:not(p a), [data-docs-nav-surface="docs-index"] a.inline-block:not(p a) { display: inline-flex; align-items: center; }
 @media (max-width: 640px) {
   [data-sized-links] [class~="text-[10px]"], [data-page="sample-cases-index"] [class~="text-[11px]"] { font-size: 12px; }

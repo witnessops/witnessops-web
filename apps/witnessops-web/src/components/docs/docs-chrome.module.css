@@ -18,9 +18,10 @@
 .shell :global(.sidebar-kb-item) { padding-block: .7rem; }
 @media (max-width: 1023px) {
   .toolbar { position: sticky; top: var(--app-navbar-height, 64px); z-index: 35; }
-  .toolbarInner { display: block; padding: .6rem 1rem; }
-  .menuSlot { display: block; box-sizing: border-box; min-height: calc(var(--type-ui-lh) + 1.2rem + 2px); }
-  .utilityLinks, .searchButton { display: none; }
+  .toolbarInner { display: flex; gap: .5rem; padding: .6rem 1rem; }
+  .menuSlot { display: block; flex: 1; min-width: 0; box-sizing: border-box; min-height: calc(var(--type-ui-lh) + 1.2rem + 2px); }
+  .utilityLinks, .searchButton kbd { display: none; }
+  .searchButton { flex: none; }
   .utilityLinks a { flex: none; padding-inline: .65rem; font-size: var(--type-ui-size); line-height: var(--type-ui-lh); }
   .content { padding: 2rem 1.25rem 3rem; }
   .content :global([id]) { scroll-margin-top: calc(var(--app-navbar-height, 64px) + 125px); }
@@ -28,6 +29,7 @@
 }
 
 @media (max-width: 640px) {
+  .shell :global(.kb-breadcrumb), .shell :global(.kb-related-link), .shell :global(.kb-page-answer-label) { font-size: 12px; }
   .shell :global(.kb-section-tag), .shell :global(kbd), .shell :global([class~="text-[10px]"]), .shell :global([class~="text-[11px]"]) { font-size: 12px; }
   .content p { font-size: max(14px, 1em); }
 }
