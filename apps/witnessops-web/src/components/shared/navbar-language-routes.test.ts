@@ -170,8 +170,8 @@ test("mobile menu is a viewport-bounded scrolling sheet with one primary action"
   assert.match(mobileNavbar, /env\(safe-area-inset-bottom\)/);
   assert.match(mobileNavbar, /acquireBodyScrollLock/);
   assert.match(mobileNavbar, /releaseBodyScrollLock\(\)/);
-  assert.match(mobileNavbar, /inline-flex h-12 items-center border-l-2/);
-  assert.match(mobileNavbar, /inline-flex h-12 items-center border-t/);
+  assert.match(mobileNavbar, /inline-flex min-h-14 items-center border-l-2/);
+  assert.match(mobileNavbar, /inline-flex min-h-14 items-center border-t/);
   assert.doesNotMatch(navbar, /assistantLink=/);
   assert.equal(
     mobileNavbar.match(/<CtaButton/g)?.length,

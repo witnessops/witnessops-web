@@ -7,6 +7,17 @@ export type PublicNavGroup = {
 
 export const ACADEMY_PUBLIC_HREF = "https://academy.witnessops.com/";
 
+export const MOBILE_EDUCATION_LINKS = {
+  en: [
+    { label: "WitnessOps Academy", href: ACADEMY_PUBLIC_HREF, description: "Explore practical lessons in AI security." },
+    { label: "The Playbook", href: "/books/sovereign-human-playbook", description: "Explore ideas for working with AI." },
+  ],
+  pl: [
+    { label: "WitnessOps Academy (EN)", href: ACADEMY_PUBLIC_HREF, description: "Poznaj praktyczne lekcje o bezpieczeństwie AI." },
+    { label: "The Playbook", href: "/pl/books/sovereign-human-playbook", description: "Poznaj idee dotyczące pracy z AI." },
+  ],
+} as const;
+
 /** Controls links to the public entry pages. Each service manages its own admission. */
 export const PUBLIC_SERVICE_DISCOVERY_ENABLED = true;
 
