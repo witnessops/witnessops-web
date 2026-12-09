@@ -185,9 +185,10 @@ test("accepted public routes retain one consistent, accessible shared shell", as
             box.top < nav.bottom
           );
         });
+        // Links hidden by design at this width (for example the footer lockup below 1024px) are not targets.
         const footerLinks = Array.from(
           footerElement.querySelectorAll<HTMLAnchorElement>("a"),
-        );
+        ).filter((element) => element.getBoundingClientRect().width > 0);
         const visibleDesktopCta = Array.from(
           navElement.querySelectorAll<HTMLAnchorElement>(
             "[data-public-primary-cta]",
