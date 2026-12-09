@@ -493,7 +493,7 @@ pnpm deploy:aws:candidate
 - identical immutable prod/mesh image refs, manifest/config/runtime identity;
 - Bound PVCs, readable/writable mount permissions, free disk, and no
   Kubernetes `DiskPressure`;
-- HTTP 200 on `/`, `/verify`, `/review/request`, `/security`, `/support`, and
+- HTTP 200 on `/`, `/verify`, `/contact`, `/security`, `/support`, and
   mesh-dev `/support`, all against candidate-local/private addresses;
 - local Caddy host routing without following a redirect to public DNS;
 - Public Exposure Review receipt-only behavior: recognized structure remains

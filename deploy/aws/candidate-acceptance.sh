@@ -209,7 +209,7 @@ disk_pressure="$(remote "kubectl get node -o jsonpath='{.items[0].status.conditi
 for route in \
   / \
   /verify \
-  /review/request \
+  /contact \
   /security \
   /support; do
   status="$(remote "curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 15 'http://127.0.0.1:3000${route}'")"
