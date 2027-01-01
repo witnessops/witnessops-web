@@ -52,7 +52,8 @@ for (const language of locales) {
         await expect(nav.locator("[data-public-primary-cta]").filter({ visible: true })).toHaveAccessibleName(language.primary);
       }
       const footer = page.getByRole("contentinfo");
-      await expect(footer.getByRole("link", { name: language.primary, exact: true })).toHaveAttribute("href", enquiry + "?offerId=" + offerId);
+      // The request form is on this page, so the footer deliberately omits its repeated CTA.
+      await expect(footer.getByRole("link", { name: language.primary, exact: true })).toHaveCount(0);
       await expect(page.locator("#enquiry form")).toBeVisible();
       await expect(page.locator("main > section")).toHaveCount(6);
       await expect(page.getByRole("button", { name: "Ask Sovereign", exact: true })).toHaveCount(0);

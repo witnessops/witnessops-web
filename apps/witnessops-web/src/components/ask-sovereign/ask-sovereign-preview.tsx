@@ -332,17 +332,19 @@ function writeAnnouncement(node: HTMLParagraphElement | null, text: string, setT
   setText(text);
 }
 
+export function localizedActionHref(href: string, prefix: string): string {
+  const path = href.replace(/^\/pl(?=\/)/, "");
+  // Only localize actions with published Polish counterparts. Citations
+  // keep their canonical targets, and /check remains its existing route.
+  return /^\/(?:contact|support|security|review\/request)(?:[/?#]|$)/.test(path) ? `${prefix}${path}` : href;
+}
+
 export function AskSovereignPreview({ locale = "en", routePrefix, onClose, connection = "preview", active = true }: { locale?: SovereignLocale; routePrefix?: "" | "/pl"; onClose?: () => void; connection?: "preview" | "api"; active?: boolean }) {
   const copy = COPY[locale];
   const apiConnection = process.env.NODE_ENV === "production" || connection === "api";
   const prefix = routePrefix ?? (locale === "pl" ? "/pl" : "");
   const links = sovereignLinks(prefix);
-  function actionHref(href: string): string {
-    const path = href.replace(/^\/pl(?=\/)/, "");
-    // Only localize actions with published Polish counterparts. Citations
-    // keep their canonical targets, and /check remains its existing route.
-    return /^\/(?:support|security|review\/request)(?:[/?#]|$)/.test(path) ? `${prefix}${path}` : href;
-  }
+  const actionHref = (href: string) => localizedActionHref(href, prefix);
   const embedded = Boolean(onClose);
   const [bookingOpen, setBookingOpen] = useState(false);
   const reader = useAnswerReader(active && !bookingOpen, locale);

@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { acquireBodyScrollLock } from "@/lib/body-scroll-lock";
 import { CtaButton } from "./cta-button";
 import { isPolishPath } from "@/lib/public-i18n";
-import type { PublicNavGroup } from "./public-nav-groups";
+import { MOBILE_EDUCATION_LINKS, type PublicNavGroup } from "./public-nav-groups";
 import styles from "./mobile-navbar-menu.module.css";
 
 interface MobileNavbarMenuProps {
@@ -37,6 +37,7 @@ export function MobileNavbarMenu({
 }: MobileNavbarMenuProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const educationLinks = MOBILE_EDUCATION_LINKS[isPolishPath(currentPath) ? "pl" : "en"];
   const pathname = usePathname();
   const previousPathRef = useRef(pathname);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -184,10 +185,9 @@ export function MobileNavbarMenu({
             : "pointer-events-none max-h-0 border-t border-transparent opacity-0"
         }`}
       >
-        <div className="mx-auto flex max-w-content flex-col px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:px-6">
-          {(cta || loginUrl) && <div data-mobile-account-actions className="grid grid-cols-2 gap-3 border-b border-surface-border py-4">
+        <div className="mx-auto flex max-w-content flex-col px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 [--type-ui-size:16px] [--type-ui-lh:24px] sm:px-6">
+          {cta && <div data-mobile-account-actions className="border-b border-surface-border py-4">
             {cta && <CtaButton label={cta.label} href={cta.href} variant={(cta.variant as "primary" | "secondary" | "ghost") ?? "primary"} onClick={closeMenu} className="min-h-11" ariaCurrent={currentPath === cta.href ? "page" : undefined} labelClassName="inline-block -translate-y-px" />}
-            {loginUrl && <Link href={loginUrl} data-mobile-login onClick={closeMenu} className="flex min-h-11 items-center justify-center whitespace-nowrap rounded-sm border border-surface-border px-4 text-sm">{isPolishPath(currentPath) ? "Zaloguj się" : "Log in"}</Link>}
           </div>}
           {groups.map((group) => {
             const expanded = openGroup === group.id;
@@ -207,7 +207,7 @@ export function MobileNavbarMenu({
                   <ChevronDown size={18} aria-hidden="true" />
                 </button>
                 <div id={panelId} className={styles.groupPanel} hidden={!expanded} aria-labelledby={triggerId}>
-                  {group.links.map((link) => (
+                  {group.links.filter((link) => !educationLinks.some(row => row.href === link.href)).map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
@@ -226,12 +226,20 @@ export function MobileNavbarMenu({
               </div>
             );
           })}
+          {educationLinks.map((link) => (
+            <Link key={link.href} href={link.href} onClick={closeMenu}
+              aria-current={currentPath === link.href ? "page" : undefined}
+              className={styles.educationLink}>
+              <span className={styles.linkTitle}>{link.label}</span>
+              <span className={styles.linkDescription}>{link.description}</span>
+            </Link>
+          ))}
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={currentPath === link.href ? "page" : undefined}
-              className={`inline-flex h-12 items-center border-l-2 px-3 text-sm transition-colors duration-200 hover:border-brand-accent/60 hover:bg-brand-accent/[0.06] hover:text-text-primary ${
+              className={`inline-flex min-h-14 items-center border-l-2 px-3 text-base transition-colors duration-200 hover:border-brand-accent/60 hover:bg-brand-accent/[0.06] hover:text-text-primary ${
                 currentPath === link.href
                   ? "border-brand-accent bg-brand-accent/[0.06] font-semibold text-text-primary"
                   : "border-transparent bg-transparent text-text-secondary"
@@ -247,7 +255,7 @@ export function MobileNavbarMenu({
               hrefLang={languageLink.hrefLang}
               lang={languageLink.hrefLang}
               data-mobile-language-link
-              className="inline-flex h-12 items-center border-l-2 border-transparent px-3 text-sm text-text-secondary transition-colors duration-200 hover:text-text-primary"
+              className="inline-flex min-h-14 items-center border-l-2 border-transparent px-3 text-base text-text-secondary transition-colors duration-200 hover:text-text-primary"
               onClick={closeMenu}
             >
               <span className="inline-block -translate-y-px">{languageLink.label}</span>
@@ -257,7 +265,7 @@ export function MobileNavbarMenu({
             <Link
               href={assistantLink.href}
               data-mobile-assistant-link
-              className="inline-flex h-12 items-center border-t border-surface-border px-3 text-sm font-semibold text-text-primary transition-colors hover:border-brand-accent hover:text-brand-accent"
+              className="inline-flex min-h-14 items-center border-t border-surface-border px-3 text-base font-semibold text-text-primary transition-colors hover:border-brand-accent hover:text-brand-accent"
               onClick={closeMenu}
             >
               <span className="inline-block -translate-y-px">{assistantLink.label}</span>
@@ -266,12 +274,15 @@ export function MobileNavbarMenu({
           {utilityLink ? (
             <Link
               href={utilityLink.href}
-              className="inline-flex h-12 items-center border-t border-surface-border px-3 text-sm font-semibold text-text-secondary transition-colors hover:text-text-primary"
+              className="inline-flex min-h-14 items-center border-t border-surface-border px-3 text-base font-semibold text-text-secondary transition-colors hover:text-text-primary"
               onClick={closeMenu}
             >
               <span className="inline-block -translate-y-px">{utilityLink.label}</span>
             </Link>
           ) : null}
+          {loginUrl && <div className="border-t border-surface-border">
+            <Link href={loginUrl} data-mobile-login onClick={closeMenu} className="inline-flex min-h-14 items-center px-3 text-base text-text-secondary hover:text-text-primary">{isPolishPath(currentPath) ? "Zaloguj się" : "Log in"}</Link>
+          </div>}
         </div>
       </div>
     </div>

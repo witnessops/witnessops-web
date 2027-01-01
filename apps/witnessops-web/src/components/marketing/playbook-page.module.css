@@ -1,0 +1,9 @@
+.page { background: #F5F1E8; color: #0B0C0B; padding: clamp(2rem, 5vw, 5rem) 0; }
+.frame { width: min(100% - 3rem, 64rem); margin: auto; display: grid; gap: 2rem; }
+.frame img { width: min(100%, 240px); height: auto; }
+.frame h1 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.1; }
+.description { margin-top: 1.5rem; }
+.description p { margin: 0 0 .5rem; }
+.frame button { background: #0B0C0B; color: #F5F1E8; }
+.frame :focus-visible { outline: 3px solid #6B5A38; outline-offset: 3px; }
+@media (min-width: 768px) { .frame { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); align-items: start; gap: 4rem; } }

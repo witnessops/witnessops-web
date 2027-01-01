@@ -5,7 +5,7 @@ type FetchLike = (
   input: string,
   init?: {
     headers?: Record<string, string>;
-    redirect?: "follow";
+    redirect?: "follow" | "manual";
   },
 ) => Promise<{
   status: number;
@@ -16,6 +16,7 @@ export type BuyerPathSmokeRoute = {
   path: string;
   expectedStatus?: 200 | 410;
   mainOnly?: boolean;
+  directResponse?: boolean;
   requiredMarkers: string[];
   prohibitedMarkers?: string[];
 };
@@ -256,12 +257,13 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
       "broad compliance certification",
       "legal audit opinion",
       "Minimal buyer reading order",
-      "€2,500 excl. VAT",
+      "Scope, fee, capacity and timing are confirmed in the signed SOW.",
       "no longer available for new engagements",
       "We don't test until you give written authority.",
       "offerId=agent-action-security-review",
     ],
     prohibitedMarkers: [
+      "€2,500 excl. VAT",
       "Agent Risk &amp; Control Review",
       "Agent Risk & Control Review",
       "From €1,500",
@@ -287,13 +289,14 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
     requiredMarkers: [
       "Review workflow",
       PUBLIC_AGENT_ACTION_OFFER.name.en,
-      "€2,500 excl. VAT",
+      "Scope, fee, capacity and timing are confirmed in the signed SOW.",
       "External Attack Surface Review is no longer available for new engagements",
       "We don't test until you give written authority.",
       "offerId=agent-action-security-review",
       "It is not a penetration test of the whole environment or a security guarantee.",
     ],
     prohibitedMarkers: [
+      "€2,500 excl. VAT",
       "fixed quote after scope",
       "10 working days",
       "3 working days",
@@ -1008,6 +1011,60 @@ export const buyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
   },
 ];
 
+// Explicit mode prevents a legacy page, login redirect or partial rollout passing as V7.
+// Retain the live contracts for every other URL, including historical intake URLs.
+function v7Page(path: "/" | "/pl" | "/automation" | "/pl/automatyzacja"): BuyerPathSmokeRoute {
+  const pl = path.startsWith("/pl");
+  const review = path === "/" || path === "/pl";
+  const home = buyerPathSmokeRoutes.find(route => route.path === (pl ? "/pl" : "/"))!;
+  const lang = pl ? "pl" : "en";
+  const alternate = review ? (pl ? "/" : "/pl") : (pl ? "/automation" : "/pl/automatyzacja");
+  const service = review ? (pl ? "/pl/automatyzacja" : "/automation") : home.path;
+  return {
+    path,
+    directResponse: true,
+    requiredMarkers: [
+      `<html lang="${lang}" class="${review ? "reviews" : "automation"}">`,
+      `rel="canonical" href="https://witnessops.com${path}"`,
+      `hreflang="${pl ? "en" : "pl"}" href="https://witnessops.com${alternate}"`,
+      `href="${service}"`, `href="${alternate}"`,
+      'src="/wo-v7/ui.js"', 'href="/wo-v7/style.css"', 'id="enquiry"', 'data-open>',
+      '<dialog id="contact"', 'type="email" name="email"', '<textarea name="need"',
+      'hidden data-received', '<span data-ref>', "engage@mail.witnessops.com",
+      pl ? "Pomiń hasła, logi i dane klientów." : "Leave out secrets, logs and customer data.",
+      ...(pl ? ['href="tel:+48579333582"', 'href="sms:+48579333582"'] : []),
+      ...(review ? [
+        pl ? "<h1>Czy agent AI zmieni " : "<h1>Can your AI agent ",
+        pl ? "Najpierw wycena na piśmie." : "A written quote first.",
+        pl ? "Testy tylko za Twoją pisemną zgodą." : "We test only with your written approval.",
+        pl ? "Zapytanie nie jest zgodą na testy." : "An enquiry never authorises testing.",
+        'data-account="Acme" data-state="allowed"', 'data-account="Initech" data-state="denied"',
+        '<form id="verify" hidden', 'name="token" autocomplete="one-time-code"',
+        'required type="checkbox" name="consent"',
+        pl ? "data-send>Wyślij mi kod" : "data-send>Get email code",
+        pl ? "data-verify>Potwierdź e-mail" : "data-verify>Confirm email",
+      ] : [
+        pl ? "<h1>Znowu papiery " : "<h1>Still copying ",
+        pl ? "W pisemnej wycenie oddzielimy koszt wdrożenia od kosztów bieżących."
+           : "Our written quote separates setup from running costs",
+        '<select name="topic">', 'data-topic="0"', 'data-topic="1"', 'data-topic="2"',
+        pl ? "data-send>Wyślij zapytanie" : "data-send>Send enquiry",
+      ]),
+    ],
+    prohibitedMarkers: [
+      ...new Set([...(home.prohibitedMarkers ?? []), ...WITHDRAWN_PURCHASE_MARKERS]),
+      "data-test-inbox", "data-stage-code", "/api/test-inbox",
+      "Private staging", "Wersja testowa", "Private preview", "Prywatny podgląd",
+      ...(review ? ['<select name="topic">'] : ['<form id="verify"', "data-verify>"]),
+    ],
+  };
+}
+
+export const v7BuyerPathSmokeRoutes: BuyerPathSmokeRoute[] = [
+  v7Page("/"), v7Page("/pl"), v7Page("/automation"), v7Page("/pl/automatyzacja"),
+  ...buyerPathSmokeRoutes.filter(route => route.path !== "/" && route.path !== "/pl"),
+];
+
 export function normalizeBaseUrl(input: string): string {
   const url = new URL(input);
   url.pathname = url.pathname.replace(/\/+$/, "");
@@ -1031,7 +1088,10 @@ export function evaluateBuyerPathRoute(
     (marker) => surface.includes(marker),
   );
 
-  if (["/", "/pl", "/catalog", "/pl/catalog"].includes(route.path) && /[€$£]\s?\d|\d\s?(?:€|zł|PLN|EUR)|excl\.? VAT|\/mo\b|per month/i.test(surface)) {
+  // Next serializes component references such as "$18" in RSC data scripts.
+  // Keep the remaining HTML, including metadata and JSON-LD, under price checks.
+  const priceSurface = surface.replace(/<script\b[^>]*>\s*self\.__next_f\.push\([\s\S]*?<\/script>/gi, "");
+  if (["/", "/pl", "/catalog", "/pl/catalog", "/automation", "/pl/automatyzacja"].includes(route.path) && /[€$£]\s?\d|\d\s?(?:€|zł|PLN|EUR)|excl\.? VAT|\/mo\b|per month/i.test(priceSurface)) {
     prohibitedMarkersPresent.push("public price");
   }
 
@@ -1149,7 +1209,7 @@ export async function runBuyerPathSmoke(
         pragma: "no-cache",
         "user-agent": "witnessops-buyer-path-smoke/1.0",
       },
-      redirect: "follow",
+      redirect: route.directResponse ? "manual" : "follow",
     });
     const body = await response.text();
     results.push(
@@ -1164,6 +1224,8 @@ function parseArgs(argv: string[]) {
   const args = [...argv];
   let baseUrl = process.env.WITNESSOPS_SMOKE_BASE_URL ?? "https://witnessops.com";
   let json = false;
+  let v7 = false;
+  let pagesOnly = false;
 
   while (args.length > 0) {
     const arg = args.shift();
@@ -1181,6 +1243,14 @@ function parseArgs(argv: string[]) {
       continue;
     }
 
+    if (arg === "--v7") {
+      v7 = true;
+      continue;
+    }
+    if (arg === "--pages-only") {
+      pagesOnly = true;
+      continue;
+    }
     if (arg === "--json") {
       json = true;
       continue;
@@ -1189,7 +1259,7 @@ function parseArgs(argv: string[]) {
     throw new Error(`Unknown argument: ${arg}`);
   }
 
-  return { baseUrl, json };
+  return { baseUrl, json, v7, pagesOnly };
 }
 
 function formatResult(result: BuyerPathSmokeResult): string {
@@ -1213,9 +1283,9 @@ function formatResult(result: BuyerPathSmokeResult): string {
 }
 
 async function main() {
-  const { baseUrl, json } = parseArgs(process.argv.slice(2));
-  const results = await runBuyerPathSmoke(baseUrl);
-  const intake = await runBuyerPathIntakeProbes(baseUrl);
+  const { baseUrl, json, v7, pagesOnly } = parseArgs(process.argv.slice(2));
+  const results = await runBuyerPathSmoke(baseUrl, v7 ? v7BuyerPathSmokeRoutes : buyerPathSmokeRoutes);
+  const intake = pagesOnly ? [] : await runBuyerPathIntakeProbes(baseUrl);
   const ok = results.every((result) => result.ok) && intake.every((result) => result.ok);
 
   if (json) {
@@ -1223,6 +1293,8 @@ async function main() {
       JSON.stringify(
         {
           ok,
+          ...(v7 ? { contract: "v7" } : {}),
+          ...(pagesOnly ? { intakeSkipped: true } : {}),
           baseUrl: normalizeBaseUrl(baseUrl),
           results,
           intake,
@@ -1232,6 +1304,7 @@ async function main() {
       ),
     );
   } else {
+    if (pagesOnly) console.log("PAGES ONLY — intake probes skipped");
     for (const result of results) {
       console.log(formatResult(result));
     }

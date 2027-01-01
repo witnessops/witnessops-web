@@ -86,7 +86,7 @@ export default function SupportPage() {
   const relatedDocs = supportDocs.filter((doc) => doc.slug !== primaryDoc.slug);
 
   return (
-    <main id="main-content" tabIndex={-1} className="buyer-page">
+    <main data-sized-links id="main-content" tabIndex={-1} className="buyer-page">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:py-16">
         <header className="max-w-3xl border-b border-surface-border pb-10">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-accent">
