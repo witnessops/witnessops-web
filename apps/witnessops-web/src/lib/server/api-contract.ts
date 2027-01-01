@@ -145,6 +145,13 @@ export const DECLARED_API_ENDPOINTS: ReadonlyArray<DeclaredEndpoint> = [
     summary: "Review request intake (mailbox-verified)",
   },
   {
+    path: "/api/automation/quote",
+    methods: ["POST"],
+    category: "public-claimant",
+    summary: "Automation quote enquiry for the engagement mailbox",
+    note: "The visitor address is unverified. Provider acceptance and a stored reference are required before success. No assessment starts.",
+  },
+  {
     path: "/api/intake",
     methods: ["POST"],
     category: "public-claimant",

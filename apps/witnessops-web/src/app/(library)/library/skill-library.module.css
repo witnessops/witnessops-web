@@ -67,5 +67,6 @@
   .title { font-size: 3rem; }
   .card { padding: 1.3rem; }
   .detailFacts div { grid-template-columns: 1fr; gap: .25rem; }
-  .source { font-size: .7rem; }
+  .eyebrow, .actionPrimary, .actionSecondary, .cardTop, .cardHash, .cardCta, .detailFacts dt, .detailFacts code, .sourceBar, .source, .copyButton { font-size: 12px; }
+  .boundary, .detailFacts dd, .sideCard p, .sideCard li { font-size: 14px; }
 }

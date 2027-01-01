@@ -46,6 +46,7 @@ const routes = [
 export default function PolishSupportPage() {
   return (
     <main
+      data-sized-links
       id="main-content"
       tabIndex={-1}
       className="mx-auto max-w-4xl px-6 py-12"

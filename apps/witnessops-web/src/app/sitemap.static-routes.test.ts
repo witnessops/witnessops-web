@@ -6,6 +6,8 @@ import { canonicalUrl } from "@/lib/public-seo";
 import { WITHDRAWN_OFFER_PATHS, WITHDRAWN_SAMPLE_PATHS } from "@/lib/withdrawn-offer-routes";
 
 const REQUIRED_PUBLIC_SITEMAP_ROUTES = [
+  "/automation",
+  "/pl/automatyzacja",
   "/catalog",
   "/pl/catalog",
   "/pl/reviews",
@@ -74,6 +76,15 @@ const EXCLUDED_SITEMAP_ROUTES = [
   "/review/request",
   "/pl/review/request",
 ] as const;
+
+test("sitemap includes both Playbook pages with language alternates", async () => {
+  const entries = await sitemap();
+  for (const path of ["/books/sovereign-human-playbook", "/pl/books/sovereign-human-playbook"]) {
+    const entry = entries.find(item => item.url === `https://witnessops.com${path}`);
+    assert.ok(entry);
+    assert.equal(entry.alternates?.languages?.pl, "https://witnessops.com/pl/books/sovereign-human-playbook");
+  }
+});
 
 test("sitemap includes canonical public buyer routes", async () => {
   const entries = await sitemap();

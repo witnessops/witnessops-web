@@ -7,6 +7,22 @@ export type PublicNavGroup = {
 
 export const ACADEMY_PUBLIC_HREF = "https://academy.witnessops.com/";
 
+export const PLAYBOOK_LINKS = {
+  en: { label: "The Playbook", href: "/books/sovereign-human-playbook", description: "Explore ideas for working with AI." },
+  pl: { label: "The Playbook", href: "/pl/books/sovereign-human-playbook", description: "Poznaj idee dotyczące pracy z AI." },
+} as const;
+
+export const MOBILE_EDUCATION_LINKS = {
+  en: [
+    { label: "WitnessOps Academy", href: ACADEMY_PUBLIC_HREF, description: "Explore practical lessons in AI security." },
+    PLAYBOOK_LINKS.en,
+  ],
+  pl: [
+    { label: "WitnessOps Academy (EN)", href: ACADEMY_PUBLIC_HREF, description: "Poznaj praktyczne lekcje o bezpieczeństwie AI." },
+    PLAYBOOK_LINKS.pl,
+  ],
+} as const;
+
 /** Controls links to the public entry pages. Each service manages its own admission. */
 export const PUBLIC_SERVICE_DISCOVERY_ENABLED = true;
 
@@ -43,6 +59,7 @@ export const PUBLIC_NAV_GROUPS: readonly PublicNavGroup[] = [
     description: "Lessons, stories, ideas and the people behind them.",
     links: [
       ...publicServiceLinks("en"),
+      PLAYBOOK_LINKS.en,
       { label: "The Sovereign Chronicles", href: "/chronicles", description: "Stories from the WitnessOps desk. Read or listen." },
       { label: "Company details", href: "/company", description: "Who we are and how to reach us." },
       { label: "Security", href: "/security", description: "Security practices and disclosure." },
@@ -72,6 +89,7 @@ export const POLISH_NAV_GROUPS: readonly PublicNavGroup[] = [
     description: "Lekcje, historie, artykuły i ludzie stojący za WitnessOps.",
     links: [
       ...publicServiceLinks("pl"),
+      PLAYBOOK_LINKS.pl,
       { label: "The Sovereign Chronicles (EN)", href: "/chronicles", description: "Historie z biurka WitnessOps. Czytaj lub słuchaj." },
       { label: "Dane firmy", href: "/pl/company", description: "Kim jesteśmy i jak się z nami skontaktować." },
       { label: "Bezpieczeństwo", href: "/pl/security", description: "Zasady bezpieczeństwa i zgłaszanie podatności." },

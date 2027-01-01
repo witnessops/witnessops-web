@@ -17,7 +17,7 @@ const steps = [
 
 export default function HowItWorksPage() {
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-6 py-16">
+    <main data-sized-links id="main-content" tabIndex={-1} className="mx-auto max-w-3xl px-6 py-16">
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-accent">How a review works</p>
       <h1 className="mt-3 text-4xl text-text-primary" style={{ fontFamily: "var(--font-sans)", fontWeight: 300 }}>
         We agree the scope first. The findings come with the evidence.
@@ -31,7 +31,7 @@ export default function HowItWorksPage() {
         ))}
       </ol>
       <p className="mt-8 text-sm text-text-muted">{"We don't test until you give written authority."}</p>
-      <p className="mt-4 text-sm text-text-secondary">
+      <p className="sized-link-row mt-4 text-sm text-text-secondary">
         <Link href="/reviews" className="underline-offset-4 hover:underline">See the current review</Link>
         {" · "}
         <Link href="/contact" className="underline-offset-4 hover:underline">Discuss a review</Link>

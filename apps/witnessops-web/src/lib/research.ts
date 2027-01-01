@@ -67,15 +67,8 @@ export function localResearchPreviewEnabled(): boolean {
   return process.env.NODE_ENV === 'development' && process.env.WITNESSOPS_RESEARCH_PREVIEW === '1';
 }
 
-export function selectResearchPublications(entries: readonly EditorialEntry[], investigationHref: string) {
-  const ordered = entries
-    .filter(entry => entry.href !== investigationHref)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  const note = ordered.find(entry => entry.type !== 'Essay');
-  const illustrated = ordered.filter(entry => entry.type === 'Essay' && entry.hero);
-  const essay = illustrated.find(entry => entry.featured) ?? illustrated.at(0);
-  const remaining = ordered.filter(entry => entry.href !== note?.href && entry.href !== essay?.href);
-  return { note, essay, remaining };
+export function selectResearchPublications(entries: readonly EditorialEntry[]) {
+  return [...entries].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 }
 
 export function editorialDate(value: string, month: 'short' | 'long' = 'long') {

@@ -63,10 +63,10 @@ const labelStyle: React.CSSProperties = {
 };
 
 const inputClass =
-  "min-h-12 w-full border border-text-muted bg-surface-card px-3 py-3 text-text-primary placeholder:text-text-secondary transition-colors focus:border-brand-accent focus:bg-surface-bg";
+  "min-h-12 w-full border border-text-muted bg-surface-card px-3 py-3 text-text-primary placeholder:text-text-muted transition-colors focus:border-brand-accent focus:bg-surface-bg";
 
 const textareaClass =
-  "min-h-32 w-full border border-text-muted bg-surface-card px-3 py-3 text-text-primary placeholder:text-text-secondary transition-colors focus:border-brand-accent focus:bg-surface-bg md:min-h-24";
+  "min-h-32 w-full border border-text-muted bg-surface-card px-3 py-3 text-text-primary placeholder:text-text-muted transition-colors focus:border-brand-accent focus:bg-surface-bg md:min-h-24";
 
 const POLISH_UNCERTAIN_SEND_ERROR =
   "Nie udało się potwierdzić wysłania zgłoszenia. Sprawdź skrzynkę e-mail i połączenie przed ponowną próbą.";

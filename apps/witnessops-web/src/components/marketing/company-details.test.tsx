@@ -181,7 +181,7 @@ test("company details render on the company and contact pages, and the footer ke
     [plFooter, "pl"],
   ] as const) {
     assert.equal(html.includes(COMPANY_COPYRIGHT), true);
-    assert.equal(html.includes("© 2026 Witnessops P.S.A. · KRS 0001271405 · NIP 8262233962"), true);
+    assert.equal(html.includes("© 2026 Witnessops P.S.A.</span><span><br/>KRS 0001271405</span><span><br/>NIP 8262233962"), true);
     assert.match(html, new RegExp(`data-company-details-link="${locale}"`));
     assert.match(html, new RegExp(`href="${COMPANY_DETAILS_HREF[locale]}"`));
     assert.ok(html.includes(`>${COMPANY_DETAILS[locale].heading}<`));
@@ -191,8 +191,8 @@ test("company details render on the company and contact pages, and the footer ke
       assert.equal(html.includes(line), false, `footer must not include ${line}`);
     }
   }
-  assert.match(enFooter, /engage@mail\.witnessops\.com/);
-  assert.match(plFooter, /engage@mail\.witnessops\.com/);
+  assert.doesNotMatch(enFooter, /data-footer-email/);
+  assert.doesNotMatch(plFooter, /data-footer-email/);
   assert.doesNotMatch(enFooter, /© WitnessOps</);
 
   const pages = [

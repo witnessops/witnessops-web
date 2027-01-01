@@ -7,7 +7,7 @@ import test, { mock } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { AskSovereignPreview, announcementText, armPendingQuestion, followUpSuggestions, liveText, pausedLoadPhase, PROCESSING_SHOW_DELAY_MS, PENDING_TIMEOUT_MS, SLOW_PENDING_MS, suggestionTopic } from "./ask-sovereign-preview";
+import { AskSovereignPreview, localizedActionHref, announcementText, armPendingQuestion, followUpSuggestions, liveText, pausedLoadPhase, PROCESSING_SHOW_DELAY_MS, PENDING_TIMEOUT_MS, SLOW_PENDING_MS, suggestionTopic } from "./ask-sovereign-preview";
 import type { SovereignSpriteState } from "./sovereign-playback";
 
 test("the default simulated preview keeps its disclosure and stores nothing but the pause flag", () => {
@@ -479,4 +479,11 @@ test("Ask Sovereign type classes stay on the locked roles", () => {
   assert.match(css, /\.status \{[^}]*var\(--type-mono-caps-size\)/);
   assert.match(css, /\.composer input \{[^}]*var\(--type-body-size\)/);
   assert.match(css, /\.page h1 \{[^}]*var\(--type-h1-size\)/);
+});
+
+test("Ask preserves the destination and query when localizing a contact or request action", () => {
+  assert.equal(localizedActionHref("/contact?source=ask", "/pl"), "/pl/contact?source=ask");
+  assert.equal(localizedActionHref("/pl/contact?source=ask", ""), "/contact?source=ask");
+  assert.equal(localizedActionHref("/review/request?source=ask", "/pl"), "/pl/review/request?source=ask");
+  assert.equal(localizedActionHref("/check", "/pl"), "/check");
 });

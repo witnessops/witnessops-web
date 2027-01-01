@@ -20,7 +20,7 @@ test("primary navigation exposes the service catalogue and exploration groups wi
   assert.deepEqual(PUBLIC_NAV_LINKS.map((link) => [link.label, link.href]), [["Research", "/research"], ["Docs", "/docs"]]);
   assert.deepEqual(PUBLIC_NAV_GROUPS.map((group) => [group.label, group.links.map((link) => link.href)]), [
     ["Services", ["/catalog", "/reviews/agent-action-security-review", "/how-it-works", "/review/sample-cases", "/review/request"]],
-    ["Explore", [ACADEMY_PUBLIC_HREF, "/chronicles", "/company", "/security"]],
+    ["Explore", [ACADEMY_PUBLIC_HREF, "/books/sovereign-human-playbook", "/chronicles", "/company", "/security"]],
   ]);
   const destinations = PUBLIC_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href));
   for (const href of ["/early-access", "/reviews", "/pricing", "/check", "/about", "/verify", "/docs/assistant"]) {
@@ -51,7 +51,7 @@ test("shared navigation preserves Polish destinations and labels English-only co
   assert.deepEqual(POLISH_NAV_LINKS.map((link) => link.href), ["/research", "/pl/docs"]);
   assert.deepEqual(POLISH_NAV_GROUPS.flatMap((group) => group.links.map((link) => link.href)), [
     "/pl/catalog", "/pl/reviews/agent-action-security-review", "/pl/why-witnessops", "/review/sample-cases", "/pl/review/request",
-    ACADEMY_PUBLIC_HREF, "/chronicles", "/pl/company", "/pl/security",
+    ACADEMY_PUBLIC_HREF, "/pl/books/sovereign-human-playbook", "/chronicles", "/pl/company", "/pl/security",
   ]);
   for (const group of POLISH_NAV_GROUPS) {
     for (const link of group.links) {
@@ -170,8 +170,8 @@ test("mobile menu is a viewport-bounded scrolling sheet with one primary action"
   assert.match(mobileNavbar, /env\(safe-area-inset-bottom\)/);
   assert.match(mobileNavbar, /acquireBodyScrollLock/);
   assert.match(mobileNavbar, /releaseBodyScrollLock\(\)/);
-  assert.match(mobileNavbar, /inline-flex h-12 items-center border-l-2/);
-  assert.match(mobileNavbar, /inline-flex h-12 items-center border-t/);
+  assert.match(mobileNavbar, /inline-flex min-h-14 items-center border-l-2/);
+  assert.match(mobileNavbar, /inline-flex min-h-14 items-center border-t/);
   assert.doesNotMatch(navbar, /assistantLink=/);
   assert.equal(
     mobileNavbar.match(/<CtaButton/g)?.length,

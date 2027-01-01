@@ -128,7 +128,7 @@ body:has(nav[data-public-presentation="quiet"]) #main-content [aria-label="Billi
 
 /* The docs utility bar and sidebar are part of the same public reading surface. */
 body:has(nav[data-public-presentation="quiet"]) [data-docs-nav-surface="utility-nav"] :is(a, button) {
-  min-height: 40px;
+  min-height: 44px;
   border-radius: var(--radius-control);
   font-family: var(--font-sans);
   letter-spacing: 0;
@@ -197,3 +197,7 @@ body:has(nav[data-public-presentation="quiet"]) #main-content .glow-divider::aft
     box-shadow: none !important;
   }
 }
+
+/* Support disabled text remains legible in either public theme. */
+body:has(nav[data-public-presentation="quiet"]) #main-content[data-sized-links] button[type="submit"]:is(:disabled, [aria-disabled="true"]),
+body:has(nav[data-public-presentation="quiet"]) #main-content[data-sized-links] button[type="submit"]:is(:disabled, [aria-disabled="true"]):is(:hover, :focus, :focus-visible, :active) { color: var(--color-text-muted); opacity: 1; }

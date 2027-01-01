@@ -282,7 +282,7 @@ export default async function DocsIndexPage() {
                   className="mt-3 text-text-muted"
                   style={{
                     fontFamily: "var(--font-mono)",
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: "0.08em",
                     textTransform: "uppercase",
                   }}

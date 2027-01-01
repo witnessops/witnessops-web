@@ -1,6 +1,7 @@
 "use client";
 
 import NextLink from "next/link";
+import { v7Document } from "@/lib/v7-path";
 import {
   createContext,
   useContext,
@@ -27,5 +28,7 @@ type PublicNavigationLinkProps = Omit<
 export function PublicNavigationLink({ prefetch, ...props }: PublicNavigationLinkProps) {
   const documentNavigation = useContext(DocumentNavigationContext);
   const external = /^https?:\/\//i.test(props.href);
-  return documentNavigation || external ? <a {...props} /> : <NextLink prefetch={prefetch} {...props} />;
+  // Buyer pages are full HTML documents. Do not prefetch them as React server components.
+  const buyerDocument = v7Document(props.href.split(/[?#]/, 1)[0]);
+  return documentNavigation || external || buyerDocument ? <a {...props} /> : <NextLink prefetch={prefetch} {...props} />;
 }

@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import test from "node:test";
 
 import { PUBLIC_AGENT_ACTION_OFFER } from "../../apps/witnessops-web/src/lib/commercial-truth";
 import {
   buyerPathIntakeProbes,
   buyerPathSmokeRoutes,
+  v7BuyerPathSmokeRoutes,
   escapeAmpersandsForHtml,
   evaluateBuyerPathRoute,
   normalizeBaseUrl,
@@ -503,5 +506,86 @@ test("catalogue smoke rejects public price amounts", () => {
     const result = evaluateBuyerPathRoute(route, "https://witnessops.com", 200, `${body}\n€29/mo`);
     assert.equal(result.ok, false);
     assert.ok(result.prohibitedMarkersPresent.includes("public price"));
+  }
+});
+
+const v7Docs: Record<string, string> = JSON.parse(readFileSync(
+  resolve(__dirname, "../../apps/witnessops-web/src/lib/v7-documents.json"), "utf8",
+));
+const v7Cases = [
+  ["/", "reviews-en", "We test only with your written approval."],
+  ["/pl", "reviews-pl", "Zapytanie nie jest zgodą na testy."],
+  ["/automation", "automation-en", "Our written quote separates setup from running costs"],
+  ["/pl/automatyzacja", "automation-pl", "W pisemnej wycenie oddzielimy koszt wdrożenia od kosztów bieżących."],
+] as const;
+
+test("V7 changes only the two home contracts and adds two automation routes", () => {
+  const others = buyerPathSmokeRoutes.filter(route => route.path !== "/" && route.path !== "/pl");
+  assert.deepEqual(v7BuyerPathSmokeRoutes.slice(4), others);
+  for (const [path] of v7Cases) {
+    assert.equal(v7BuyerPathSmokeRoutes.filter(route => route.path === path).length, 1);
+  }
+  for (const [path, key] of v7Cases.slice(0, 2)) {
+    assert.equal(evaluateBuyerPathRoute(routeContract(path), "https://witnessops.com", 200, v7Docs[key]).ok, false);
+  }
+});
+
+test("V7 checks the four actual documents, rejects crossed languages and never follows a redirect", async () => {
+  const routes = v7BuyerPathSmokeRoutes.slice(0, 4);
+  const documents = new Map(v7Cases.map(([path, key]) => [String(path), v7Docs[key]]));
+  const results = await runBuyerPathSmoke("https://staging.example.org", routes, async (input, init) => {
+    assert.equal(init?.redirect, "manual");
+    const body = documents.get(new URL(input).pathname);
+    assert.ok(body);
+    return { status: 200, text: async () => body };
+  });
+  assert.equal(results.length, 4);
+  for (const [i, result] of results.entries()) {
+    assert.ok(result.ok, JSON.stringify(result));
+    const route = routes[i];
+    const body = v7Docs[v7Cases[i][1]];
+    assert.equal(evaluateBuyerPathRoute(route, result.url, 308, body).ok, false);
+    assert.equal(evaluateBuyerPathRoute(route, result.url, 200, v7Docs[v7Cases[i ^ 1][1]]).ok, false);
+    assert.equal(evaluateBuyerPathRoute(route, result.url, 200, routeContract(i % 2 ? "/pl" : "/").requiredMarkers.join("\n")).ok, false);
+  }
+});
+
+test("V7 fails closed on lost boundaries, missing send controls, public prices or local test inboxes", () => {
+  for (const [path, key, boundary] of v7Cases) {
+    const route = v7BuyerPathSmokeRoutes.find(candidate => candidate.path === path)!;
+    const body = v7Docs[key];
+    for (const marker of [boundary, 'data-send>', '<span data-ref>', ...(path.startsWith("/pl") ? ['href="sms:', 'href="tel:'] : [])]) {
+      const result = evaluateBuyerPathRoute(route, "https://staging.example.org", 200, body.replaceAll(marker, ""));
+      assert.equal(result.ok, false, path + " " + marker);
+      assert.ok(result.missingMarkers.some(value => value.includes(marker)));
+    }
+    for (const former of ["data-test-inbox", "data-stage-code", "OFFSEC-PILOT", "€99", "100 zł"]) {
+      const result = evaluateBuyerPathRoute(route, "https://staging.example.org", 200, body + former);
+      assert.equal(result.ok, false, path + " " + former);
+      assert.ok(result.prohibitedMarkersPresent.length);
+    }
+  }
+});
+
+test("serialized Next references are not prices but buyer-visible prices still fail", () => {
+  for (const path of ["/catalog", "/pl/catalog"]) {
+    const route = routeContract(path);
+    const html = route.requiredMarkers.join("\n") + '<script>self.__next_f.push([1,"$18"])</script>';
+    const check = (body: string) => evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body);
+    assert.ok(check(html).ok);
+    for (const amount of ["$18", "€2,500 excl. VAT", "400 zł", "290 PLN"]) {
+      assert.equal(check(html + "<p>" + amount + "</p>").ok, false);
+    }
+    assert.equal(check(html + '<script type="application/ld+json">{"price":"$99"}</script>').ok, false);
+  }
+});
+
+test("review docs require written terms and reject the retired public fee", () => {
+  for (const path of ["/docs/getting-started/proof-run-buyer-path", "/docs/getting-started/review-workflow"]) {
+    const route = routeContract(path);
+    const body = route.requiredMarkers.join("\n");
+    assert.ok(body.includes("Scope, fee, capacity and timing are confirmed in the signed SOW."));
+    assert.ok(evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body).ok);
+    assert.equal(evaluateBuyerPathRoute(route, "https://witnessops.com", 200, body + " €2,500 excl. VAT").ok, false);
   }
 });

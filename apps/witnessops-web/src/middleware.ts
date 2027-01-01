@@ -1,3 +1,5 @@
+import documents from "@/lib/v7-documents.json";
+import { v7Path } from "@/lib/v7-path";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getSurface } from "@witnessops/config";
@@ -163,6 +165,30 @@ export async function middleware(request: NextRequest) {
     DOCUMENT_LANGUAGE_HEADER,
     documentLanguageForPathname(pathname),
   );
+
+  // Serve the four static buyer pages through the existing trusted host router.
+  // Leave API routes, mutations, other hosts and legacy links to their current owners.
+  // The trusted edge supplies the host. A private deployment may opt in to one
+  // explicit test origin. Disabled unless its own verification origin agrees.
+  const stage = process.env.WITNESSOPS_V7_STAGE_ORIGIN;
+  const isStage = !!stage && stage === process.env.WITNESSOPS_VERIFY_BASE_URL &&
+    (stage === "http://" + request.headers.get("host") ||
+     stage === "https://" + request.headers.get("host")) &&
+    host === normalizeHost(request.headers.get("host")) &&
+    (stage.startsWith("https://") || /^http:\/\/127\.0\.0\.1:[0-9]+$/.test(stage));
+  const key = v7Path(request.method, isStage ? "witnessops.com" : host, pathname);
+  if (key) {
+    return new NextResponse(request.method === "HEAD" ? null : documents[key], {
+      status: 200,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Language": key.endsWith("-pl") ? "pl" : "en",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        ...(isStage ? { "X-Robots-Tag": "noindex, nofollow" } : {}),
+      },
+    });
+  }
 
   // The edge proxy owns apex/www canonicalization. The app supplies the
   // initial-document language before React renders.
